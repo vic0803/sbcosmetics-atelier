@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
 import { StoreProvider } from "@/context/StoreContext";
 import { assetPath } from "@/lib/assets";
+import { getStorefrontProducts } from "@/lib/catalog";
+import { getSiteSeoConfig } from "@/lib/seo-config";
 import "./globals.css";
 
 const futura = localFont({
@@ -47,15 +49,24 @@ export const metadata: Metadata = {
 
 const LANG_BOOT_SCRIPT = `try{var l=localStorage.getItem("sb_atelier_lang");if(l==="en"){document.documentElement.lang="en";document.documentElement.dataset.langReady="pending";setTimeout(function(){delete document.documentElement.dataset.langReady;},1500);}}catch(e){}`;
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const [seoConfig, catalogProducts] = await Promise.all([
+    getSiteSeoConfig(),
+    getStorefrontProducts(),
+  ]);
+
   return (
     <html lang="uk" className={futura.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: LANG_BOOT_SCRIPT }} />
       </head>
       <body suppressHydrationWarning>
-        <StoreProvider>
-          <AppShell>{children}</AppShell>
+        <StoreProvider initialCatalog={catalogProducts}>
+          <AppShell announcement={seoConfig.announcement}>{children}</AppShell>
         </StoreProvider>
       </body>
     </html>

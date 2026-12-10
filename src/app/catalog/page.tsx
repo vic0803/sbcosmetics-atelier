@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CatalogClient } from "@/components/CatalogClient";
+import { getStorefrontProducts } from "@/lib/catalog";
 
 export const metadata: Metadata = {
   title: "Каталог догляду",
@@ -8,7 +9,9 @@ export const metadata: Metadata = {
     "Сертифікована натуральна косметика Sophie Bilynska для обличчя, тіла та волосся.",
 };
 
-export default function CatalogPage() {
+export default async function CatalogPage() {
+  const products = await getStorefrontProducts();
+
   return (
     <Suspense
       fallback={
@@ -17,7 +20,7 @@ export default function CatalogPage() {
         </div>
       }
     >
-      <CatalogClient />
+      <CatalogClient products={products} />
     </Suspense>
   );
 }

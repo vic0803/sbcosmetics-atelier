@@ -1,0 +1,1016 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// =============================================================================
+// ENUMS
+// =============================================================================
+
+enum Locale {
+  uk
+  en
+}
+
+enum UserRole {
+  customer
+  content_manager
+  warehouse
+  order_manager
+  admin
+}
+
+enum Carrier {
+  nova_poshta
+  ukrposhta
+  courier
+}
+
+enum DeliveryType {
+  branch
+  locker
+  courier
+}
+
+enum MediaType {
+  image
+  video
+}
+
+enum LotStatus {
+  active
+  quarantine
+  expired
+  depleted
+}
+
+enum InventoryMovementReason {
+  production_receipt
+  sale
+  return_restock
+  damage_write_off
+  manual_adjustment
+}
+
+enum ReservationStatus {
+  active
+  committed
+  released
+  expired
+}
+
+enum CartStatus {
+  active
+  merged
+  converted
+  abandoned
+}
+
+enum OrderStatus {
+  new
+  confirmed
+  packing
+  completed
+  cancelled
+  needs_manual_review
+}
+
+enum OrderPaymentStatus {
+  unpaid
+  partially_paid
+  paid
+  partially_refunded
+  refunded
+}
+
+enum FulfillmentStatus {
+  unfulfilled
+  ready_to_ship
+  shipped
+  delivered
+  returned
+}
+
+enum PaymentType {
+  charge
+  refund
+}
+
+enum PaymentProvider {
+  liqpay
+  monopay
+  none
+}
+
+enum PaymentMethod {
+  card
+  apple_pay
+  google_pay
+  cod
+  bank_transfer
+}
+
+enum PaymentStatus {
+  pending
+  succeeded
+  failed
+  cancelled
+}
+
+enum ShipmentStatus {
+  pending
+  created
+  in_transit
+  at_branch
+  delivered
+  returned_to_sender
+}
+
+enum ReturnStatus {
+  requested
+  approved
+  received
+  refunded
+  rejected
+}
+
+enum RestockCondition {
+  sealed_restock
+  opened_write_off
+}
+
+enum FiscalReceiptType {
+  sale
+  return
+}
+
+enum FiscalProvider {
+  checkbox
+}
+
+enum FiscalReceiptStatus {
+  pending
+  issued
+  failed
+  unknown_outcome
+}
+
+enum DiscountType {
+  percent
+  fixed_minor
+}
+
+enum PromoRedemptionStatus {
+  applied
+  released
+}
+
+enum CertificateStatus {
+  active
+  redeemed
+  expired
+  voided
+}
+
+enum CertificateTransactionType {
+  issue
+  redeem
+  refund
+  expire
+}
+
+enum OutboxStatus {
+  pending
+  processing
+  succeeded
+  failed
+  unknown_outcome
+}
+
+// =============================================================================
+// BLOCK 1. AUTHENTICATION (Better Auth), ROLES & CUSTOMER PROFILE
+// =============================================================================
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false) @map("email_verified")
+  image         String?
+  role          UserRole  @default(customer)
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  deletedAt     DateTime? @map("deleted_at")
+
+  sessions              Session[]
+  accounts              Account[]
+  passkeys              Passkey[]
+  profile               CustomerProfile?
+  addresses             CustomerAddress[]
+  ritualProfiles        RitualProfile[]
+  carts                 Cart[]
+  mergeLogs             MergeLog[]
+  wishlistItems         WishlistItem[]
+  orders                Order[]
+  promoRedemptions      PromoCodeRedemption[]
+  giftCertificates      GiftCertificate[]
+  inventoryLedgerActors InventoryLedger[]
+
+  @@index([role])
+  @@index([deletedAt])
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime @map("expires_at")
+  token     String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  userId    String   @map("user_id")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  userId                String    @map("user_id")
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at")
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at")
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String    @id
+  identifier String
+  value      String
+  expiresAt  DateTime  @map("expires_at")
+  attempts   Int       @default(0)
+  createdAt  DateTime? @default(now()) @map("created_at")
+  updatedAt  DateTime? @updatedAt @map("updated_at")
+
+  @@index([identifier])
+  @@index([expiresAt])
+  @@map("verification")
+}
+
+model Passkey {
+  id           String    @id
+  name         String?
+  publicKey    String    @map("public_key")
+  userId       String    @map("user_id")
+  credentialID String    @unique @map("credential_id")
+  counter      Int
+  deviceType   String    @map("device_type")
+  backedUp     Boolean   @map("backed_up")
+  transports   String?
+  createdAt    DateTime? @default(now()) @map("created_at")
+  aaguid       String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("passkey")
+}
+
+model CustomerProfile {
+  userId          String    @id @map("user_id")
+  firstName       String?   @map("first_name")
+  lastName        String?   @map("last_name")
+  phone           String?
+  birthday        DateTime? @db.Date
+  preferredLocale Locale    @default(uk) @map("preferred_locale")
+  marketingOptIn  Boolean   @default(false) @map("marketing_opt_in")
+  notesInternal   String?   @map("notes_internal")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("customer_profiles")
+}
+
+model CustomerAddress {
+  id             String       @id @default(uuid()) @db.Uuid
+  userId         String       @map("user_id")
+  label          String?
+  carrier        Carrier      @default(nova_poshta)
+  deliveryType   DeliveryType @default(branch) @map("delivery_type")
+  cityName       String       @map("city_name")
+  cityRef        String?      @map("city_ref")
+  warehouseName  String       @map("warehouse_name")
+  warehouseRef   String?      @map("warehouse_ref")
+  streetAddress  String?      @map("street_address")
+  recipientName  String       @map("recipient_name")
+  recipientPhone String       @map("recipient_phone")
+  isDefault      Boolean      @default(false) @map("is_default")
+  deletedAt      DateTime?    @map("deleted_at")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, deletedAt, isDefault])
+  @@map("customer_addresses")
+}
+
+model RitualProfile {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String?  @unique @map("user_id")
+  guestToken     String?  @unique @map("guest_token")
+  quizVersion    String   @default("v1") @map("quiz_version")
+  answersJson    Json     @map("answers_json")
+  resultSnapshot Json?    @map("result_snapshot")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("ritual_profiles")
+}
+
+// =============================================================================
+// BLOCK 2. CATALOG, TRANSLATIONS (UA/EN), MEDIA & BUNDLES
+// =============================================================================
+
+model Category {
+  id        String   @id
+  parentId  String?  @map("parent_id")
+  slug      String   @unique
+  sortOrder Int      @default(0) @map("sort_order")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  parent       Category?             @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children     Category[]            @relation("CategoryTree")
+  translations CategoryTranslation[]
+  products     Product[]
+
+  @@index([isActive, sortOrder])
+  @@map("categories")
+}
+
+model CategoryTranslation {
+  id          String  @id @default(uuid()) @db.Uuid
+  categoryId  String  @map("category_id")
+  locale      Locale
+  name        String
+  description String?
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([categoryId, locale])
+  @@map("category_translations")
+}
+
+model Product {
+  id              String    @id
+  categoryId      String    @map("category_id")
+  slug            String    @unique
+  inciIngredients String?   @map("inci_ingredients")
+  attributes      Json      @default("{}")
+  isActive        Boolean   @default(true) @map("is_active")
+  deletedAt       DateTime? @map("deleted_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  category      Category             @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  translations  ProductTranslation[]
+  variants      ProductVariant[]
+  media         ProductMedia[]
+  wishlistItems WishlistItem[]
+
+  @@index([categoryId, isActive, deletedAt])
+  @@map("products")
+}
+
+model ProductTranslation {
+  id               String  @id @default(uuid()) @db.Uuid
+  productId        String  @map("product_id")
+  locale           Locale
+  name             String
+  shortDescription String? @map("short_description")
+  description      String?
+  howToUse         String? @map("how_to_use")
+  seoTitle         String? @map("seo_title")
+  seoDescription   String? @map("seo_description")
+  seoKeywords      String? @map("seo_keywords")
+  ogImageUrl       String? @map("og_image_url")
+  canonicalUrl     String? @map("canonical_url")
+  noIndex          Boolean @default(false) @map("no_index")
+  aiSummary        String? @map("ai_summary")
+  faqJson          Json?   @map("faq_json")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, locale])
+  @@map("product_translations")
+}
+
+model ProductVariant {
+  id                  String    @id
+  productId           String    @map("product_id")
+  sku                 String    @unique
+  isBundle            Boolean   @default(false) @map("is_bundle")
+  volumeMl            Int?      @map("volume_ml")
+  weightG             Int?      @map("weight_g")
+  shelfLifeMonths     Int?      @map("shelf_life_months")
+  priceMinor          Int       @map("price_minor")
+  compareAtPriceMinor Int?      @map("compare_at_price_minor")
+  currency            String    @default("UAH")
+  sortOrder           Int       @default(0) @map("sort_order")
+  isActive            Boolean   @default(true) @map("is_active")
+  deletedAt           DateTime? @map("deleted_at")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+
+  product             Product                     @relation(fields: [productId], references: [id], onDelete: Restrict)
+  translations        ProductVariantTranslation[]
+  media               ProductMedia[]
+  bundleComponents    BundleItem[]                @relation("BundleParent")
+  includedInBundles   BundleItem[]                @relation("BundleChild")
+  inventoryLots       InventoryLot[]
+  inventoryLedger     InventoryLedger[]
+  stockReservations   StockReservation[]
+  cartItems           CartItem[]
+  orderItems          OrderItem[]
+  orderItemAllocations OrderItemAllocation[]
+
+  @@index([productId, isActive, sortOrder])
+  @@map("product_variants")
+}
+
+model ProductVariantTranslation {
+  id        String @id @default(uuid()) @db.Uuid
+  variantId String @map("variant_id")
+  locale    Locale
+  title     String
+
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@unique([variantId, locale])
+  @@map("product_variant_translations")
+}
+
+model ProductMedia {
+  id        String    @id @default(uuid()) @db.Uuid
+  productId String    @map("product_id")
+  variantId String?   @map("variant_id")
+  mediaType MediaType @default(image) @map("media_type")
+  url       String
+  altUk     String?   @map("alt_uk")
+  altEn     String?   @map("alt_en")
+  sortOrder Int       @default(0) @map("sort_order")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  product Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@index([productId, variantId, sortOrder])
+  @@map("product_media")
+}
+
+model BundleItem {
+  bundleVariantId String @map("bundle_variant_id")
+  childVariantId  String @map("child_variant_id")
+  quantity        Int
+
+  bundleVariant ProductVariant @relation("BundleParent", fields: [bundleVariantId], references: [id], onDelete: Restrict)
+  childVariant  ProductVariant @relation("BundleChild", fields: [childVariantId], references: [id], onDelete: Restrict)
+
+  @@id([bundleVariantId, childVariantId])
+  @@map("bundle_items")
+}
+
+// =============================================================================
+// BLOCK 3. INVENTORY LOTS (FEFO), LEDGER & RESERVATIONS (NO CASCADE!)
+// =============================================================================
+
+model InventoryLot {
+  id             String    @id @default(uuid()) @db.Uuid
+  variantId      String    @map("variant_id")
+  lotCode        String    @map("lot_code")
+  manufacturedAt DateTime  @map("manufactured_at")
+  expiresAt      DateTime  @map("expires_at")
+  initialQty     Int       @map("initial_qty")
+  currentQty     Int       @map("current_qty")
+  unitCostMinor  Int       @map("unit_cost_minor")
+  status         LotStatus @default(active)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  variant              ProductVariant        @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  ledgerEntries        InventoryLedger[]
+  stockReservations    StockReservation[]
+  orderItemAllocations OrderItemAllocation[]
+
+  @@unique([variantId, lotCode])
+  @@index([variantId, status, expiresAt])
+  @@map("inventory_lots")
+}
+
+model InventoryLedger {
+  id          String                  @id @default(uuid()) @db.Uuid
+  lotId       String                  @map("lot_id") @db.Uuid
+  variantId   String                  @map("variant_id")
+  deltaQty    Int                     @map("delta_qty")
+  reason      InventoryMovementReason
+  note        String?
+  orderId     String?                 @map("order_id") @db.Uuid
+  returnId    String?                 @map("return_id") @db.Uuid
+  actorUserId String?                 @map("actor_user_id")
+  createdAt   DateTime                @default(now()) @map("created_at")
+
+  lot     InventoryLot   @relation(fields: [lotId], references: [id], onDelete: Restrict)
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  order   Order?         @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  return  Return?        @relation(fields: [returnId], references: [id], onDelete: Restrict)
+  actor   User?          @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([variantId, createdAt])
+  @@index([lotId, createdAt])
+  @@index([orderId])
+  @@index([returnId])
+  @@map("inventory_ledger")
+}
+
+model StockReservation {
+  id        String            @id @default(uuid()) @db.Uuid
+  orderId   String?           @map("order_id") @db.Uuid
+  cartId    String?           @map("cart_id") @db.Uuid
+  variantId String            @map("variant_id")
+  lotId     String?           @map("lot_id") @db.Uuid
+  quantity  Int
+  status    ReservationStatus @default(active)
+  expiresAt DateTime          @map("expires_at")
+  createdAt DateTime          @default(now()) @map("created_at")
+  updatedAt DateTime          @updatedAt @map("updated_at")
+
+  order   Order?         @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  cart    Cart?          @relation(fields: [cartId], references: [id], onDelete: SetNull)
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  lot     InventoryLot?  @relation(fields: [lotId], references: [id], onDelete: Restrict)
+
+  @@index([variantId, status, expiresAt])
+  @@index([status, expiresAt])
+  @@index([orderId])
+  @@map("stock_reservations")
+}
+
+// =============================================================================
+// BLOCK 4. CART, IDEMPOTENT MERGE & WISHLIST
+// =============================================================================
+
+model Cart {
+  id               String     @id @default(uuid()) @db.Uuid
+  userId           String?    @map("user_id")
+  guestToken       String?    @unique @map("guest_token")
+  status           CartStatus @default(active)
+  mergedIntoCartId String?    @map("merged_into_cart_id") @db.Uuid
+  mergedAt         DateTime?  @map("merged_at")
+  promoCodeId      String?    @map("promo_code_id") @db.Uuid
+  createdAt        DateTime   @default(now()) @map("created_at")
+  updatedAt        DateTime   @updatedAt @map("updated_at")
+
+  user              User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  mergedIntoCart    Cart?              @relation("CartMerge", fields: [mergedIntoCartId], references: [id], onDelete: SetNull)
+  mergedFromCarts   Cart[]             @relation("CartMerge")
+  promoCode         PromoCode?         @relation(fields: [promoCodeId], references: [id], onDelete: SetNull)
+  items             CartItem[]
+  stockReservations StockReservation[]
+
+  @@index([userId, status])
+  @@index([status, updatedAt])
+  @@map("carts")
+}
+
+model CartItem {
+  id        String   @id @default(uuid()) @db.Uuid
+  cartId    String   @map("cart_id") @db.Uuid
+  variantId String   @map("variant_id")
+  quantity  Int
+  addedAt   DateTime @default(now()) @map("added_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  cart    Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+
+  @@unique([cartId, variantId])
+  @@map("cart_items")
+}
+
+model MergeLog {
+  mergeId    String   @id @map("merge_id")
+  userId     String   @map("user_id")
+  guestToken String   @map("guest_token")
+  mergedAt   DateTime @default(now()) @map("merged_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, mergedAt])
+  @@index([guestToken])
+  @@map("merge_logs")
+}
+
+model WishlistItem {
+  userId    String   @map("user_id")
+  productId String   @map("product_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([userId, productId])
+  @@index([userId, createdAt])
+  @@map("wishlist_items")
+}
+
+// =============================================================================
+// BLOCK 5. ORDERS, ALLOCATIONS, PAYMENTS, SHIPMENTS, RETURNS & FISCAL (NO CASCADE!)
+// =============================================================================
+
+model Order {
+  id                      String             @id @default(uuid()) @db.Uuid
+  orderNumber             String             @unique @map("order_number")
+  userId                  String?            @map("user_id")
+  idempotencyKey          String             @unique @map("idempotency_key")
+  orderStatus             OrderStatus        @default(new) @map("order_status")
+  paymentStatus           OrderPaymentStatus @default(unpaid) @map("payment_status")
+  fulfillmentStatus       FulfillmentStatus  @default(unfulfilled) @map("fulfillment_status")
+  currency                String             @default("UAH")
+  subtotalMinor           Int                @map("subtotal_minor")
+  promoDiscountMinor      Int                @default(0) @map("promo_discount_minor")
+  certificateAppliedMinor Int                @default(0) @map("certificate_applied_minor")
+  shippingMinor           Int                @default(0) @map("shipping_minor")
+  totalPayableMinor       Int                @map("total_payable_minor")
+  customerSnapshot        Json               @map("customer_snapshot")
+  deliverySnapshot        Json               @map("delivery_snapshot")
+  paymentExpiresAt        DateTime?          @map("payment_expires_at")
+  createdAt               DateTime           @default(now()) @map("created_at")
+  updatedAt               DateTime           @updatedAt @map("updated_at")
+
+  user                    User?                        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items                   OrderItem[]
+  payments                Payment[]
+  shipments               Shipment[]
+  returns                 Return[]
+  fiscalReceipts          FiscalReceipt[]
+  inventoryLedger         InventoryLedger[]
+  stockReservations       StockReservation[]
+  promoRedemptions        PromoCodeRedemption[]
+  purchasedCertificates   GiftCertificate[]            @relation("PurchasedCertificates")
+  certificateTransactions GiftCertificateTransaction[]
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([orderStatus, paymentExpiresAt])
+  @@index([paymentStatus, createdAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id                     String  @id @default(uuid()) @db.Uuid
+  orderId                String  @map("order_id") @db.Uuid
+  variantId              String? @map("variant_id")
+  isBundle               Boolean @default(false) @map("is_bundle")
+  productNameSnapshot    String  @map("product_name_snapshot")
+  variantTitleSnapshot   String  @map("variant_title_snapshot")
+  skuSnapshot            String  @map("sku_snapshot")
+  unitPriceMinor         Int     @map("unit_price_minor")
+  discountAllocatedMinor Int     @default(0) @map("discount_allocated_minor")
+  quantity               Int
+  totalMinor             Int     @map("total_minor")
+
+  order       Order                 @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  variant     ProductVariant?       @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  allocations OrderItemAllocation[]
+  returnItems ReturnItem[]
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+model OrderItemAllocation {
+  id          String @id @default(uuid()) @db.Uuid
+  orderItemId String @map("order_item_id") @db.Uuid
+  variantId   String @map("variant_id")
+  lotId       String @map("lot_id") @db.Uuid
+  quantity    Int
+
+  orderItem OrderItem      @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  lot       InventoryLot   @relation(fields: [lotId], references: [id], onDelete: Restrict)
+
+  @@index([orderItemId])
+  @@index([lotId])
+  @@map("order_item_allocations")
+}
+
+model Payment {
+  id                String          @id @default(uuid()) @db.Uuid
+  orderId           String          @map("order_id") @db.Uuid
+  type              PaymentType     @default(charge)
+  provider          PaymentProvider
+  paymentMethod     PaymentMethod   @map("payment_method")
+  externalPaymentId String?         @unique @map("external_payment_id")
+  status            PaymentStatus   @default(pending)
+  amountMinor       Int             @map("amount_minor")
+  currency          String          @default("UAH")
+  rawWebhookPayload Json?           @map("raw_webhook_payload")
+  paidAt            DateTime?       @map("paid_at")
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
+
+  order          Order           @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  fiscalReceipts FiscalReceipt[]
+
+  @@index([orderId, createdAt])
+  @@index([status, createdAt])
+  @@map("payments")
+}
+
+model Shipment {
+  id             String         @id @default(uuid()) @db.Uuid
+  orderId        String         @map("order_id") @db.Uuid
+  carrier        Carrier        @default(nova_poshta)
+  trackingNumber String?        @map("tracking_number")
+  npDocumentRef  String?        @map("np_document_ref")
+  status         ShipmentStatus @default(pending)
+  codAmountMinor Int            @default(0) @map("cod_amount_minor")
+  labelPdfUrl    String?        @map("label_pdf_url")
+  rawPayload     Json?          @map("raw_payload")
+  shippedAt      DateTime?      @map("shipped_at")
+  deliveredAt    DateTime?      @map("delivered_at")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([trackingNumber])
+  @@index([status, updatedAt])
+  @@map("shipments")
+}
+
+model Return {
+  id                       String       @id @default(uuid()) @db.Uuid
+  orderId                  String       @map("order_id") @db.Uuid
+  status                   ReturnStatus @default(requested)
+  reason                   String
+  refundToPaymentMinor     Int          @default(0) @map("refund_to_payment_minor")
+  refundToCertificateMinor Int          @default(0) @map("refund_to_certificate_minor")
+  createdAt                DateTime     @default(now()) @map("created_at")
+  completedAt              DateTime?    @map("completed_at")
+
+  order                   Order                        @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  items                   ReturnItem[]
+  fiscalReceipts          FiscalReceipt[]
+  inventoryLedger         InventoryLedger[]
+  certificateTransactions GiftCertificateTransaction[]
+
+  @@index([orderId, status])
+  @@map("returns")
+}
+
+model ReturnItem {
+  id                String           @id @default(uuid()) @db.Uuid
+  returnId          String           @map("return_id") @db.Uuid
+  orderItemId       String           @map("order_item_id") @db.Uuid
+  quantity          Int
+  restockCondition  RestockCondition @map("restock_condition")
+  refundAmountMinor Int              @map("refund_amount_minor")
+
+  return    Return    @relation(fields: [returnId], references: [id], onDelete: Restrict)
+  orderItem OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+
+  @@index([returnId])
+  @@index([orderItemId])
+  @@map("return_items")
+}
+
+model FiscalReceipt {
+  id                String              @id @default(uuid()) @db.Uuid
+  orderId           String              @map("order_id") @db.Uuid
+  paymentId         String?             @map("payment_id") @db.Uuid
+  returnId          String?             @map("return_id") @db.Uuid
+  type              FiscalReceiptType
+  parentReceiptId   String?             @map("parent_receipt_id") @db.Uuid
+  provider          FiscalProvider      @default(checkbox)
+  operationKey      String              @unique @map("operation_key")
+  externalReceiptId String?             @unique @map("external_receipt_id")
+  fiscalCode        String?             @map("fiscal_code")
+  receiptUrl        String?             @map("receipt_url")
+  amountMinor       Int                 @map("amount_minor")
+  itemsSnapshot     Json                @map("items_snapshot")
+  status            FiscalReceiptStatus @default(pending)
+  issuedAt          DateTime?           @map("issued_at")
+  createdAt         DateTime            @default(now()) @map("created_at")
+  updatedAt         DateTime            @updatedAt @map("updated_at")
+
+  order         Order           @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  payment       Payment?        @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  return        Return?         @relation(fields: [returnId], references: [id], onDelete: Restrict)
+  parentReceipt FiscalReceipt?  @relation("ReceiptParent", fields: [parentReceiptId], references: [id], onDelete: Restrict)
+  childReceipts FiscalReceipt[] @relation("ReceiptParent")
+
+  @@index([orderId, type])
+  @@index([status, createdAt])
+  @@map("fiscal_receipts")
+}
+
+// =============================================================================
+// BLOCK 6. PROMO CODES, GIFT CERTIFICATES, OUTBOX & AUDIT
+// =============================================================================
+
+model PromoCode {
+  id             String       @id @default(uuid()) @db.Uuid
+  code           String       @unique
+  discountType   DiscountType @map("discount_type")
+  discountValue  Int          @map("discount_value")
+  minOrderMinor  Int          @default(0) @map("min_order_minor")
+  maxUses        Int?         @map("max_uses")
+  maxUsesPerUser Int?         @map("max_uses_per_user")
+  validFrom      DateTime?    @map("valid_from")
+  validTo        DateTime?    @map("valid_to")
+  isActive       Boolean      @default(true) @map("is_active")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  carts       Cart[]
+  redemptions PromoCodeRedemption[]
+
+  @@index([isActive, validFrom, validTo])
+  @@map("promo_codes")
+}
+
+model PromoCodeRedemption {
+  id          String                @id @default(uuid()) @db.Uuid
+  promoCodeId String                @map("promo_code_id") @db.Uuid
+  orderId     String                @map("order_id") @db.Uuid
+  userId      String?               @map("user_id")
+  status      PromoRedemptionStatus @default(applied)
+  createdAt   DateTime              @default(now()) @map("created_at")
+
+  promoCode PromoCode @relation(fields: [promoCodeId], references: [id], onDelete: Restrict)
+  order     Order     @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  user      User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@unique([promoCodeId, orderId])
+  @@index([promoCodeId, userId, status])
+  @@map("promo_code_redemptions")
+}
+
+model GiftCertificate {
+  id                 String            @id @default(uuid()) @db.Uuid
+  codeHash           String            @unique @map("code_hash")
+  codeLast4          String            @map("code_last4")
+  titleUk            String            @map("title_uk")
+  titleEn            String            @map("title_en")
+  initialAmountMinor Int               @map("initial_amount_minor")
+  balanceMinor       Int               @map("balance_minor")
+  currency           String            @default("UAH")
+  ownerUserId        String?           @map("owner_user_id")
+  purchasedOrderId   String?           @map("purchased_order_id") @db.Uuid
+  status             CertificateStatus @default(active)
+  expiresAt          DateTime          @map("expires_at")
+  createdAt          DateTime          @default(now()) @map("created_at")
+  updatedAt          DateTime          @updatedAt @map("updated_at")
+
+  owner          User?                        @relation(fields: [ownerUserId], references: [id], onDelete: SetNull)
+  purchasedOrder Order?                       @relation("PurchasedCertificates", fields: [purchasedOrderId], references: [id], onDelete: Restrict)
+  transactions   GiftCertificateTransaction[]
+
+  @@index([ownerUserId, status])
+  @@map("gift_certificates")
+}
+
+model GiftCertificateTransaction {
+  id            String                     @id @default(uuid()) @db.Uuid
+  certificateId String                     @map("certificate_id") @db.Uuid
+  orderId       String?                    @map("order_id") @db.Uuid
+  returnId      String?                    @map("return_id") @db.Uuid
+  type          CertificateTransactionType
+  deltaMinor    Int                        @map("delta_minor")
+  operationKey  String                     @unique @map("operation_key")
+  createdAt     DateTime                   @default(now()) @map("created_at")
+
+  certificate GiftCertificate @relation(fields: [certificateId], references: [id], onDelete: Restrict)
+  order       Order?          @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  return      Return?         @relation(fields: [returnId], references: [id], onDelete: Restrict)
+
+  @@index([certificateId, createdAt])
+  @@index([orderId])
+  @@map("gift_certificate_transactions")
+}
+
+model OutboxEvent {
+  id            String       @id @default(uuid()) @db.Uuid
+  eventType     String       @map("event_type")
+  aggregateType String?      @map("aggregate_type")
+  aggregateId   String?      @map("aggregate_id")
+  operationKey  String       @unique @map("operation_key")
+  payload       Json
+  status        OutboxStatus @default(pending)
+  attempts      Int          @default(0)
+  nextRunAt     DateTime     @default(now()) @map("next_run_at")
+  lastError     String?      @map("last_error")
+  createdAt     DateTime     @default(now()) @map("created_at")
+  processedAt   DateTime?    @map("processed_at")
+
+  @@index([status, nextRunAt])
+  @@index([aggregateType, aggregateId])
+  @@map("outbox_events")
+}
+
+model AuditEvent {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @map("actor_id")
+  objectType String   @map("object_type")
+  objectId   String   @map("object_id")
+  action     String
+  before     Json?
+  after      Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([objectType, objectId, createdAt])
+  @@index([actorId, createdAt])
+  @@map("audit_events")
+}
+
+// =============================================================================
+// BLOCK 7. SITE SEO & AI SEARCH (GEO) CONFIGURATION
+// =============================================================================
+
+model SiteSeoConfig {
+  id                   String   @id @default("default")
+  siteName             String   @default("Sophie Bilynska Cosmetics") @map("site_name")
+  defaultTitleUk       String   @map("default_title_uk")
+  defaultTitleEn       String   @map("default_title_en")
+  defaultDescriptionUk String   @map("default_description_uk")
+  defaultDescriptionEn String   @map("default_description_en")
+  defaultOgImageUrl    String?  @map("default_og_image_url")
+  llmsTxtIntro         String?  @map("llms_txt_intro")
+  aiBotPolicy          Json     @default("{}") @map("ai_bot_policy")
+  organizationJsonLd   Json?    @map("organization_json_ld")
+  announcementEnabled  Boolean  @default(true) @map("announcement_enabled")
+  announcementUk       String?  @map("announcement_uk")
+  announcementEn       String?  @map("announcement_en")
+  announcementHref     String?  @map("announcement_href")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  @@map("site_seo_config")
+}
+
+model JournalArticle {
+  id                 String    @id @default(uuid()) @db.Uuid
+  slug               String    @unique
+  isPublished        Boolean   @default(true) @map("is_published")
+  publishedAt        DateTime  @default(now()) @map("published_at")
+  coverUrl           String    @map("cover_url")
+  categoryUk         String    @map("category_uk")
+  categoryEn         String    @map("category_en")
+  readTimeUk         String    @default("4 хв читання") @map("read_time_uk")
+  readTimeEn         String    @default("4 min read") @map("read_time_en")
+  dateLabelUk        String    @default("") @map("date_label_uk")
+  dateLabelEn        String    @default("") @map("date_label_en")
+  titleUk            String    @map("title_uk")
+  titleEn            String    @map("title_en")
+  excerptUk          String    @map("excerpt_uk")
+  excerptEn          String    @map("excerpt_en")
+  sectionsJson       Json      @default("[]") @map("sections_json")
+  featuredProductIds Json      @default("[]") @map("featured_product_ids")
+  seoTitleUk         String?   @map("seo_title_uk")
+  seoTitleEn         String?   @map("seo_title_en")
+  seoDescriptionUk   String?   @map("seo_description_uk")
+  seoDescriptionEn   String?   @map("seo_description_en")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  @@index([isPublished, publishedAt(sort: Desc)])
+  @@map("journal_articles")
+}

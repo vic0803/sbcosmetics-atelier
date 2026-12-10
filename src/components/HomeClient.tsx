@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
-  Check,
   ChevronDown,
   Instagram,
   Plus,
@@ -33,11 +32,17 @@ import { ProductCard } from "@/components/ProductCard";
 import { SilkVeilHero } from "@/components/SilkVeilHero";
 import { useStore } from "@/context/StoreContext";
 import { BUNDLES } from "@/data/bundles";
-import { getProductById, PRODUCTS, type LocalizedText } from "@/data/products";
+import {
+  getProductById,
+  PRODUCTS,
+  type LocalizedText,
+  type Product,
+} from "@/data/products";
 import { buildRitualRecommendation, type QuizGoal } from "@/data/quiz";
 import { CLIENT_REVIEWS } from "@/data/reviews";
 import { assetPath } from "@/lib/assets";
 import { formatPrice } from "@/lib/format";
+import { Price } from "./Price";
 
 type ShowcaseTab = "hits" | "face" | "body-hair" | "sets";
 
@@ -428,7 +433,11 @@ function LazyLoopVideo({ src, poster, className }: { src: string; poster: string
   );
 }
 
-export function HomeClient() {
+export function HomeClient({
+  products = PRODUCTS,
+}: {
+  products?: Product[];
+}) {
   const {
     lang,
     t,
@@ -555,12 +564,12 @@ export function HomeClient() {
 
   const showcaseProducts = (() => {
     if (showcaseTab === "face") {
-      return PRODUCTS.filter((p) => p.category === "face").slice(0, 5);
+      return products.filter((p) => p.category === "face").slice(0, 5);
     }
     if (showcaseTab === "body-hair") {
-      return PRODUCTS.filter((p) => p.category === "body" || p.category === "hair").slice(0, 5);
+      return products.filter((p) => p.category === "body" || p.category === "hair").slice(0, 5);
     }
-    return PRODUCTS.filter((p) => p.badge === "bestseller").slice(0, 5);
+    return products.filter((p) => p.badge === "bestseller").slice(0, 5);
   })();
 
   // Desktop carousel scroll state for Act 2 (1 card = 100%, 2 cards = 2 equal, 3-5 cards = 2 visible + scroll)
@@ -693,9 +702,9 @@ export function HomeClient() {
     { key: "sets", label: { uk: "Набори", en: "Sets" } },
   ];
 
-  const faceCount = PRODUCTS.filter((p) => p.category === "face").length;
-  const bodyCount = PRODUCTS.filter((p) => p.category === "body").length;
-  const hairCount = PRODUCTS.filter((p) => p.category === "hair").length;
+  const faceCount = products.filter((p) => p.category === "face").length;
+  const bodyCount = products.filter((p) => p.category === "body").length;
+  const hairCount = products.filter((p) => p.category === "hair").length;
 
   const bentoCategories = [
     {
@@ -1194,10 +1203,10 @@ export function HomeClient() {
                             <div className="mt-4 flex items-center justify-between gap-3">
                               <div className="flex items-baseline gap-2">
                                 <span className="text-lg font-bold text-pearl">
-                                  {formatPrice(bundle.bundlePrice, lang)}
+                                  <Price value={bundle.bundlePrice} lang={lang} />
                                 </span>
                                 <span className="text-xs text-pearl/50 line-through">
-                                  {formatPrice(bundle.originalPrice, lang)}
+                                  <Price value={bundle.originalPrice} lang={lang} />
                                 </span>
                               </div>
 
@@ -1279,10 +1288,10 @@ export function HomeClient() {
                               <div className="mt-1.5 flex items-end justify-between gap-3">
                                 <div className="flex items-baseline gap-2 leading-none">
                                   <span className="text-xl leading-none font-semibold text-accent transition-colors duration-300 group-hover:text-pearl">
-                                    {formatPrice(bundle.bundlePrice, lang)}
+                                    <Price value={bundle.bundlePrice} lang={lang} />
                                   </span>
                                   <span className="text-xs leading-none text-pearl/50 line-through">
-                                    {formatPrice(bundle.originalPrice, lang)}
+                                    <Price value={bundle.originalPrice} lang={lang} />
                                   </span>
                                 </div>
 
@@ -1414,7 +1423,7 @@ export function HomeClient() {
                   { n: "01", label: "100% Eco Actives", sub: "Pure CO₂ botanical extracts" },
                   { n: "02", label: "Small Batches", sub: "Hand-compounded · Lviv" },
                   { n: "03", label: "Certified Technologist", sub: "Honest INCI on every formula" },
-                  { n: "04", label: "Free Delivery", sub: "Nova Poshta from ₴2,000" },
+                  { n: "04", label: "Free Delivery", sub: "Nova Poshta from 2,000\u202F₴" },
                 ]
             ).map((item, idx) => (
               <div
@@ -1643,181 +1652,211 @@ export function HomeClient() {
         </div>
       </section>
 
-      {/* ==================== ACT 4 (V2): STREAMLINED INTERACTIVE RITUAL FINDER ==================== */}
+      {/* ==================== ACT 4 (V2): ARCHITECTURAL SPLIT RITUAL FINDER ==================== */}
       <section
         id="ritual-finder"
-        data-header-theme="paper"
-        className="relative z-10 bg-[#f4efe8] shadow-[0_24px_48px_-12px_rgba(14,22,30,0.18)]"
+        data-header-theme="parchment"
+        className="relative z-10 border-t border-line bg-parchment shadow-[0_24px_48px_-12px_rgba(14,22,30,0.18)]"
       >
         <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-8 lg:px-12 lg:py-24">
-        <Reveal>
-          <div className="flex flex-col items-start justify-between gap-2.5 lg:flex-row lg:items-end lg:gap-4">
-            <div>
-              <p className="eyebrow inline-flex items-center gap-2 text-accent">
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>{t("home.quizEyebrow")}</span>
-              </p>
-              <h2 className="mt-1 font-display text-2xl font-bold uppercase text-ink sm:text-4xl lg:mt-1.5 lg:text-5xl">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
+            <p className="eyebrow inline-flex items-center gap-2.5 text-accent">
+              <span className="h-[1.5px] w-5 bg-accent" aria-hidden="true" />
+              <span>{t("home.quizEyebrow")}</span>
+            </p>
+            <Link
+              href="/quiz"
+              className="group inline-flex items-center gap-1.5 text-[11px] font-bold tracking-[0.16em] text-ink uppercase transition-colors hover:text-accent"
+            >
+              <span>
+                {lang === "uk"
+                  ? "Повний 4-кроковий тест"
+                  : "Full 4-step consultation"}
+              </span>
+              <ArrowUpRight className="h-3.5 w-3.5 text-accent transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-8 lg:mt-10 lg:grid-cols-12 lg:items-start lg:gap-10">
+            {/* Left 4 cols: Clean numbered selector list */}
+            <div className="lg:col-span-4">
+              <h2 className="font-display text-2xl leading-[1.06] font-bold tracking-[-0.02em] text-ink uppercase sm:text-3xl lg:text-4xl">
                 {lang === "uk"
                   ? "Яка ваша головна задача зараз?"
                   : "What is your main skin goal today?"}
               </h2>
+              <p className="mt-2.5 text-sm leading-relaxed text-muted">
+                {lang === "uk"
+                  ? "Оберіть пріоритет — протокол праворуч оновиться миттєво."
+                  : "Select your priority to preview your matched protocol live."}
+              </p>
+
+              <div className="mt-6 divide-y divide-line border-t border-b border-line">
+                {INLINE_QUIZ_GOALS.map((item, idx) => {
+                  const active = selectedGoal === item.goal;
+                  return (
+                    <button
+                      key={item.goal}
+                      type="button"
+                      onClick={() => setSelectedGoal(item.goal)}
+                      className={`group flex w-full items-center justify-between gap-4 py-4 text-left transition-colors ${
+                        active
+                          ? "bg-ink px-4 text-pearl"
+                          : "px-1 text-ink hover:bg-[#7CCBE0] hover:px-4 hover:text-ink"
+                      }`}
+                    >
+                      <div className="flex items-baseline gap-3.5">
+                        <span
+                          className={`font-display text-xs font-bold tracking-[0.16em] tabular-nums ${
+                            active
+                              ? "text-[#7CCBE0]"
+                              : "text-accent group-hover:text-ink"
+                          }`}
+                        >
+                          0{idx + 1}
+                        </span>
+                        <div>
+                          <p className="font-display text-base font-bold leading-snug">
+                            {item.title[lang]}
+                          </p>
+                          <p
+                            className={`mt-0.5 text-xs ${
+                              active
+                                ? "text-pearl/70"
+                                : "text-muted group-hover:text-ink/80"
+                            }`}
+                          >
+                            {item.hint[lang]}
+                          </p>
+                        </div>
+                      </div>
+                      <ArrowRight
+                        className={`h-4 w-4 shrink-0 transition-transform ${
+                          active
+                            ? "translate-x-0.5 text-[#7CCBE0]"
+                            : "text-muted/50 group-hover:translate-x-0.5 group-hover:text-ink"
+                        }`}
+                        strokeWidth={1.75}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-            <Link
-              href="/quiz"
-              className="inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.15em] text-ink uppercase transition-colors hover:text-accent"
-            >
-              <span>
-                {lang === "uk" ? "Повний 4-кроковий тест" : "Full 4-step consultation"}
-              </span>
-              <ArrowUpRight className="h-4 w-4 text-accent" />
-            </Link>
-          </div>
-        </Reveal>
 
-        {/* 2x2 Mobile / 4-Col Desktop Sharp 90° Full-Bleed Goal Tiles (zero drop-shadows) */}
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-8 lg:grid-cols-4">
-          {INLINE_QUIZ_GOALS.map((item) => {
-            const active = selectedGoal === item.goal;
-            return (
-              <button
-                key={item.goal}
-                type="button"
-                onClick={() => setSelectedGoal(item.goal)}
-                className={`btn-tactile group relative flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-none text-left transition-all duration-300 sm:aspect-[4/4] ${
-                  active
-                    ? "ring-2 ring-accent ring-offset-2 ring-offset-[#f4efe8]"
-                    : "border-0"
-                }`}
-              >
-                <img
-                  loading="lazy"
-                  decoding="async"
-                  src={assetPath(item.image)}
-                  alt={item.title[lang]}
-                  className={`absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    active ? "scale-[1.04]" : "group-hover:scale-[1.05]"
-                  }`}
-                />
-                <div
-                  className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${
-                    active
-                      ? "bg-gradient-to-t from-ink/94 via-ink/45 to-ink/15"
-                      : "bg-gradient-to-t from-ink/88 via-ink/35 to-transparent group-hover:from-ink/92"
-                  }`}
-                />
-
-                <div className="relative z-10 flex justify-end p-3">
-                  {active ? (
-                    <span className="inline-flex items-center gap-1 border-l-2 border-accent bg-ink/95 px-2.5 py-1 text-[10px] font-bold tracking-[0.16em] text-accent uppercase">
-                      <Check className="h-3 w-3" strokeWidth={2.5} />
-                      <span>{lang === "uk" ? "Обрано" : "Selected"}</span>
-                    </span>
-                  ) : (
-                    <span className="flex h-8 w-8 items-center justify-center bg-surface text-ink transition-colors group-hover:bg-accent">
-                      <ArrowUpRight className="h-4 w-4" strokeWidth={1.9} />
-                    </span>
-                  )}
-                </div>
-
-                <div className="relative z-10 mt-auto p-3.5 sm:p-4 lg:p-5">
-                  <p className="font-display text-sm leading-tight font-semibold text-pearl sm:text-base lg:text-lg">
-                    {item.title[lang]}
-                  </p>
-                  <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-pearl/75 sm:text-xs">
-                    {item.hint[lang]}
-                  </p>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Matched 3-Step Protocol (clean architectural hairline box, zero shadow) */}
-        <div id="ritual-result" className="mt-5">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={selectedGoal}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.28, ease: LUXURY_EASE }}
-              className="rounded-none border border-line bg-surface p-5 sm:p-6 lg:p-8"
-            >
-              <div className="flex flex-col justify-between gap-3 border-b border-line pb-4 lg:flex-row lg:items-center lg:gap-4 lg:pb-5">
-                <div>
-                  <p className="eyebrow text-[10px] text-accent lg:text-[0.72rem]">
+            {/* Right 8 cols: Dark Header + 3 Editorial ProductCards + Dark Price Bar */}
+            <div id="ritual-result" className="lg:col-span-8">
+              <div className="rounded-none border border-ink bg-ink p-5 text-pearl sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 bg-[#7CCBE0] px-2.5 py-1 text-[10px] font-bold tracking-[0.16em] text-ink uppercase">
+                    <Sparkles className="h-3 w-3" strokeWidth={1.8} />
                     {lang === "uk"
                       ? "Рекомендація технолога · −10% SOPHIE10"
                       : "Technologist Match · −10% SOPHIE10"}
-                  </p>
-                  <h3 className="mt-1 font-display text-xl font-semibold text-ink sm:text-2xl lg:text-3xl">
-                    {inlineProtocol.title[lang]}
-                  </h3>
+                  </span>
                 </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-3 lg:justify-end lg:gap-5">
-                  <div className="flex items-baseline gap-2">
-                    <span className="font-display text-xl font-semibold text-ink sm:text-2xl lg:text-3xl">
-                      {formatPrice(inlineProtocol.bundlePrice, lang)}
-                    </span>
-                    <span className="text-xs text-muted line-through lg:text-sm">
-                      {formatPrice(inlineProtocol.totalPrice, lang)}
-                    </span>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      addMultipleProductsToCart(
-                        inlineProtocol.steps.map((s) => s.product.id),
-                        lang === "uk"
-                          ? "Ваш підібраний ритуал додано в кошик!"
-                          : "Your matched ritual has been added to bag!"
-                      );
-                      openOverlay("cart");
-                    }}
-                    className="btn-tactile inline-flex min-h-[46px] items-center gap-2 rounded-none bg-ink px-6 py-3 text-[11px] font-bold tracking-[0.14em] text-surface uppercase hover:bg-accent hover:text-ink lg:min-h-[48px] lg:text-xs"
-                  >
-                    <ShoppingBag className="h-3.5 w-3.5 lg:h-4 lg:w-4" />
-                    <span>
-                      {lang === "uk" ? "Додати весь ритуал" : "Add Full Ritual"}
-                    </span>
-                  </button>
+                <div className="relative mt-3 overflow-hidden">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={selectedGoal}
+                      initial={{ y: "60%", opacity: 0 }}
+                      animate={{ y: "0%", opacity: 1 }}
+                      exit={{ y: "-60%", opacity: 0 }}
+                      transition={{ duration: 0.42, ease: [0.62, 0, 0.22, 1] }}
+                    >
+                      <h3 className="font-display text-xl font-bold uppercase sm:text-2xl">
+                        {inlineProtocol.title[lang]}
+                      </h3>
+                      <p className="mt-1 text-xs leading-relaxed text-pearl/75 sm:text-sm">
+                        {inlineProtocol.summary[lang]}
+                      </p>
+                    </motion.div>
+                  </AnimatePresence>
                 </div>
               </div>
 
-              <div className="mt-4 grid gap-3 md:grid-cols-3 lg:mt-5 lg:gap-4">
+              <div className="grid grid-cols-1 gap-4 py-4 sm:grid-cols-3">
                 {inlineProtocol.steps.slice(0, 3).map((step, idx) => (
-                  <Link
-                    key={step.product.id}
-                    href={`/product/${step.product.id}`}
-                    className="group flex items-center gap-3.5 rounded-none border border-line bg-paper/45 p-3 transition-colors hover:border-accent lg:p-3.5"
-                  >
-                    <img
-                      loading="lazy"
-                      decoding="async"
-                      src={step.product.image}
-                      alt={step.product.name[lang]}
-                      className="h-16 w-14 shrink-0 rounded-none object-cover lg:h-20 lg:w-16"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[10px] font-bold tracking-[0.14em] text-accent uppercase">
-                        0{idx + 1} · {step.slot[lang]}
-                      </p>
-                      <p className="mt-0.5 truncate text-sm font-semibold text-ink group-hover:text-accent">
-                        {step.product.line ? step.product.line[lang] : step.product.name[lang]}
-                      </p>
-                      <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-muted">
-                        {step.reason[lang]}
-                      </p>
+                  <div key={`home-ritual-slot-${idx}`}>
+                    <div className="mb-1.5 flex items-center justify-between text-[10px] font-bold tracking-[0.16em] uppercase">
+                      <span className="text-accent">
+                        {lang === "uk" ? `Крок 0${idx + 1}` : `Step 0${idx + 1}`}
+                      </span>
+                      <span className="truncate font-medium text-muted">
+                        {step.slot[lang].split("·")[1]?.trim()}
+                      </span>
                     </div>
-                  </Link>
+                    <div className="relative overflow-hidden">
+                      <AnimatePresence initial={false}>
+                        <motion.div
+                          key={step.product.id}
+                          initial={{ y: "calc(100% + 16px)", opacity: 0.35 }}
+                          animate={{ y: "0%", opacity: 1 }}
+                          exit={{
+                            y: "calc(-100% - 16px)",
+                            opacity: 0.35,
+                            position: "absolute",
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                          }}
+                          transition={{
+                            duration: 0.65,
+                            ease: [0.62, 0, 0.22, 1],
+                          }}
+                        >
+                          <ProductCard
+                            product={step.product}
+                            layout="editorial"
+                            density="compact"
+                            showTypeAtRest
+                            heightClassName="aspect-[10/11]"
+                          />
+                        </motion.div>
+                      </AnimatePresence>
+                    </div>
+                  </div>
                 ))}
               </div>
-            </motion.div>
-          </AnimatePresence>
-        </div>
+
+              <div className="flex flex-col items-start justify-between gap-4 border border-ink bg-ink p-5 text-pearl sm:flex-row sm:items-center sm:p-6">
+                <div>
+                  <p className="text-[10px] font-semibold tracking-[0.16em] text-[#7CCBE0] uppercase">
+                    {inlineProtocol.steps.slice(0, 3).length}{" "}
+                    {lang === "uk"
+                      ? "засоби · −10% за промо SOPHIE10"
+                      : "formulas · −10% with SOPHIE10"}
+                  </p>
+                  <div className="mt-1 flex items-baseline gap-3">
+                    <span className="font-display text-2xl font-bold tabular-nums text-pearl sm:text-3xl">
+                      <Price value={inlineProtocol.bundlePrice} lang={lang} />
+                    </span>
+                    <span className="text-sm tabular-nums text-pearl/45 line-through">
+                      <Price value={inlineProtocol.totalPrice} lang={lang} />
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    addMultipleProductsToCart(
+                      inlineProtocol.steps.map((s) => s.product.id),
+                      lang === "uk"
+                        ? "Ваш підібраний ритуал додано в кошик!"
+                        : "Your matched ritual has been added to bag!"
+                    );
+                    openOverlay("cart");
+                  }}
+                  className="btn-tactile inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-none bg-[#7CCBE0] px-7 py-3.5 text-xs font-bold tracking-[0.14em] text-ink uppercase transition-colors hover:bg-pearl sm:w-auto"
+                >
+                  <ShoppingBag className="h-4 w-4" strokeWidth={1.8} />
+                  <span>
+                    {lang === "uk" ? "Додати весь ритуал" : "Add Full Ritual"}
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1916,7 +1955,7 @@ export function HomeClient() {
                                     className="text-[11px] font-semibold text-ink hover:text-accent lg:text-xs"
                                   >
                                     {p.line ? p.line[lang] : p.name[lang]} ·{" "}
-                                    {formatPrice(p.price, lang)}
+                                    <Price value={p.price} lang={lang} />
                                   </Link>
                                   <button
                                     type="button"

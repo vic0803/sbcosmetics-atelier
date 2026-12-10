@@ -134,9 +134,10 @@ const UK = {
   "auth.completeBtn": "Зберегти та увійти в кабінет",
   "auth.logout": "Вийти з акаунта",
   "account.tabRitual": "Мій ритуал",
-  "account.tabOrders": "Замовлення",
+  "account.tabOrders": "Мої замовлення",
   "account.tabWishlist": "Обране",
-  "account.tabProfile": "Профіль",
+  "account.tabCertificates": "Сертифікати",
+  "account.tabProfile": "Особисті дані",
 
   // Checkout
   "checkout.eyebrow": "Оформлення замовлення",
@@ -147,7 +148,9 @@ const UK = {
   "checkout.placeOrder": "Підтвердити замовлення",
   "checkout.successTitle": "Дякуємо за замовлення!",
   "checkout.successDesc":
-    "Ми зберегли замовлення у вашому особистому кабінеті. Після підключення платіжного шлюзу тут відкриватиметься оплата Monobank / Apple Pay та автоматичне створення ТТН Нової Пошти.",
+    "Ми зберегли замовлення у вашому особистому кабінеті.",
+  "checkout.successGatewayNote":
+    "Після підключення платіжного шлюзу тут відкриватиметься оплата Monobank / Apple Pay та автоматичне створення ТТН Нової Пошти.",
   "checkout.backCatalog": "Повернутись до каталогу",
 
   // Footer
@@ -287,9 +290,10 @@ const EN: Record<TranslationKey, string> = {
   "auth.completeBtn": "Save & Enter Account",
   "auth.logout": "Sign Out",
   "account.tabRitual": "My Ritual",
-  "account.tabOrders": "Orders",
+  "account.tabOrders": "My Orders",
   "account.tabWishlist": "Wishlist",
-  "account.tabProfile": "Profile",
+  "account.tabCertificates": "Gift Cards",
+  "account.tabProfile": "Personal Info",
 
   "checkout.eyebrow": "Checkout",
   "checkout.title": "Delivery & Payment",
@@ -299,7 +303,9 @@ const EN: Record<TranslationKey, string> = {
   "checkout.placeOrder": "Confirm Order",
   "checkout.successTitle": "Thank You for Your Order!",
   "checkout.successDesc":
-    "Your order has been saved to your Account history. Once backend integrations are connected, this step opens Monobank / Apple Pay checkout and generates a live Nova Poshta waybill.",
+    "Your order has been saved to your Account history.",
+  "checkout.successGatewayNote":
+    "Once the payment gateway is connected, this step will open Monobank / Apple Pay checkout and automatically generate a Nova Poshta waybill.",
   "checkout.backCatalog": "Back to Collection",
 
   "footer.shop": "Shop",

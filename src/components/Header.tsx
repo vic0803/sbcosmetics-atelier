@@ -1,12 +1,16 @@
 "use client";
 
-import { Menu, ShoppingBag, User } from "lucide-react";
+import { ShoppingBag, User } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useStore } from "@/context/StoreContext";
 import { assetPath } from "@/lib/assets";
+import {
+  sanitizeSafeHref,
+  type AnnouncementBarConfig,
+} from "@/lib/seo-config";
 
 type HeaderTheme = "hero" | "paper" | "parchment" | "surface" | "navy" | "sapphire";
 
@@ -19,16 +23,27 @@ const THEME_BAR_CLASS: Record<HeaderTheme, string> = {
   sapphire: "bg-espresso/72 text-pearl backdrop-blur-md",
 };
 
-export function Header() {
+export function Header({
+  announcement,
+}: {
+  announcement?: AnnouncementBarConfig;
+}) {
   const pathname = usePathname();
   const { lang, setLang, t, cartCount, user, openOverlay } = useStore();
   const [scrolled, setScrolled] = useState(false);
   const [sectionTheme, setSectionTheme] = useState<HeaderTheme>("hero");
   const [hideOnMobile, setHideOnMobile] = useState(false);
 
-  const isHome = pathname === "/";
+  const isHome = pathname === "/" || pathname === "/home-v2";
   const isProductPage = pathname.startsWith("/product/");
-  const isParchmentRoute = isProductPage || pathname === "/catalog";
+  const isParchmentRoute =
+    isProductPage ||
+    pathname === "/catalog" ||
+    pathname.startsWith("/account") ||
+    pathname.startsWith("/quiz") ||
+    pathname.startsWith("/atelier") ||
+    pathname.startsWith("/journal") ||
+    pathname.startsWith("/contacts");
 
   useEffect(() => {
     let rafId = 0;
@@ -133,58 +148,38 @@ export function Header() {
           : "translate-y-0 opacity-100"
       }`}
     >
-      {/* Act 0A: Ultra-slim Announcement Bar (32px) */}
-      <div className="flex h-8 items-center justify-center bg-ink px-3 text-center text-[10px] font-medium tracking-[0.11em] text-pearl/90 uppercase sm:px-4 sm:text-[11px] sm:tracking-[0.14em]">
-        <p className="truncate sm:hidden">
-          {lang === "uk" ? (
-            <>
-              Безкоштовна НП від 2 000 ₴
-              <span className="mx-1.5 text-accent">·</span>
-              <strong className="font-bold text-accent">SOPHIE10</strong> −10%
-            </>
-          ) : (
-            <>
-              Free delivery from ₴2,000
-              <span className="mx-1.5 text-accent">·</span>
-              <strong className="font-bold text-accent">SOPHIE10</strong> −10%
-            </>
-          )}
-        </p>
-        <p className="hidden truncate sm:block">
-          {lang === "uk" ? (
-            <>
-              Безкоштовна доставка Новою Поштою від 2 000 ₴
-              <span className="mx-2 text-accent">·</span>
-              Промокод <strong className="font-bold text-accent">SOPHIE10</strong> на −10%
-            </>
-          ) : (
-            <>
-              Complimentary Nova Poshta delivery from ₴2,000
-              <span className="mx-2 text-accent">·</span>
-              Code <strong className="font-bold text-accent">SOPHIE10</strong> for −10%
-            </>
-          )}
-        </p>
-      </div>
+      {/* Act 0A: Ultra-slim Announcement Bar (32px, editable in /admin/seo) */}
+      {(announcement?.enabled ?? true) && (() => {
+        const promoText =
+          lang === "uk"
+            ? announcement?.textUk?.trim() ||
+              "Безкоштовна доставка Новою Поштою від 2 000 ₴ · Промокод SOPHIE10 на −10%"
+            : announcement?.textEn?.trim() ||
+              "Complimentary Nova Poshta delivery from 2,000\u202F₴ · Code SOPHIE10 for −10%";
+        if (!promoText) return null;
+        const inner = <p className="truncate">{promoText}</p>;
+        const safeHref = sanitizeSafeHref(announcement?.href);
+        return (
+          <div className="flex h-8 items-center justify-center bg-ink px-3 text-center text-[10px] font-medium tracking-[0.11em] text-pearl/90 uppercase sm:px-4 sm:text-[11px] sm:tracking-[0.14em]">
+            {safeHref ? (
+              <Link
+                href={safeHref}
+                className="truncate transition hover:text-accent"
+              >
+                {inner}
+              </Link>
+            ) : (
+              inner
+            )}
+          </div>
+        );
+      })()}
 
       {/* Act 0B: Translucent Section-Adaptive Navigation Bar (zero bottom border line) */}
       <div className={`transition-colors duration-300 ${navBarClass}`}>
         <div className="grid h-[64px] w-full grid-cols-3 items-center px-4 sm:px-6 lg:h-[68px] lg:grid-cols-[1fr_auto_1fr] lg:px-8 xl:px-10">
-          {/* Left: Mobile Burger / Desktop Monogram + Wordmark */}
+          {/* Left: Desktop Monogram + Wordmark (spacer on mobile to keep wordmark centered) */}
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => openOverlay("menu")}
-              aria-label={t("nav.menu")}
-              className={`btn-tactile flex h-10 w-10 items-center justify-center rounded-none lg:hidden ${
-                isDarkTheme
-                  ? "text-pearl hover:bg-pearl/10"
-                  : "text-ink hover:bg-ink/5"
-              }`}
-            >
-              <Menu className="h-5 w-5" strokeWidth={1.8} />
-            </button>
-
             <Link
               href="/"
               aria-label="Sophie Bilynska Atelier"
@@ -240,6 +235,7 @@ export function Header() {
                   <Link
                     key={item.href}
                     href={item.href}
+                    prefetch={true}
                     className={`relative whitespace-nowrap py-2 text-[13px] font-semibold tracking-[0.09em] uppercase transition-colors xl:text-[14px] xl:tracking-[0.1em] ${
                       active
                         ? "text-accent"
@@ -320,7 +316,7 @@ export function Header() {
               </button>
             )}
 
-            {/* Desktop Account icon */}
+            {/* Desktop Account icon: always opens the wide desktop Account slide-over panel */}
             <button
               type="button"
               onClick={() => openOverlay("account")}

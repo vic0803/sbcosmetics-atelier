@@ -1,28 +1,42 @@
 "use client";
 
 import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
   Check,
-  ChevronLeft,
-  ChevronRight,
   Heart,
   Minus,
   Plus,
   ShoppingBag,
   Star,
 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  CurtainReveal,
+  LUXURY_EASE,
+  MastheadRule,
+} from "@/components/MotionPrimitives";
 import { ProductCard } from "@/components/ProductCard";
 import { useStore } from "@/context/StoreContext";
 import type { TranslationKey } from "@/data/i18n";
 import {
   getCategoryLabel,
   getRitualPairings,
-  getStepLabel,
   type Product,
   type SkinType,
 } from "@/data/products";
-import { formatPrice } from "@/lib/format";
+import { assetPath } from "@/lib/assets";
+import { Price } from "./Price";
+
+const ATELIER_GALLERY_COMPANIONS = [
+  "/assets/editorial/atelier-vessels.jpg",
+  "/assets/editorial/journal-actives.jpg",
+  "/assets/editorial/atelier-compounding.jpg",
+  "/assets/editorial/campaign-atelier.jpg",
+];
 
 const SKIN_TYPE_KEYS: Record<SkinType, TranslationKey> = {
   dry: "pdp.skin.dry",
@@ -49,14 +63,33 @@ export function ProductDetailClient({ product }: { product: Product }) {
   } = useStore();
 
   const [activeImage, setActiveImage] = useState(0);
+  const [slideDir, setSlideDir] = useState<1 | -1>(1);
+  const [selectedVariantIndex, setSelectedVariantIndex] = useState(0);
   const [qty, setQty] = useState(1);
-  const [openAccordion, setOpenAccordion] = useState<string>("benefits");
+  const [openMobileDetail, setOpenMobileDetail] = useState<string>("usage");
   const [footerVisible, setFooterVisible] = useState(false);
 
   const mobileTrackRef = useRef<HTMLDivElement>(null);
+  const dragStartXRef = useRef<number | null>(null);
+  const wheelLockRef = useRef<number>(0);
 
-  const galleryCount = product.gallery.length;
-  const variant = product.variants[0];
+  // Build a balanced 4-frame gallery (product photos first, complemented with matching atelier textures if < 4)
+  const galleryImages = useMemo(() => {
+    const base = Array.from(new Set(product.gallery.filter(Boolean)));
+    const result = [...base];
+    for (const companion of ATELIER_GALLERY_COMPANIONS) {
+      if (result.length >= 4) break;
+      const resolved = assetPath(companion);
+      if (!result.includes(resolved)) {
+        result.push(resolved);
+      }
+    }
+    return result;
+  }, [product.gallery]);
+
+  const galleryCount = galleryImages.length;
+  const variant =
+    product.variants[selectedVariantIndex] ?? product.variants[0];
   const unitPrice = variant ? variant.price : product.price;
   const lineTotal = unitPrice * qty;
   const liked = isWishlisted(product.id);
@@ -88,8 +121,9 @@ export function ProductDetailClient({ product }: { product: Product }) {
   }, []);
 
   const selectImage = useCallback(
-    (idx: number) => {
+    (idx: number, explicitDir?: 1 | -1) => {
       const clamped = (idx + galleryCount) % galleryCount;
+      setSlideDir(explicitDir ?? (idx >= activeImage ? 1 : -1));
       setActiveImage(clamped);
       const track = mobileTrackRef.current;
       if (track) {
@@ -99,8 +133,41 @@ export function ProductDetailClient({ product }: { product: Product }) {
         });
       }
     },
-    [galleryCount]
+    [activeImage, galleryCount]
   );
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    dragStartXRef.current = e.clientX;
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragStartXRef.current === null) return;
+    const delta = e.clientX - dragStartXRef.current;
+    dragStartXRef.current = null;
+    if (Math.abs(delta) >= 36) {
+      if (delta < 0) {
+        selectImage(activeImage + 1, 1);
+      } else {
+        selectImage(activeImage - 1, -1);
+      }
+    }
+  };
+
+  const handleGalleryWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    // Only capture deliberate horizontal trackpad swipes so vertical page scroll is never hijacked
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 18) {
+      return;
+    }
+    const now = Date.now();
+    if (now - wheelLockRef.current < 340) return;
+    wheelLockRef.current = now;
+    if (e.deltaX > 0) {
+      selectImage(activeImage + 1, 1);
+    } else {
+      selectImage(activeImage - 1, -1);
+    }
+  };
 
   const handleMobileGalleryScroll = () => {
     const track = mobileTrackRef.current;
@@ -112,8 +179,15 @@ export function ProductDetailClient({ product }: { product: Product }) {
   };
 
   const handleAdd = () => {
-    addProductToCart(product.id, qty, 0);
+    addProductToCart(product.id, qty, selectedVariantIndex);
     openOverlay("cart");
+  };
+
+  const scrollToSection = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   };
 
   const badgeLabel =
@@ -130,41 +204,87 @@ export function ProductDetailClient({ product }: { product: Product }) {
         ? "sm:grid-cols-3"
         : "sm:grid-cols-2 lg:grid-cols-4";
 
+  const detailPanels = [
+    {
+      key: "usage",
+      num: "01",
+      title: t("pdp.usage"),
+      content: (
+        <p className="text-sm leading-relaxed text-ink-soft">
+          {product.usage[lang]}
+        </p>
+      ),
+    },
+    {
+      key: "inci",
+      num: "02",
+      title: t("pdp.inci"),
+      content: (
+        <p className="font-mono text-xs leading-relaxed text-muted">
+          {product.inci}
+        </p>
+      ),
+    },
+    {
+      key: "delivery",
+      num: "03",
+      title: t("pdp.delivery"),
+      content: (
+        <p className="text-sm leading-relaxed text-ink-soft">
+          {t("pdp.deliveryText")}
+        </p>
+      ),
+    },
+  ] as const;
+
   return (
     <div
       data-header-theme="parchment"
-      className="bg-parchment pt-24 pb-36 sm:pt-28 lg:pt-32 lg:pb-24"
+      className="bg-parchment pt-[112px] pb-36 lg:pt-[128px] lg:pb-24"
     >
-      <div className="mx-auto max-w-[1560px] px-4 sm:px-8 lg:px-12">
-        {/* Quiet Breadcrumbs */}
-        <nav
-          aria-label="Breadcrumb"
-          className="flex flex-wrap items-center gap-2 pb-5 text-[11px] font-medium tracking-[0.14em] text-muted uppercase"
+      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+        {/* Top Editorial Breadcrumb Strip */}
+        <motion.div
+          initial={{ clipPath: "inset(0 100% 0 0)", opacity: 0.2 }}
+          animate={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
+          transition={{ duration: 0.85, ease: LUXURY_EASE }}
+          className="flex flex-wrap items-center justify-between gap-4 pb-3.5"
         >
-          <Link href="/" className="transition-colors hover:text-ink">
-            Sophie Bilynska
-          </Link>
-          <span className="text-line-strong">/</span>
-          <Link href="/catalog" className="transition-colors hover:text-ink">
-            {t("nav.catalog")}
-          </Link>
-          <span className="text-line-strong">/</span>
-          <Link
-            href={`/catalog?category=${product.category}`}
-            className="transition-colors hover:text-ink"
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-2 text-[11px] font-medium tracking-[0.14em] text-muted uppercase"
           >
-            {getCategoryLabel(product.category, lang)}
-          </Link>
-          <span className="text-line-strong">/</span>
-          <span className="text-ink">
-            {product.line ? product.line[lang] : product.name[lang]}
-          </span>
-        </nav>
+            <Link href="/" className="transition-colors hover:text-ink">
+              Sophie Bilynska
+            </Link>
+            <span className="text-line-strong">/</span>
+            <Link href="/catalog" className="transition-colors hover:text-ink">
+              {t("nav.catalog")}
+            </Link>
+            <span className="text-line-strong">/</span>
+            <Link
+              href={`/catalog?category=${product.category}`}
+              className="transition-colors hover:text-ink"
+            >
+              {getCategoryLabel(product.category, lang)}
+            </Link>
+            <span className="text-line-strong">/</span>
+            <span className="text-ink">
+              {product.line ? product.line[lang] : product.name[lang]}
+            </span>
+          </nav>
+        </motion.div>
+        <MastheadRule delay={0.04} />
 
-        {/* Main Editorial Split (2-col on lg, 3-col with dedicated sticky Buy column on xl+) */}
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-12 xl:gap-14">
-          {/* Left: Dominant Full-Bleed Editorial Gallery */}
-          <div className="lg:col-span-7 xl:col-span-5">
+        {/* Main Editorial Split (compact vertical cadence so the next chapter peeks in below the fold) */}
+        <div className="mt-6 grid gap-8 sm:mt-8 lg:grid-cols-12 lg:items-start lg:gap-10 xl:gap-12">
+          {/* Left: Dominant Editorial Gallery */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.06, ease: LUXURY_EASE }}
+            className="lg:col-span-6 xl:col-span-5"
+          >
             <div className="lg:sticky lg:top-28">
               {/* Mobile Swipeable Gallery (< lg) */}
               <div className="relative lg:hidden">
@@ -173,7 +293,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   onScroll={handleMobileGalleryScroll}
                   className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto bg-surface-soft"
                 >
-                  {product.gallery.map((src, idx) => (
+                  {galleryImages.map((src, idx) => (
                     <div
                       key={`${src}-${idx}`}
                       className="relative aspect-[4/5] w-full shrink-0 snap-center overflow-hidden bg-surface-soft sm:aspect-[3/4]"
@@ -199,18 +319,18 @@ export function ProductDetailClient({ product }: { product: Product }) {
 
                 {galleryCount > 1 && (
                   <div className="mt-3 flex items-center justify-center gap-2">
-                    {product.gallery.map((src, idx) => (
+                    {galleryImages.map((src, idx) => (
                       <button
                         key={`${src}-bar-${idx}`}
                         type="button"
                         onClick={() => selectImage(idx)}
                         aria-label={`${product.name[lang]} — ${idx + 1}`}
-                        className="group flex flex-1 max-w-14 items-center py-2"
+                        className="group flex max-w-14 flex-1 items-center py-2"
                       >
                         <span
                           className={`block h-[2px] w-full transition-colors duration-300 ${
                             activeImage === idx
-                              ? "bg-ink"
+                              ? "bg-accent"
                               : "bg-line-strong group-hover:bg-ink/50"
                           }`}
                         />
@@ -220,68 +340,132 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 )}
               </div>
 
-              {/* Desktop Gallery (lg+) */}
-              <div className="hidden space-y-3 lg:block">
-                <div className="group relative aspect-[4/5] max-h-[78svh] w-full overflow-hidden rounded-none bg-surface-soft">
-                  <img
-                    key={product.gallery[activeImage] ?? product.image}
-                    src={product.gallery[activeImage] ?? product.image}
-                    alt={product.name[lang]}
-                    className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.025]"
-                  />
-
-                  {product.badge && (
-                    <span className="absolute top-5 left-5 border-l-2 border-accent bg-ink/90 px-3.5 py-1.5 text-[11px] leading-none font-bold tracking-[0.16em] text-accent uppercase">
-                      {badgeLabel}
-                    </span>
-                  )}
-
+              {/* Desktop Gallery (lg+): Left Equal-Height Vertical Thumb Rail + Drag/Swipe Hero Stage + Signature Nav Bar */}
+              <div className="hidden lg:block">
+                <div className="flex items-stretch gap-3">
+                  {/* Left Vertical Thumbnail Column (equal height tiles matching main image height) */}
                   {galleryCount > 1 && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => selectImage(activeImage - 1)}
-                        aria-label="Previous image"
-                        className="btn-tactile absolute top-1/2 left-4 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-none bg-parchment/90 text-ink opacity-0 transition-opacity duration-300 group-hover:opacity-100 hover:bg-ink hover:text-pearl"
-                      >
-                        <ChevronLeft className="h-5 w-5" strokeWidth={1.7} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => selectImage(activeImage + 1)}
-                        aria-label="Next image"
-                        className="btn-tactile absolute top-1/2 right-4 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-none bg-parchment/90 text-ink opacity-0 transition-opacity duration-300 group-hover:opacity-100 hover:bg-ink hover:text-pearl"
-                      >
-                        <ChevronRight className="h-5 w-5" strokeWidth={1.7} />
-                      </button>
-                    </>
+                    <div
+                      className="grid w-[72px] shrink-0 gap-2.5 xl:w-[78px]"
+                      style={{
+                        gridTemplateRows: `repeat(${galleryCount}, minmax(0, 1fr))`,
+                      }}
+                    >
+                      {galleryImages.map((src, idx) => {
+                        const isCurrent = activeImage === idx;
+                        return (
+                          <button
+                            key={`${src}-${idx}`}
+                            type="button"
+                            onClick={() => selectImage(idx)}
+                            aria-label={`${product.name[lang]} — ${idx + 1}`}
+                            aria-current={isCurrent ? "true" : undefined}
+                            className={`group relative overflow-hidden rounded-none border bg-surface-soft transition-all duration-300 ${
+                              isCurrent
+                                ? "border-[#7CCBE0] opacity-100"
+                                : "border-line opacity-50 hover:border-line-strong hover:opacity-90"
+                            }`}
+                          >
+                            {isCurrent && (
+                              <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-y-0 left-0 z-10 w-[2.5px] bg-[#7CCBE0]"
+                              />
+                            )}
+                            <img
+                              src={src}
+                              alt=""
+                              loading="lazy"
+                              decoding="async"
+                              draggable={false}
+                              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
                   )}
+
+                  {/* Main Drag-to-Slide Hero Stage (zero floating arrows on the photo) */}
+                  <div
+                    onPointerDown={handlePointerDown}
+                    onPointerUp={handlePointerUp}
+                    onPointerCancel={() => {
+                      dragStartXRef.current = null;
+                    }}
+                    onWheel={handleGalleryWheel}
+                    className="group relative aspect-[4/5] max-h-[62svh] min-w-0 flex-1 cursor-grab overflow-hidden rounded-none border border-line bg-surface-soft select-none active:cursor-grabbing"
+                  >
+                    <AnimatePresence mode="wait" initial={false} custom={slideDir}>
+                      <motion.img
+                        key={`${galleryImages[activeImage] ?? product.image}-${activeImage}`}
+                        src={galleryImages[activeImage] ?? product.image}
+                        alt={product.name[lang]}
+                        fetchPriority={activeImage === 0 ? "high" : "auto"}
+                        draggable={false}
+                        initial={{ opacity: 0, x: slideDir * 28, scale: 1.02 }}
+                        animate={{ opacity: 1, x: 0, scale: 1 }}
+                        exit={{ opacity: 0, x: slideDir * -24 }}
+                        transition={{ duration: 0.34, ease: LUXURY_EASE }}
+                        className="h-full w-full object-cover"
+                      />
+                    </AnimatePresence>
+
+                    {product.badge && (
+                      <span className="pointer-events-none absolute top-4 left-4 border-l-2 border-accent bg-ink/90 px-3.5 py-1.5 text-[11px] leading-none font-bold tracking-[0.16em] text-accent uppercase">
+                        {badgeLabel}
+                      </span>
+                    )}
+                  </div>
                 </div>
 
+                {/* Signature Architectural Navigation Bar underneath (matches /quiz carousel controls) */}
                 {galleryCount > 1 && (
-                  <div className="flex items-center justify-between gap-4 pt-1">
-                    <div className="flex gap-2.5">
-                      {product.gallery.map((src, idx) => (
-                        <button
-                          key={`${src}-${idx}`}
-                          type="button"
-                          onClick={() => selectImage(idx)}
-                          aria-label={`${product.name[lang]} — ${idx + 1}`}
-                          className={`relative h-20 w-16 overflow-hidden rounded-none border-b-2 bg-surface-soft transition-opacity ${
-                            activeImage === idx
-                              ? "border-accent opacity-100"
-                              : "border-transparent opacity-55 hover:opacity-100"
-                          }`}
-                        >
-                          <img
-                            src={src}
-                            alt=""
-                            className="h-full w-full object-cover"
-                          />
-                        </button>
-                      ))}
+                  <div className="mt-4 flex items-center justify-between gap-4 pl-[84px] xl:pl-[90px]">
+                    <div className="flex items-center gap-3.5">
+                      <button
+                        type="button"
+                        onClick={() => selectImage(activeImage - 1, -1)}
+                        aria-label={lang === "uk" ? "Попереднє фото" : "Previous image"}
+                        className="btn-tactile flex h-8 w-8 items-center justify-center text-ink/75 transition-colors hover:text-accent"
+                      >
+                        <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
+                      </button>
+
+                      <div className="flex items-center gap-2">
+                        {galleryImages.map((src, idx) => {
+                          const isCurrent = activeImage === idx;
+                          return (
+                            <button
+                              key={`${src}-dash-${idx}`}
+                              type="button"
+                              onClick={() => selectImage(idx)}
+                              aria-label={`${product.name[lang]} — ${idx + 1}`}
+                              className="flex h-6 items-center py-2"
+                            >
+                              <span
+                                className={`block h-[2px] rounded-none transition-all duration-300 ${
+                                  isCurrent
+                                    ? "w-8 bg-accent"
+                                    : "w-4 bg-line-strong hover:bg-ink/50"
+                                }`}
+                              />
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => selectImage(activeImage + 1, 1)}
+                        aria-label={lang === "uk" ? "Наступне фото" : "Next image"}
+                        className="btn-tactile flex h-8 w-8 items-center justify-center text-ink/75 transition-colors hover:text-accent"
+                      >
+                        <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+                      </button>
                     </div>
-                    <span className="text-[11px] font-medium tracking-[0.18em] text-muted tabular-nums">
+
+                    <span className="text-[11px] font-medium tracking-[0.16em] text-muted tabular-nums">
                       {String(activeImage + 1).padStart(2, "0")} /{" "}
                       {String(galleryCount).padStart(2, "0")}
                     </span>
@@ -289,20 +473,27 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 )}
               </div>
             </div>
-          </div>
+          </motion.div>
 
-          {/* Center: Seamless Editorial Info, Ledger & Accordions */}
-          <div className="lg:col-span-5 lg:pt-2 xl:col-span-4">
-            {/* Step Eyebrow */}
-            <p className="eyebrow inline-flex items-center gap-2.5 text-ink/75">
-              <span className="h-[1.5px] w-6 bg-accent" />
-              <span>{getStepLabel(product.ritualStep, lang)}</span>
-            </p>
+          {/* Center: Clean Editorial Info, Ledger & Direct Benefits */}
+          <div className="lg:col-span-6 lg:pt-0.5 xl:col-span-4">
+            {/* Category Eyebrow (replaces the old ritual step label) */}
+            <motion.p
+              initial={{ clipPath: "inset(0 100% 0 0)", opacity: 0.2 }}
+              animate={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
+              transition={{ duration: 0.85, ease: LUXURY_EASE }}
+              className="eyebrow inline-flex items-center gap-2.5 text-accent"
+            >
+              <span className="h-[1.5px] w-5 bg-accent" />
+              <span>{getCategoryLabel(product.category, lang)}</span>
+            </motion.p>
 
             {/* Title + Bare Wishlist Heart */}
-            <div className="mt-3 flex items-start justify-between gap-4">
-              <h1 className="font-display text-3xl leading-[1.02] font-bold tracking-[-0.015em] text-ink uppercase sm:text-4xl lg:text-[44px]">
-                {product.line ? product.line[lang] : product.name[lang]}
+            <div className="mt-2.5 flex items-start justify-between gap-4">
+              <h1 className="font-display text-3xl leading-[1.02] font-bold tracking-[-0.02em] text-ink uppercase sm:text-4xl lg:text-[44px]">
+                <CurtainReveal delay={0.08}>
+                  {product.line ? product.line[lang] : product.name[lang]}
+                </CurtainReveal>
               </h1>
               <button
                 type="button"
@@ -337,7 +528,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
             </p>
 
             {/* Rating + Texture */}
-            <div className="mt-3.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted sm:text-[13px]">
+            <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted sm:text-[13px]">
               <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
                 <Star className="h-3.5 w-3.5 fill-accent text-accent" />
                 {product.rating.toFixed(2)}
@@ -354,8 +545,40 @@ export function ProductDetailClient({ product }: { product: Product }) {
               {product.shortTagline[lang]}
             </p>
 
+            {/* Variant / Volume Selector */}
+            {product.variants.length > 1 && (
+              <div className="mt-5">
+                <p className="text-[11px] font-semibold tracking-[0.14em] text-muted uppercase">
+                  {lang === "uk" ? "Обʼєм" : "Volume"}
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {product.variants.map((v, idx) => {
+                    const active = idx === selectedVariantIndex;
+                    return (
+                      <button
+                        key={`${v.label.uk}-${idx}`}
+                        type="button"
+                        onClick={() => setSelectedVariantIndex(idx)}
+                        aria-pressed={active}
+                        className={`btn-tactile rounded-none border px-3.5 py-2 text-xs font-medium tracking-[0.06em] transition-colors ${
+                          active
+                            ? "border-ink bg-ink text-pearl hover:border-[#7CCBE0] hover:bg-[#7CCBE0] hover:text-ink"
+                            : "border-line bg-surface text-ink hover:border-[#7CCBE0] hover:bg-[#7CCBE0] hover:text-ink"
+                        }`}
+                      >
+                        <span>{v.label[lang]}</span>
+                        <span className="ml-2 opacity-75 tabular-nums">
+                          <Price value={v.price} lang={lang} />
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             {/* Tablet/Laptop Buy Controls (lg only; mobile uses sticky bar, xl+ uses dedicated right column) */}
-            <div className="mt-7 hidden border-t border-parchment-line pt-6 lg:block xl:hidden">
+            <div className="mt-6 hidden border-t border-parchment-line pt-5 lg:block xl:hidden">
               <div className="flex items-center justify-between gap-4">
                 <div className="inline-flex items-center gap-2">
                   <button
@@ -380,29 +603,29 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 </div>
 
                 <span className="font-display text-[34px] leading-none font-bold tracking-[-0.015em] text-ink tabular-nums">
-                  {formatPrice(lineTotal, lang)}
+                  <Price value={lineTotal} lang={lang} />
                 </span>
               </div>
 
               <button
                 type="button"
                 onClick={handleAdd}
-                className="btn-tactile mt-5 flex min-h-[56px] w-full items-center justify-center gap-3 rounded-none bg-[#7CCBE0] px-7 py-4 text-sm font-bold tracking-[0.12em] text-ink uppercase hover:bg-ink hover:text-pearl"
+                className="btn-tactile mt-4 flex min-h-[54px] w-full items-center justify-center gap-3 rounded-none bg-[#7CCBE0] px-7 py-4 text-sm font-bold tracking-[0.12em] text-ink uppercase hover:bg-ink hover:text-pearl"
               >
                 <span>{t("common.addToCart")}</span>
                 <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.75} />
               </button>
             </div>
 
-            {/* Aesop-Style Borderless Ledger (Pure Hairlines on bg-paper) */}
-            <dl className="mt-7 divide-y divide-parchment-line border-y border-parchment-line text-sm">
-              <div className="grid grid-cols-12 items-baseline gap-3 py-3.5">
+            {/* Aesop-Style Borderless Ledger */}
+            <dl className="mt-6 divide-y divide-parchment-line border-y border-parchment-line text-sm">
+              <div className="grid grid-cols-12 items-baseline gap-3 py-3">
                 <dt className="col-span-5 text-[11px] font-semibold tracking-[0.15em] text-muted uppercase">
                   {t("pdp.skinTypeLabel")}
                 </dt>
                 <dd className="col-span-7 text-ink">{skinTypeSummary}</dd>
               </div>
-              <div className="grid grid-cols-12 items-baseline gap-3 py-3.5">
+              <div className="grid grid-cols-12 items-baseline gap-3 py-3">
                 <dt className="col-span-5 text-[11px] font-semibold tracking-[0.15em] text-muted uppercase">
                   {t("pdp.timeLabel")}
                 </dt>
@@ -410,7 +633,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   {t(AM_PM_KEYS[product.amPm])}
                 </dd>
               </div>
-              <div className="grid grid-cols-12 items-baseline gap-3 py-3.5">
+              <div className="grid grid-cols-12 items-baseline gap-3 py-3">
                 <dt className="col-span-5 text-[11px] font-semibold tracking-[0.15em] text-muted uppercase">
                   {lang === "uk" ? "Виробництво" : "Origin"}
                 </dt>
@@ -418,96 +641,26 @@ export function ProductDetailClient({ product }: { product: Product }) {
               </div>
             </dl>
 
-            {/* Minimalist Hairline Accordions (+ / −) */}
-            <div className="mt-2 divide-y divide-parchment-line border-b border-parchment-line">
-              {(
-                [
-                  {
-                    key: "benefits",
-                    title: t("pdp.benefits"),
-                    content: (
-                      <ul className="space-y-2.5 text-sm leading-relaxed text-ink-soft">
-                        {product.benefits[lang].map((b) => (
-                          <li key={b} className="flex items-start gap-2.5">
-                            <Check
-                              className="mt-0.5 h-4 w-4 shrink-0 text-accent"
-                              strokeWidth={2}
-                            />
-                            <span>{b}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    ),
-                  },
-                  {
-                    key: "usage",
-                    title: t("pdp.usage"),
-                    content: (
-                      <p className="text-sm leading-relaxed text-ink-soft">
-                        {product.usage[lang]}
-                      </p>
-                    ),
-                  },
-                  {
-                    key: "inci",
-                    title: t("pdp.inci"),
-                    content: (
-                      <p className="font-mono text-xs leading-relaxed text-muted">
-                        {product.inci}
-                      </p>
-                    ),
-                  },
-                  {
-                    key: "delivery",
-                    title: t("pdp.delivery"),
-                    content: (
-                      <p className="text-sm leading-relaxed text-ink-soft">
-                        {t("pdp.deliveryText")}
-                      </p>
-                    ),
-                  },
-                ] as const
-              ).map((sec) => {
-                const isOpen = openAccordion === sec.key;
-                return (
-                  <div key={sec.key}>
-                    <button
-                      type="button"
-                      onClick={() => setOpenAccordion(isOpen ? "" : sec.key)}
-                      aria-expanded={isOpen}
-                      className="flex min-h-[54px] w-full items-center justify-between py-4 text-left text-xs font-semibold tracking-[0.16em] text-ink uppercase transition-colors hover:text-accent"
-                    >
-                      <span>{sec.title}</span>
-                      {isOpen ? (
-                        <Minus
-                          className="h-4 w-4 shrink-0 text-accent"
-                          strokeWidth={1.75}
-                        />
-                      ) : (
-                        <Plus
-                          className="h-4 w-4 shrink-0 text-muted"
-                          strokeWidth={1.75}
-                        />
-                      )}
-                    </button>
-                    <div
-                      className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                        isOpen
-                          ? "grid-rows-[1fr] opacity-100"
-                          : "grid-rows-[0fr] opacity-0"
-                      }`}
-                    >
-                      <div className="overflow-hidden">
-                        <div className="pb-5">{sec.content}</div>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
+            {/* Open Key Benefits directly visible above the fold */}
+            <div className="mt-5">
+              <p className="text-[11px] font-semibold tracking-[0.16em] text-muted uppercase">
+                {t("pdp.benefits")}
+              </p>
+              <ul className="mt-3 space-y-2 text-sm leading-relaxed text-ink-soft">
+                {product.benefits[lang].map((b) => (
+                  <li key={b} className="flex items-start gap-2.5">
+                    <Check
+                      className="mt-0.5 h-4 w-4 shrink-0 text-accent"
+                      strokeWidth={2}
+                    />
+                    <span>{b}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
 
-          {/* Right (xl+): Dedicated Sticky Buy Column separated from editorial copy */}
+          {/* Right (xl+): Dedicated Sticky Buy Column + Clear Below-the-Fold Section Anchors */}
           <aside className="hidden xl:col-span-3 xl:block">
             <div className="sticky top-28 border-l border-parchment-line pl-8">
               <div className="flex items-baseline justify-between gap-3">
@@ -544,9 +697,26 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   </button>
                 </div>
 
-                <span className="font-display text-3xl leading-none font-bold tracking-[-0.015em] text-ink tabular-nums">
-                  {formatPrice(lineTotal, lang)}
-                </span>
+                <div className="relative overflow-hidden">
+                  <AnimatePresence initial={false}>
+                    <motion.span
+                      key={lineTotal}
+                      initial={{ y: "100%", opacity: 0.25 }}
+                      animate={{ y: "0%", opacity: 1 }}
+                      exit={{
+                        y: "-100%",
+                        opacity: 0.25,
+                        position: "absolute",
+                        top: 0,
+                        right: 0,
+                      }}
+                      transition={{ duration: 0.42, ease: LUXURY_EASE }}
+                      className="block font-display text-3xl leading-none font-bold tracking-[-0.015em] text-ink tabular-nums"
+                    >
+                      <Price value={lineTotal} lang={lang} />
+                    </motion.span>
+                  </AnimatePresence>
+                </div>
               </div>
 
               <button
@@ -575,12 +745,63 @@ export function ProductDetailClient({ product }: { product: Product }) {
                     : t("common.save")}
                 </span>
               </button>
+
+              {/* Editorial In-Page Index — signals clearly what lives below the fold */}
+              <nav
+                aria-label={lang === "uk" ? "Розділи сторінки" : "Page sections"}
+                className="mt-7 border-t border-parchment-line pt-5"
+              >
+                <p className="text-[10px] font-semibold tracking-[0.18em] text-muted uppercase">
+                  {lang === "uk" ? "Далі на сторінці" : "Explore Below"}
+                </p>
+                <ul className="mt-3 space-y-2.5">
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => scrollToSection("pdp-actives")}
+                      className="group flex w-full items-center justify-between text-left text-[11px] font-semibold tracking-[0.14em] text-ink/80 uppercase transition-colors hover:text-accent"
+                    >
+                      <span>{t("pdp.keyActives")}</span>
+                      <ArrowDown className="h-3.5 w-3.5 text-muted transition-transform group-hover:translate-y-0.5 group-hover:text-accent" />
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => scrollToSection("pdp-details")}
+                      className="group flex w-full items-center justify-between text-left text-[11px] font-semibold tracking-[0.14em] text-ink/80 uppercase transition-colors hover:text-accent"
+                    >
+                      <span>
+                        {lang === "uk"
+                          ? "Застосування, INCI та доставка"
+                          : "Usage, INCI & Delivery"}
+                      </span>
+                      <ArrowDown className="h-3.5 w-3.5 text-muted transition-transform group-hover:translate-y-0.5 group-hover:text-accent" />
+                    </button>
+                  </li>
+                  {pairings.length > 0 && (
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => scrollToSection("pdp-ritual")}
+                        className="group flex w-full items-center justify-between text-left text-[11px] font-semibold tracking-[0.14em] text-ink/80 uppercase transition-colors hover:text-accent"
+                      >
+                        <span>{t("pdp.pairTitle")}</span>
+                        <ArrowDown className="h-3.5 w-3.5 text-muted transition-transform group-hover:translate-y-0.5 group-hover:text-accent" />
+                      </button>
+                    </li>
+                  )}
+                </ul>
+              </nav>
             </div>
           </aside>
         </div>
 
-        {/* Full-Width Open Editorial Band: Key Botanical Actives (Zero White Boxes) */}
-        <section className="mt-20 border-t border-parchment-line pt-14 lg:mt-28 lg:pt-20">
+        {/* Section 2: Open Editorial Band — Key Botanical Actives (tighter top margin so it peeks naturally on desktop) */}
+        <section
+          id="pdp-actives"
+          className="mt-14 scroll-mt-28 border-t border-parchment-line pt-12 lg:mt-16 lg:pt-14"
+        >
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <p className="eyebrow inline-flex items-center gap-2.5 text-ink/75">
@@ -594,7 +815,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
           </div>
 
           <div
-            className={`mt-10 grid grid-cols-1 gap-x-10 gap-y-8 border-t border-parchment-line pt-8 ${activesGridClass}`}
+            className={`mt-8 grid grid-cols-1 gap-x-10 gap-y-8 border-t border-parchment-line pt-8 ${activesGridClass}`}
           >
             {product.actives.map((act, idx) => (
               <div
@@ -620,9 +841,94 @@ export function ProductDetailClient({ product }: { product: Product }) {
           </div>
         </section>
 
-        {/* Complete the Ritual: Mobile Swipe Carousel + Desktop 3-Col Grid */}
+        {/* Section 3: Dedicated Editorial Details Band — Usage, Full INCI & Delivery */}
+        <section
+          id="pdp-details"
+          className="mt-16 scroll-mt-28 border-t border-parchment-line pt-12 lg:mt-20 lg:pt-16"
+        >
+          <p className="eyebrow inline-flex items-center gap-2.5 text-ink/75">
+            <span className="h-[1.5px] w-6 bg-accent" />
+            <span>
+              {lang === "uk"
+                ? "Деталі формули та сервісу"
+                : "Formula & Atelier Details"}
+            </span>
+          </p>
+
+          {/* Desktop (lg+): Open 3-column architectural spread */}
+          <div className="mt-8 hidden divide-x divide-parchment-line border-y border-parchment-line lg:grid lg:grid-cols-3">
+            {detailPanels.map((sec) => (
+              <div
+                key={sec.key}
+                className="py-8 pr-8 pl-8 first:pl-0 last:pr-0"
+              >
+                <div className="flex items-center gap-2.5">
+                  <span className="text-[11px] font-semibold tracking-[0.18em] text-accent uppercase tabular-nums">
+                    {sec.num}
+                  </span>
+                  <span className="h-px w-4 bg-line-strong" aria-hidden="true" />
+                  <h3 className="text-xs font-bold tracking-[0.16em] text-ink uppercase">
+                    {sec.title}
+                  </h3>
+                </div>
+                <div className="mt-4">{sec.content}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* Mobile / Tablet (< lg): Clean Hairline Accordions */}
+          <div className="mt-6 divide-y divide-parchment-line border-y border-parchment-line lg:hidden">
+            {detailPanels.map((sec) => {
+              const isOpen = openMobileDetail === sec.key;
+              return (
+                <div key={sec.key}>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setOpenMobileDetail(isOpen ? "" : sec.key)
+                    }
+                    aria-expanded={isOpen}
+                    className="flex min-h-[54px] w-full items-center justify-between py-4 text-left text-xs font-semibold tracking-[0.16em] text-ink uppercase transition-colors hover:text-accent"
+                  >
+                    <span className="inline-flex items-center gap-2.5">
+                      <span className="text-accent tabular-nums">{sec.num}</span>
+                      <span>{sec.title}</span>
+                    </span>
+                    {isOpen ? (
+                      <Minus
+                        className="h-4 w-4 shrink-0 text-accent"
+                        strokeWidth={1.75}
+                      />
+                    ) : (
+                      <Plus
+                        className="h-4 w-4 shrink-0 text-muted"
+                        strokeWidth={1.75}
+                      />
+                    )}
+                  </button>
+                  <div
+                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isOpen
+                        ? "grid-rows-[1fr] opacity-100"
+                        : "grid-rows-[0fr] opacity-0"
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="pb-5">{sec.content}</div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Section 4: Complete the Ritual Pairings */}
         {pairings.length > 0 && (
-          <section className="mt-20 border-t border-parchment-line pt-14 lg:mt-28 lg:pt-20">
+          <section
+            id="pdp-ritual"
+            className="mt-16 scroll-mt-28 border-t border-parchment-line pt-12 lg:mt-20 lg:pt-16"
+          >
             <p className="eyebrow inline-flex items-center gap-2.5 text-ink/75">
               <span className="h-[1.5px] w-6 bg-accent" />
               <span>{t("pdp.pairSub")}</span>
@@ -705,7 +1011,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
             </div>
 
             <span className="font-display text-2xl leading-none font-bold tracking-[-0.015em] text-ink tabular-nums">
-              {formatPrice(lineTotal, lang)}
+              <Price value={lineTotal} lang={lang} />
             </span>
           </div>
 

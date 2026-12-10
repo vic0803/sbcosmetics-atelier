@@ -30,6 +30,20 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Generate Prisma client types
+        run: npx prisma generate
+
+      - name: Strip server-only routes for static GitHub Pages showcase
+        run: |
+          rm -rf \
+            src/app/api \
+            src/app/admin \
+            src/app/orders \
+            src/app/llms.txt \
+            src/app/llms-full.txt \
+            src/app/robots.ts \
+            src/app/sitemap.ts
+
       - name: Build static export for GitHub Pages
         env:
           GITHUB_PAGES: "true"

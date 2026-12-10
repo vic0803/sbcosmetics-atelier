@@ -3,8 +3,17 @@
 import { ArrowUpRight, Heart, Plus } from "lucide-react";
 import Link from "next/link";
 import { useStore } from "@/context/StoreContext";
-import { getStepLabel, type Product } from "@/data/products";
-import { formatPrice } from "@/lib/format";
+import type { Product } from "@/data/products";
+import { Price } from "./Price";
+
+const CATEGORY_RITUAL_LABEL: Record<
+  Product["category"],
+  { uk: string; en: string }
+> = {
+  face: { uk: "Ритуал обличчя", en: "Face Ritual" },
+  body: { uk: "Ритуал тіла", en: "Body Ritual" },
+  hair: { uk: "Догляд за волоссям", en: "Hair Ritual" },
+};
 
 interface ProductCardProps {
   product: Product;
@@ -12,6 +21,7 @@ interface ProductCardProps {
   layout?: "classic" | "editorial";
   density?: "default" | "compact";
   showTypeAtRest?: boolean;
+  wholeCardLink?: boolean;
   fillHeight?: boolean;
   heightClassName?: string;
   index?: number;
@@ -23,6 +33,7 @@ export function ProductCard({
   layout = "classic",
   density = "default",
   showTypeAtRest = false,
+  wholeCardLink = false,
   fillHeight = false,
   heightClassName,
 }: ProductCardProps) {
@@ -38,15 +49,21 @@ export function ProductCard({
 
     return (
       <article
-        className={`group relative flex w-full flex-col justify-between overflow-hidden rounded-none border-0 bg-espresso ${resolvedHeightClass}`}
+        className={`group relative flex w-full flex-col justify-between overflow-hidden rounded-none border-0 bg-transparent ${
+          wholeCardLink ? "cursor-pointer" : ""
+        } ${resolvedHeightClass}`}
       >
-        {/* Full-bleed clickable photo backdrop: always crisp (zero blur), subtle editorial zoom on hover */}
-        <Link
-          href={`/product/${product.id}`}
-          aria-label={product.name[lang]}
-          draggable={false}
-          className="absolute inset-0 z-0 block overflow-hidden"
-        >
+        {/* Full-card stretched link for static desktop catalog grids (disabled in carousels so swipe/drag stays safe) */}
+        {wholeCardLink && (
+          <Link
+            href={`/product/${product.id}`}
+            aria-label={product.name[lang]}
+            className="absolute inset-0 z-10"
+          />
+        )}
+
+        {/* Full-bleed photo backdrop: non-link so pressing/swiping in carousels never triggers accidental navigation */}
+        <div className="absolute -inset-px z-0 block overflow-hidden">
           <img
             src={product.image}
             alt={product.name[lang]}
@@ -68,11 +85,11 @@ export function ProductCard({
 
           {/* Expanded hover bottom scrim (always on mobile; smoothly deepens on desktop hover for tagline & buttons) */}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-ink/96 via-ink/72 to-transparent transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:opacity-0 lg:group-hover:opacity-100" />
-        </Link>
+        </div>
 
         {/* TOP ZONE: High-contrast Dark Navy Editorial Badge + Bare Heart */}
         <div
-          className={`pointer-events-none relative z-10 flex items-center justify-between gap-2 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:-translate-y-3 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 ${
+          className={`pointer-events-none relative z-20 flex items-center justify-between gap-2 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:-translate-y-3 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 ${
             compact ? "p-4 sm:p-5" : "p-4 sm:p-5 lg:p-6"
           }`}
         >
@@ -120,15 +137,15 @@ export function ProductCard({
 
         {/* BOTTOM ZONE: White Name + Aqua Price (turns white on desktop hover); Step & Tagline lift cleanly higher on hover */}
         <div
-          className={`pointer-events-none relative z-10 mt-auto ${
+          className={`pointer-events-none relative z-20 mt-auto ${
             compact ? "p-4 sm:p-5" : "p-4 sm:p-5 lg:p-6"
           }`}
         >
-          {/* Step & Volume (expands smoothly above title on desktop hover) */}
+          {/* Category / Step Eyebrow (expands smoothly above title on desktop hover) */}
           <div className="grid grid-rows-[1fr] transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:grid-rows-[0fr] lg:opacity-0 lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100">
             <div className="overflow-hidden">
               <p className="mb-1.5 truncate text-[10px] font-semibold tracking-[0.16em] text-accent uppercase lg:text-[11px]">
-                {getStepLabel(product.ritualStep, lang)}
+                {CATEGORY_RITUAL_LABEL[product.category][lang]}
                 {!showTypeAtRest && product.variants[0]
                   ? ` · ${product.variants[0].label[lang]}`
                   : ""}
@@ -178,7 +195,7 @@ export function ProductCard({
                 compact ? "text-lg lg:text-[19px]" : "text-lg lg:text-xl"
               }`}
             >
-              {formatPrice(product.price, lang)}
+              <Price value={product.price} lang={lang} />
             </span>
 
             <div
@@ -188,20 +205,29 @@ export function ProductCard({
             >
               <button
                 type="button"
-                onClick={() => addProductToCart(product.id, 1, 0)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  addProductToCart(product.id, 1, 0);
+                }}
                 aria-label={t("common.addToCart")}
-                className="btn-tactile flex h-10 w-10 shrink-0 items-center justify-center rounded-none border border-pearl/35 bg-transparent text-pearl hover:border-accent hover:bg-accent hover:text-ink"
+                className={`btn-tactile flex h-10 w-10 shrink-0 items-center justify-center rounded-none transition-colors ${
+                  wholeCardLink
+                    ? "bg-surface text-ink hover:bg-[#7CCBE0]"
+                    : "border border-pearl/35 bg-transparent text-pearl hover:border-accent hover:bg-accent hover:text-ink"
+                }`}
               >
                 <Plus className="h-[18px] w-[18px]" strokeWidth={1.9} />
               </button>
 
-              <Link
-                href={`/product/${product.id}`}
-                aria-label={t("common.details")}
-                className="btn-tactile flex h-10 w-10 shrink-0 items-center justify-center rounded-none bg-surface text-ink transition-colors hover:bg-accent"
-              >
-                <ArrowUpRight className="h-[18px] w-[18px]" strokeWidth={1.9} />
-              </Link>
+              {!wholeCardLink && (
+                <Link
+                  href={`/product/${product.id}`}
+                  aria-label={t("common.details")}
+                  className="btn-tactile flex h-10 w-10 shrink-0 items-center justify-center rounded-none bg-surface text-ink transition-colors hover:bg-accent"
+                >
+                  <ArrowUpRight className="h-[18px] w-[18px]" strokeWidth={1.9} />
+                </Link>
+              )}
             </div>
           </div>
         </div>
@@ -299,7 +325,7 @@ export function ProductCard({
       <div className="flex flex-1 flex-col pt-3 sm:pt-4">
         <div className="flex items-center justify-between gap-2 text-[10px] font-semibold tracking-[0.12em] uppercase sm:text-[11px]">
           <span className={`truncate ${dark ? "text-accent" : "text-accent"}`}>
-            {getStepLabel(product.ritualStep, lang)}
+            {CATEGORY_RITUAL_LABEL[product.category][lang]}
           </span>
           <span className={`shrink-0 ${dark ? "text-pearl/55" : "text-muted"}`}>
             {product.variants[0]?.label[lang]}
@@ -331,7 +357,7 @@ export function ProductCard({
               dark ? "text-pearl" : "text-ink"
             }`}
           >
-            {formatPrice(product.price, lang)}
+            <Price value={product.price} lang={lang} />
           </span>
           <span
             className={`hidden text-[11px] font-semibold opacity-0 transition-opacity group-hover:opacity-100 lg:inline ${

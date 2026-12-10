@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useScroll, useSpring, useTransform } from "motion/react";
-import { useRef, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 
 export const LUXURY_EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -54,6 +54,53 @@ export function LineReveal({
         {children}
       </motion.span>
     </span>
+  );
+}
+
+export function CurtainReveal({
+  children,
+  delay = 0,
+  duration = 0.95,
+  className = "",
+}: {
+  children: ReactNode;
+  delay?: number;
+  duration?: number;
+  className?: string;
+}) {
+  const [settled, setSettled] = useState(false);
+
+  return (
+    <motion.span
+      initial={{ clipPath: "inset(0 100% 0 0)", opacity: 0.25 }}
+      animate={{
+        clipPath: settled ? "none" : "inset(0 -25% 0 0)",
+        opacity: 1,
+      }}
+      transition={{ duration, delay, ease: LUXURY_EASE }}
+      onAnimationComplete={() => setSettled(true)}
+      className={`block ${className}`}
+    >
+      {children}
+    </motion.span>
+  );
+}
+
+export function MastheadRule({
+  delay = 0.04,
+  className = "",
+}: {
+  delay?: number;
+  className?: string;
+}) {
+  return (
+    <motion.div
+      aria-hidden="true"
+      initial={{ scaleX: 0 }}
+      animate={{ scaleX: 1 }}
+      transition={{ duration: 0.9, delay, ease: LUXURY_EASE }}
+      className={`h-px w-full origin-left bg-line ${className}`}
+    />
   );
 }
 

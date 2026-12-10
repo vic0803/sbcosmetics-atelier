@@ -1,9 +1,17 @@
 "use client";
 
-import { ArrowLeft, BookmarkCheck, Check, RotateCcw, ShoppingBag, Sparkles } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookmarkCheck,
+  ChevronDown,
+  RotateCcw,
+  ShoppingBag,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "@/context/StoreContext";
 import {
   buildRitualRecommendation,
@@ -14,387 +22,1261 @@ import {
   type QuizIntensity,
   type QuizSkinType,
 } from "@/data/quiz";
-import { formatPrice } from "@/lib/format";
 import { LUXURY_EASE } from "./MotionPrimitives";
+import { Price } from "./Price";
+import { ProductCard } from "./ProductCard";
 
-const DEFAULT_ANSWERS: QuizAnswers = {
-  skinType: "dry",
-  goal: "hydration",
-  intensity: "complete",
-  extra: "none",
-};
+type StepKey = keyof QuizAnswers;
+
+interface StepDescriptor {
+  key: StepKey;
+  number: string;
+  question: { uk: string; en: string };
+  colsClass: string;
+  options: Array<{
+    value: string;
+    label: { uk: string; en: string };
+    hint: { uk: string; en: string };
+  }>;
+}
+
+const STEP_LIST: StepDescriptor[] = [
+  {
+    key: "skinType",
+    number: "01",
+    question: QUIZ_STEPS.skinType.question,
+    colsClass: "sm:grid-cols-2",
+    options: QUIZ_STEPS.skinType.options,
+  },
+  {
+    key: "goal",
+    number: "02",
+    question: QUIZ_STEPS.goal.question,
+    colsClass: "sm:grid-cols-2",
+    options: QUIZ_STEPS.goal.options,
+  },
+  {
+    key: "intensity",
+    number: "03",
+    question: QUIZ_STEPS.intensity.question,
+    colsClass: "sm:grid-cols-2",
+    options: QUIZ_STEPS.intensity.options,
+  },
+  {
+    key: "extra",
+    number: "04",
+    question: QUIZ_STEPS.extra.question,
+    colsClass: "sm:grid-cols-3",
+    options: QUIZ_STEPS.extra.options,
+  },
+];
+
+const QUIZ_SESSION_KEY = "sb_atelier_quiz_session_v1";
+const SILK_ROLL_EASE: [number, number, number, number] = [0.62, 0, 0.22, 1];
+
+function isComplete(answers: Partial<QuizAnswers>): answers is QuizAnswers {
+  return Boolean(
+    answers.skinType && answers.goal && answers.intensity && answers.extra
+  );
+}
+
+function readSessionAnswers(): Partial<QuizAnswers> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.sessionStorage.getItem(QUIZ_SESSION_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    if (!parsed || typeof parsed !== "object") return {};
+    const next: Partial<QuizAnswers> = {};
+    for (const step of STEP_LIST) {
+      const val = parsed[step.key];
+      if (
+        typeof val === "string" &&
+        step.options.some((opt) => opt.value === val)
+      ) {
+        (next as Record<string, string>)[step.key] = val;
+      }
+    }
+    return next;
+  } catch {
+    return {};
+  }
+}
+
+function writeSessionAnswers(answers: Partial<QuizAnswers>) {
+  if (typeof window === "undefined") return;
+  try {
+    if (Object.keys(answers).length === 0) {
+      window.sessionStorage.removeItem(QUIZ_SESSION_KEY);
+    } else {
+      window.sessionStorage.setItem(QUIZ_SESSION_KEY, JSON.stringify(answers));
+    }
+  } catch {
+    // Ignore storage quota / private mode restrictions
+  }
+}
+
+function splitProtocolTitle(fullTitle: string, lang: "uk" | "en") {
+  const ukPrefix = "Ваш ритуал ";
+  const isUkPrefixed = lang === "uk" && fullTitle.startsWith(ukPrefix);
+  const isEnWrapped =
+    lang === "en" &&
+    fullTitle.startsWith("Your ") &&
+    fullTitle.endsWith(" Protocol");
+
+  return {
+    staticPrefix: isUkPrefixed ? "Ваш ритуал" : isEnWrapped ? "Your" : "",
+    staticSuffix: isEnWrapped ? "Protocol" : "",
+    dynamicTitle: isUkPrefixed
+      ? fullTitle.slice(ukPrefix.length)
+      : isEnWrapped
+        ? fullTitle.slice("Your ".length, -" Protocol".length)
+        : fullTitle,
+  };
+}
 
 export function RitualQuizWidget() {
   const {
     lang,
+    user,
+    resolveProduct,
     addMultipleProductsToCart,
     saveQuizResult,
-    savedQuiz,
     openOverlay,
   } = useStore();
 
-  const [step, setStep] = useState<number>(0);
-  const [answers, setAnswers] = useState<QuizAnswers>(savedQuiz ?? DEFAULT_ANSWERS);
+  const [hydrated, setHydrated] = useState(false);
+  const [answers, setAnswers] = useState<Partial<QuizAnswers>>({});
+  const [openStep, setOpenStep] = useState<number | null>(0);
+  const [isDesktop, setIsDesktop] = useState(false);
+  const [restoredCompleted, setRestoredCompleted] = useState(false);
+  const [mobileResetting, setMobileResetting] = useState(false);
+  const [widthTransitionReady, setWidthTransitionReady] = useState(false);
+  const [carouselRevealed, setCarouselRevealed] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [canScrollPrev, setCanScrollPrev] = useState(false);
+  const [canScrollNext, setCanScrollNext] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [showSaveAuthPrompt, setShowSaveAuthPrompt] = useState(false);
 
-  const selectSkin = (val: QuizSkinType) => {
-    setAnswers((a) => ({ ...a, skinType: val }));
-    setStep(1);
+  const resultRef = useRef<HTMLDivElement | null>(null);
+  const priceBarRef = useRef<HTMLDivElement | null>(null);
+  const carouselRef = useRef<HTMLDivElement | null>(null);
+  const slideRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const dragRef = useRef({
+    active: false,
+    startX: 0,
+    startScrollLeft: 0,
+    moved: false,
+  });
+
+  // Hydrate completed quiz ONLY from sessionStorage before revealing UI (zero flash of Step 01 on refresh)
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+
+    const restored = readSessionAnswers();
+    if (isComplete(restored)) {
+      setAnswers(restored);
+      setRestoredCompleted(true);
+      setCarouselRevealed(true);
+      setOpenStep(null);
+    } else {
+      writeSessionAnswers({});
+      setAnswers({});
+      setOpenStep(0);
+    }
+    setHydrated(true);
+
+    // Enable CSS width transitions after initial paint so session-restored layouts
+    // mount immediately at 34%/66%, while subsequent Reset transitions smoothly.
+    let rafId2 = 0;
+    const rafId1 = window.requestAnimationFrame(() => {
+      rafId2 = window.requestAnimationFrame(() => {
+        setWidthTransitionReady(true);
+      });
+    });
+
+    return () => {
+      mq.removeEventListener("change", update);
+      window.cancelAnimationFrame(rafId1);
+      window.cancelAnimationFrame(rafId2);
+    };
+  }, []);
+
+  const answeredCount = STEP_LIST.filter((s) => Boolean(answers[s.key])).length;
+  const complete = isComplete(answers);
+  const progressPct = (answeredCount / STEP_LIST.length) * 100;
+
+  const visibleStepCount = Math.min(STEP_LIST.length, answeredCount + 1);
+  const visibleSteps = STEP_LIST.slice(0, visibleStepCount);
+
+  const protocolSignature = complete
+    ? `${answers.skinType}-${answers.goal}-${answers.intensity}-${answers.extra}`
+    : "";
+
+  const recommendation = useMemo(() => {
+    if (!complete) return null;
+    const base = buildRitualRecommendation(answers);
+    const liveSteps = base.steps.map((stepItem) => {
+      const liveProduct =
+        resolveProduct(stepItem.product.id) ?? stepItem.product;
+      return {
+        ...stepItem,
+        product: liveProduct,
+      };
+    });
+    const totalPrice = liveSteps.reduce((sum, s) => sum + s.product.price, 0);
+    const bundlePrice = Math.round(totalPrice * 0.9);
+    return {
+      ...base,
+      steps: liveSteps,
+      totalPrice,
+      bundlePrice,
+    };
+  }, [answers, complete, resolveProduct]);
+
+  const totalStepsCount = recommendation?.steps.length ?? 0;
+  const desktopPageCount = Math.max(1, totalStepsCount - 1);
+
+  const syncCarouselState = useCallback(() => {
+    const el = carouselRef.current;
+    if (!el || totalStepsCount <= 1) {
+      setCanScrollPrev(false);
+      setCanScrollNext(false);
+      setActiveSlide(0);
+      return;
+    }
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    setCanScrollPrev(el.scrollLeft > 4);
+    setCanScrollNext(el.scrollLeft < maxScroll - 4);
+    if (maxScroll > 0) {
+      const ratio = el.scrollLeft / maxScroll;
+      const maxIndex = isDesktop
+        ? Math.max(1, totalStepsCount - 2)
+        : totalStepsCount - 1;
+      const idx = Math.round(ratio * maxIndex);
+      setActiveSlide(Math.max(0, Math.min(maxIndex, idx)));
+    } else {
+      setActiveSlide(0);
+    }
+  }, [totalStepsCount, isDesktop]);
+
+  useEffect(() => {
+    setActiveSlide(0);
+    if (carouselRef.current) {
+      carouselRef.current.scrollTo({ left: 0, behavior: "auto" });
+    }
+    const id = window.setTimeout(syncCarouselState, 80);
+    return () => window.clearTimeout(id);
+  }, [protocolSignature, syncCarouselState]);
+
+  useEffect(() => {
+    if (!carouselRevealed) return;
+    const id1 = window.setTimeout(syncCarouselState, 120);
+    const id2 = window.setTimeout(syncCarouselState, 760);
+    window.addEventListener("resize", syncCarouselState, { passive: true });
+    return () => {
+      window.clearTimeout(id1);
+      window.clearTimeout(id2);
+      window.removeEventListener("resize", syncCarouselState);
+    };
+  }, [carouselRevealed, syncCarouselState]);
+
+  // Open the carousel smoothly right after the monolith finishes gliding into place
+  useEffect(() => {
+    if (!complete || totalStepsCount === 0) {
+      setCarouselRevealed(false);
+      return;
+    }
+    if (restoredCompleted) {
+      setCarouselRevealed(true);
+      // On mobile refresh / Back navigation, hide the 4 quiz questions above the header
+      // so Step 04's hairline sits cleanly below the header and the full Protocol + Carousel + Price bar fill the screen.
+      if (!isDesktop && hydrated) {
+        const timerId = window.setTimeout(() => {
+          const el = resultRef.current;
+          if (!el) return;
+          const rect = el.getBoundingClientRect();
+          const headerOffset = 122; // 96px fixed header + 26px breathing space (keeps Step 04 hairline visible)
+          const targetTop = Math.max(
+            0,
+            window.scrollY + rect.top - headerOffset
+          );
+          window.scrollTo({ top: targetTop, behavior: "auto" });
+        }, 40);
+        return () => window.clearTimeout(timerId);
+      }
+      return;
+    }
+
+    setCarouselRevealed(false);
+    let rafId = 0;
+    const baseDelay = isDesktop ? 920 : 940;
+
+    const timerId = window.setTimeout(() => {
+      if (!isDesktop && priceBarRef.current) {
+        // Start from exact resting Y (delta = 0 on frame 0) and smoothly blend up
+        // to the dock clearance over the single 1020ms reveal.
+        const startBottom = priceBarRef.current.getBoundingClientRect().bottom;
+        const endBottom = Math.min(startBottom, window.innerHeight - 108);
+        const startTime = performance.now();
+        const durationMs = 1020;
+
+        const tick = (now: number) => {
+          const el = priceBarRef.current;
+          const t = Math.min(1, (now - startTime) / durationMs);
+          const eased = 1 - (1 - t) * (1 - t) * (1 - t);
+          const desiredBottom =
+            startBottom + (endBottom - startBottom) * eased;
+          if (el) {
+            const delta = el.getBoundingClientRect().bottom - desiredBottom;
+            if (Math.abs(delta) > 0.2) {
+              window.scrollBy(0, delta);
+            }
+          }
+          if (t < 1) {
+            rafId = window.requestAnimationFrame(tick);
+          }
+        };
+
+        rafId = window.requestAnimationFrame(tick);
+      }
+
+      setCarouselRevealed(true);
+    }, baseDelay);
+
+    return () => {
+      window.clearTimeout(timerId);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [complete, totalStepsCount, restoredCompleted, isDesktop, hydrated]);
+
+  const scrollToSlide = (idx: number) => {
+    const el = carouselRef.current;
+    const slide = slideRefs.current[idx];
+    if (!el || !slide) return;
+    el.scrollTo({ left: slide.offsetLeft, behavior: "smooth" });
+    setActiveSlide(idx);
   };
 
-  const selectGoal = (val: QuizGoal) => {
-    setAnswers((a) => ({ ...a, goal: val }));
-    setStep(2);
+  const scrollByOneCard = (dir: -1 | 1) => {
+    const el = carouselRef.current;
+    if (!el) return;
+    const firstSlide = slideRefs.current[0];
+    const stepPx = firstSlide ? firstSlide.offsetWidth + 16 : el.clientWidth / 2;
+    el.scrollBy({ left: dir * stepPx, behavior: "smooth" });
   };
 
-  const selectIntensity = (val: QuizIntensity) => {
-    setAnswers((a) => ({ ...a, intensity: val }));
-    setStep(3);
+  const canDragCarousel = isDesktop ? totalStepsCount > 2 : totalStepsCount > 1;
+
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.button !== 0 || !canDragCarousel) return;
+    const el = carouselRef.current;
+    if (!el) return;
+    dragRef.current = {
+      active: true,
+      startX: e.pageX,
+      startScrollLeft: el.scrollLeft,
+      moved: false,
+    };
+    setIsDragging(true);
   };
 
-  const selectExtra = (val: QuizExtra) => {
-    const finalAnswers = { ...answers, extra: val };
-    setAnswers(finalAnswers);
-    setStep(4);
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag.active) return;
+    const el = carouselRef.current;
+    if (!el) return;
+    const dx = e.pageX - drag.startX;
+    if (Math.abs(dx) > 6) {
+      drag.moved = true;
+    }
+    if (drag.moved) {
+      e.preventDefault();
+      el.scrollLeft = drag.startScrollLeft - dx * 1.15;
+    }
   };
 
-  const recommendation = step === 4 ? buildRitualRecommendation(answers) : null;
-  const progressPct = Math.min(100, (step / 4) * 100);
+  const endMouseDrag = () => {
+    if (!dragRef.current.active) return;
+    dragRef.current.active = false;
+    setIsDragging(false);
+    syncCarouselState();
+    window.setTimeout(() => {
+      dragRef.current.moved = false;
+    }, 60);
+  };
+
+  const handleClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (dragRef.current.moved) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
+
+  const handleSelectOption = (
+    stepIndex: number,
+    key: StepKey,
+    value: string
+  ) => {
+    const nextAnswers: Partial<QuizAnswers> = {
+      ...answers,
+      [key]: value as QuizSkinType & QuizGoal & QuizIntensity & QuizExtra,
+    };
+    const wasComplete = isComplete(answers);
+    const willBeComplete = isComplete(nextAnswers);
+    if (wasComplete && willBeComplete) {
+      setRestoredCompleted(true);
+    } else if (!wasComplete && willBeComplete) {
+      setRestoredCompleted(false);
+    }
+    setAnswers(nextAnswers);
+    if (willBeComplete) {
+      writeSessionAnswers(nextAnswers);
+    }
+
+    const nextIndex = stepIndex + 1;
+    if (
+      !willBeComplete &&
+      nextIndex < STEP_LIST.length &&
+      !nextAnswers[STEP_LIST[nextIndex].key]
+    ) {
+      setOpenStep(nextIndex);
+      return;
+    }
+
+    setOpenStep(null);
+  };
+
+  const handleReset = () => {
+    if (mobileResetting) return;
+    setShowSaveAuthPrompt(false);
+
+    const commitReset = () => {
+      setMobileResetting(false);
+      setRestoredCompleted(false);
+      setAnswers({});
+      writeSessionAnswers({});
+      setOpenStep(0);
+    };
+
+    if (!isDesktop && complete) {
+      setMobileResetting(true);
+      if (typeof window !== "undefined" && window.scrollY > 4) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      window.setTimeout(commitReset, 380);
+      return;
+    }
+
+    if (typeof window !== "undefined" && window.scrollY > 40) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    commitReset();
+  };
+
+  const handleSaveAction = () => {
+    if (!complete) return;
+    if (!user) {
+      setShowSaveAuthPrompt((prev) => {
+        const next = !prev;
+        if (next && !isDesktop) {
+          window.setTimeout(() => {
+            const el = priceBarRef.current;
+            if (!el) return;
+            const rect = el.getBoundingClientRect();
+            const dockClearance = 108;
+            const overflow = rect.bottom - (window.innerHeight - dockClearance);
+            if (overflow > 4) {
+              window.scrollBy({ top: overflow, behavior: "smooth" });
+            }
+          }, 80);
+        }
+        return next;
+      });
+      return;
+    }
+    setShowSaveAuthPrompt(false);
+    saveQuizResult(answers);
+  };
+
+  if (!hydrated) {
+    return <div className="min-h-[420px] w-full" aria-hidden="true" />;
+  }
 
   return (
-    <div className="mx-auto max-w-4xl">
-      {step < 4 && (
-        <div className="mb-7">
-          <div className="flex items-center justify-between text-xs font-bold tracking-[0.16em] text-muted uppercase">
-            <span>
-              {step === 0 && QUIZ_STEPS.skinType.eyebrow[lang]}
-              {step === 1 && QUIZ_STEPS.goal.eyebrow[lang]}
-              {step === 2 && QUIZ_STEPS.intensity.eyebrow[lang]}
-              {step === 3 && QUIZ_STEPS.extra.eyebrow[lang]}
-            </span>
-            <span className="text-accent">{Math.round(progressPct + 25)}%</span>
-          </div>
-          <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-line">
+    <div className="w-full @container">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-0">
+        {/* Desktop centering spacer: shrinks smoothly as Left Column compresses left, expands back on Reset */}
+        <div
+          aria-hidden="true"
+          className={`hidden shrink-0 lg:block ${
+            widthTransitionReady
+              ? "lg:transition-[width] lg:duration-[900ms] lg:ease-[cubic-bezier(0.22,1,0.36,1)]"
+              : ""
+          }`}
+          style={{
+            width: complete ? "0px" : "max(0px, calc((100% - 768px) / 2))",
+          }}
+        />
+
+        {/* LEFT COLUMN (z-20 opaque bg-parchment cover so right drawer emerges from behind it and never overlaps it on Reset) */}
+        <motion.div
+          key="quiz-left-column"
+          initial={
+            restoredCompleted && isDesktop
+              ? { opacity: 0, x: 36 }
+              : false
+          }
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.65, ease: LUXURY_EASE }}
+          className={`relative z-20 w-full shrink-0 bg-parchment ${
+            widthTransitionReady
+              ? "lg:transition-[width] lg:duration-[900ms] lg:ease-[cubic-bezier(0.22,1,0.36,1)]"
+              : ""
+          } ${
+            complete
+              ? "lg:sticky lg:top-28 lg:w-[34%]"
+              : "mx-auto max-w-3xl lg:mx-0 lg:max-w-none lg:w-[min(100%,768px)]"
+          }`}
+        >
+          {/* Progress & Reset bar */}
+          <div className="mb-5">
             <motion.div
-              className="h-full rounded-full bg-accent"
-              animate={{ width: `${progressPct + 25}%` }}
-              transition={{ duration: 0.45, ease: LUXURY_EASE }}
-            />
-          </div>
-        </div>
-      )}
-
-      <AnimatePresence mode="wait">
-        {step === 0 && (
-          <motion.div
-            key="q0"
-            initial={{ opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -24 }}
-            transition={{ duration: 0.32, ease: LUXURY_EASE }}
-          >
-            <h2 className="font-display text-2xl leading-tight font-bold uppercase text-ink sm:text-4xl">
-              {QUIZ_STEPS.skinType.question[lang]}
-            </h2>
-            <div className="mt-7 grid gap-3.5 sm:grid-cols-2">
-              {QUIZ_STEPS.skinType.options.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => selectSkin(opt.value)}
-                  className={`btn-tactile flex flex-col items-start rounded-2xl border p-5 text-left sm:p-6 ${
-                    answers.skinType === opt.value
-                      ? "border-ink bg-ink text-surface"
-                      : "border-line bg-surface text-ink hover:border-accent"
-                  }`}
-                >
-                  <span className="font-display text-xl font-bold">
-                    {opt.label[lang]}
-                  </span>
-                  <span
-                    className={`mt-1.5 text-sm leading-relaxed ${
-                      answers.skinType === opt.value ? "text-surface/75" : "text-muted"
-                    }`}
-                  >
-                    {opt.hint[lang]}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </motion.div>
-        )}
-
-        {step === 1 && (
-          <motion.div
-            key="q1"
-            initial={{ opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -24 }}
-            transition={{ duration: 0.32, ease: LUXURY_EASE }}
-          >
-            <button
-              type="button"
-              onClick={() => setStep(0)}
-              className="mb-4 inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.14em] text-muted uppercase hover:text-ink"
+              initial={!restoredCompleted ? { opacity: 0, y: 8 } : false}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.18, ease: LUXURY_EASE }}
+              className="flex items-center justify-between gap-4 text-[11px] font-semibold tracking-[0.16em] text-muted uppercase"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>{lang === "uk" ? "Назад" : "Back"}</span>
-            </button>
-            <h2 className="font-display text-2xl leading-tight font-bold uppercase text-ink sm:text-4xl">
-              {QUIZ_STEPS.goal.question[lang]}
-            </h2>
-            <div className="mt-7 grid gap-3.5 sm:grid-cols-2">
-              {QUIZ_STEPS.goal.options.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => selectGoal(opt.value)}
-                  className={`btn-tactile flex flex-col items-start rounded-2xl border p-5 text-left sm:p-6 ${
-                    answers.goal === opt.value
-                      ? "border-ink bg-ink text-surface"
-                      : "border-line bg-surface text-ink hover:border-accent"
-                  }`}
-                >
-                  <span className="font-display text-xl font-bold">
-                    {opt.label[lang]}
-                  </span>
-                  <span
-                    className={`mt-1.5 text-sm leading-relaxed ${
-                      answers.goal === opt.value ? "text-surface/75" : "text-muted"
-                    }`}
-                  >
-                    {opt.hint[lang]}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </motion.div>
-        )}
+              <span>
+                {complete
+                  ? lang === "uk"
+                    ? "Ваші параметри"
+                    : "Your Parameters"
+                  : lang === "uk"
+                    ? `Крок ${visibleStepCount} з ${STEP_LIST.length}`
+                    : `Step ${visibleStepCount} of ${STEP_LIST.length}`}
+              </span>
 
-        {step === 2 && (
-          <motion.div
-            key="q2"
-            initial={{ opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -24 }}
-            transition={{ duration: 0.32, ease: LUXURY_EASE }}
-          >
-            <button
-              type="button"
-              onClick={() => setStep(1)}
-              className="mb-4 inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.14em] text-muted uppercase hover:text-ink"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>{lang === "uk" ? "Назад" : "Back"}</span>
-            </button>
-            <h2 className="font-display text-2xl leading-tight font-bold uppercase text-ink sm:text-4xl">
-              {QUIZ_STEPS.intensity.question[lang]}
-            </h2>
-            <div className="mt-7 grid gap-3.5 sm:grid-cols-2">
-              {QUIZ_STEPS.intensity.options.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => selectIntensity(opt.value)}
-                  className={`btn-tactile flex flex-col items-start rounded-2xl border p-6 text-left ${
-                    answers.intensity === opt.value
-                      ? "border-ink bg-ink text-surface"
-                      : "border-line bg-surface text-ink hover:border-accent"
-                  }`}
-                >
-                  <span className="font-display text-xl font-bold">
-                    {opt.label[lang]}
-                  </span>
-                  <span
-                    className={`mt-1.5 text-sm leading-relaxed ${
-                      answers.intensity === opt.value ? "text-surface/75" : "text-muted"
-                    }`}
+              <div className="flex items-center gap-4">
+                {answeredCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.14em] text-muted uppercase transition-colors hover:text-ink"
                   >
-                    {opt.hint[lang]}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </motion.div>
-        )}
-
-        {step === 3 && (
-          <motion.div
-            key="q3"
-            initial={{ opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -24 }}
-            transition={{ duration: 0.32, ease: LUXURY_EASE }}
-          >
-            <button
-              type="button"
-              onClick={() => setStep(2)}
-              className="mb-4 inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.14em] text-muted uppercase hover:text-ink"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>{lang === "uk" ? "Назад" : "Back"}</span>
-            </button>
-            <h2 className="font-display text-2xl leading-tight font-bold uppercase text-ink sm:text-4xl">
-              {QUIZ_STEPS.extra.question[lang]}
-            </h2>
-            <div className="mt-7 grid gap-3.5 sm:grid-cols-3">
-              {QUIZ_STEPS.extra.options.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => selectExtra(opt.value)}
-                  className={`btn-tactile flex flex-col items-start rounded-2xl border p-5 text-left sm:p-6 ${
-                    answers.extra === opt.value
-                      ? "border-ink bg-ink text-surface"
-                      : "border-line bg-surface text-ink hover:border-accent"
-                  }`}
-                >
-                  <span className="font-display text-lg font-bold">
-                    {opt.label[lang]}
-                  </span>
-                  <span
-                    className={`mt-1.5 text-xs leading-relaxed ${
-                      answers.extra === opt.value ? "text-surface/75" : "text-muted"
-                    }`}
-                  >
-                    {opt.hint[lang]}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </motion.div>
-        )}
-
-        {step === 4 && recommendation && (
-          <motion.div
-            key="q4"
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.4, ease: LUXURY_EASE }}
-            className="space-y-7"
-          >
-            <div className="rounded-3xl border border-accent/40 bg-ink p-6 text-surface sm:p-9">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <span className="inline-flex items-center gap-2 rounded-full bg-accent px-3.5 py-1 text-[10px] font-bold tracking-[0.16em] text-ink uppercase">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  {lang === "uk"
-                    ? "Персональний протокол готовий"
-                    : "Your Protocol Is Ready"}
+                    <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.7} />
+                    <span>{lang === "uk" ? "Скинути" : "Reset"}</span>
+                  </button>
+                )}
+                <span className="tabular-nums text-accent">
+                  {Math.round(progressPct)}%
                 </span>
-
-                <button
-                  type="button"
-                  onClick={() => setStep(0)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.14em] text-surface/70 uppercase hover:text-accent"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  <span>{lang === "uk" ? "Пройти заново" : "Retake Quiz"}</span>
-                </button>
               </div>
+            </motion.div>
 
-              <h2 className="mt-4 font-display text-3xl leading-tight font-bold uppercase sm:text-4xl">
-                {recommendation.title[lang]}
-              </h2>
-              <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-surface/75 sm:text-base">
-                {recommendation.summary[lang]}
-              </p>
+            <motion.div
+              initial={!restoredCompleted ? { scaleX: 0 } : false}
+              animate={{ scaleX: 1 }}
+              transition={{ duration: 0.72, delay: 0.2, ease: LUXURY_EASE }}
+              className="mt-2.5 h-[2px] w-full origin-left overflow-hidden rounded-none bg-line"
+            >
+              <motion.div
+                className="h-full rounded-none bg-accent"
+                initial={false}
+                animate={{ width: `${progressPct}%` }}
+                transition={{ duration: 0.45, ease: LUXURY_EASE }}
+              />
+            </motion.div>
+          </div>
 
-              <div className="mt-7 flex flex-col items-start justify-between gap-5 border-t border-surface/15 pt-6 sm:flex-row sm:items-center">
-                <div>
-                  <p className="text-xs font-semibold tracking-[0.14em] text-accent uppercase">
-                    {recommendation.steps.length}{" "}
-                    {lang === "uk"
-                      ? "засоби · −10% за промо SOPHIE10"
-                      : "formulas · −10% with SOPHIE10"}
-                  </p>
-                  <div className="mt-1 flex items-baseline gap-3">
-                    <span className="font-display text-3xl font-bold text-surface">
-                      {formatPrice(recommendation.bundlePrice, lang)}
-                    </span>
-                    <span className="text-sm text-surface/45 line-through">
-                      {formatPrice(recommendation.totalPrice, lang)}
-                    </span>
-                  </div>
-                </div>
+          {/* Sequential Vertical Accordion (01 -> 02 -> 03 -> 04) */}
+          <motion.div
+            initial={!restoredCompleted ? { opacity: 0, y: 10 } : false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.22, ease: LUXURY_EASE }}
+            className="divide-y divide-line border-t border-b border-line bg-parchment"
+          >
+            <AnimatePresence initial={false}>
+              {visibleSteps.map((step, index) => {
+                const selectedVal = answers[step.key];
+                const selectedOption = step.options.find(
+                  (o) => o.value === selectedVal
+                );
+                const isOpen = openStep === index;
 
-                <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      addMultipleProductsToCart(
-                        recommendation.steps.map((s) => s.product.id),
-                        lang === "uk"
-                          ? "Увесь персональний ритуал додано в кошик!"
-                          : "Your complete ritual has been added to bag!"
-                      );
-                      openOverlay("cart");
-                    }}
-                    className="btn-tactile inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-4 text-xs font-bold tracking-[0.16em] text-ink uppercase hover:bg-surface"
+                return (
+                  <motion.div
+                    key={step.key}
+                    initial={{ opacity: 0, height: 0, y: -8 }}
+                    animate={{ opacity: 1, height: "auto", y: 0 }}
+                    exit={{ opacity: 0, height: 0, y: -6 }}
+                    transition={{ duration: 0.5, ease: SILK_ROLL_EASE }}
+                    className="overflow-hidden bg-parchment"
                   >
-                    <ShoppingBag className="h-4 w-4" />
-                    <span>
-                      {lang === "uk" ? "Додати весь ритуал" : "Add Full Ritual"}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => saveQuizResult(answers)}
-                    className="btn-tactile inline-flex items-center justify-center gap-2 rounded-full border border-surface/30 px-5 py-4 text-xs font-bold tracking-[0.14em] text-surface uppercase hover:border-accent hover:text-accent"
-                  >
-                    <BookmarkCheck className="h-4 w-4" />
-                    <span>{lang === "uk" ? "Зберегти" : "Save"}</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-2">
-              {recommendation.steps.map((item, idx) => (
-                <div
-                  key={item.product.id}
-                  className="flex gap-4 rounded-2xl border border-line bg-surface p-4"
-                >
-                  <Link
-                    href={`/product/${item.product.id}`}
-                    className="h-28 w-22 shrink-0 overflow-hidden rounded-xl border border-line"
-                  >
-                    <img
-                      src={item.product.image}
-                      alt={item.product.name[lang]}
-                      className="h-full w-full object-cover"
-                    />
-                  </Link>
-
-                  <div className="flex flex-1 flex-col">
-                    <span className="text-[10px] font-bold tracking-[0.14em] text-accent uppercase">
-                      0{idx + 1} · {item.slot[lang]}
-                    </span>
-                    <Link
-                      href={`/product/${item.product.id}`}
-                      className="mt-0.5 text-base leading-snug font-bold text-ink hover:text-accent"
+                    <button
+                      type="button"
+                      onClick={() => setOpenStep(isOpen ? null : index)}
+                      aria-expanded={isOpen}
+                      className={`group flex w-full items-center justify-between gap-3 text-left transition-colors hover:bg-paper/45 ${
+                        complete ? "py-4 sm:px-1.5" : "py-5 sm:px-2"
+                      }`}
                     >
-                      {item.product.line ? item.product.line[lang] : item.product.name[lang]}
-                    </Link>
-                    <p className="mt-1 text-xs leading-relaxed text-muted">
-                      {item.reason[lang]}
-                    </p>
-                    <div className="mt-auto flex items-center justify-between pt-2.5">
-                      <span className="text-sm font-bold text-ink">
-                        {formatPrice(item.product.price, lang)}
-                      </span>
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-accent">
-                        <Check className="h-3.5 w-3.5" />
-                        {item.product.variants[0]?.label[lang]}
-                      </span>
+                      <div className="flex min-w-0 items-baseline gap-3 sm:gap-4">
+                        <span
+                          className={`shrink-0 font-display text-xs font-bold tracking-[0.16em] tabular-nums ${
+                            selectedOption || isOpen
+                              ? "text-accent"
+                              : "text-muted/70"
+                          }`}
+                        >
+                          {step.number}
+                        </span>
+
+                        <div className="min-w-0">
+                          <p
+                            className={`font-display leading-snug font-semibold tracking-[-0.01em] ${
+                              complete
+                                ? "text-sm sm:text-[15px]"
+                                : "text-base sm:text-lg"
+                            } ${isOpen ? "text-ink" : "text-ink-soft"}`}
+                          >
+                            {step.question[lang]}
+                          </p>
+                          {selectedOption && !isOpen && (
+                            <p
+                              className={`mt-1 text-xs font-medium text-accent ${
+                                complete ? "block" : "sm:hidden"
+                              }`}
+                            >
+                              {selectedOption.label[lang]}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-3">
+                        {selectedOption && !complete && (
+                          <span className="hidden bg-accent-soft px-2.5 py-1 text-[10px] font-semibold tracking-[0.12em] text-ink uppercase sm:inline-block">
+                            {selectedOption.label[lang]}
+                          </span>
+                        )}
+                        <ChevronDown
+                          className={`h-4 w-4 text-muted transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:text-ink ${
+                            isOpen ? "rotate-180 text-ink" : "rotate-0"
+                          }`}
+                          strokeWidth={1.7}
+                        />
+                      </div>
+                    </button>
+
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          key={`panel-${step.key}`}
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.46, ease: SILK_ROLL_EASE }}
+                          className="overflow-hidden"
+                        >
+                          <div
+                            className={`grid gap-2.5 pb-6 pt-1 ${
+                              complete
+                                ? "grid-cols-1 sm:px-1.5"
+                                : `sm:gap-3 sm:px-2 ${step.colsClass}`
+                            }`}
+                          >
+                            {step.options.map((opt, optIdx) => {
+                              const selected = selectedVal === opt.value;
+                              const shouldStaggerEntry =
+                                index === 0 &&
+                                !restoredCompleted &&
+                                answeredCount === 0;
+                              return (
+                                <motion.button
+                                  key={opt.value}
+                                  type="button"
+                                  initial={
+                                    shouldStaggerEntry
+                                      ? { opacity: 0, y: 12 }
+                                      : false
+                                  }
+                                  animate={{ opacity: 1, y: 0 }}
+                                  transition={{
+                                    duration: 0.52,
+                                    delay: shouldStaggerEntry
+                                      ? 0.26 + optIdx * 0.055
+                                      : 0,
+                                    ease: LUXURY_EASE,
+                                  }}
+                                  onClick={() =>
+                                    handleSelectOption(
+                                      index,
+                                      step.key,
+                                      opt.value
+                                    )
+                                  }
+                                  className={`btn-tactile group/opt flex flex-col items-start rounded-none border text-left transition-colors ${
+                                    complete ? "p-3.5" : "p-5"
+                                  } ${
+                                    selected
+                                      ? "border-ink bg-ink text-pearl hover:border-[#7CCBE0] hover:bg-[#7CCBE0] hover:text-ink"
+                                      : "border-line bg-surface text-ink hover:border-[#7CCBE0] hover:bg-[#7CCBE0] hover:text-ink"
+                                  }`}
+                                >
+                                  <span
+                                    className={`font-display leading-snug font-semibold ${
+                                      complete ? "text-sm" : "text-lg"
+                                    }`}
+                                  >
+                                    {opt.label[lang]}
+                                  </span>
+                                  <span
+                                    className={`mt-1 leading-relaxed transition-colors ${
+                                      complete
+                                        ? "text-[11px]"
+                                        : "text-xs sm:text-sm"
+                                    } ${
+                                      selected
+                                        ? "text-pearl/75 group-hover/opt:text-ink/80"
+                                        : "text-muted group-hover/opt:text-ink/80"
+                                    }`}
+                                  >
+                                    {opt.hint[lang]}
+                                  </span>
+                                </motion.button>
+                              );
+                            })}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
+          </motion.div>
+
+          {/* Desktop Carousel Controls — glides smoothly out from under step 04, right-aligned */}
+          {complete && recommendation && totalStepsCount > 2 && (
+            <div
+              className={`hidden lg:grid transition-[grid-template-rows,opacity] duration-[950ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                carouselRevealed
+                  ? "grid-rows-[1fr] opacity-100"
+                  : "grid-rows-[0fr] opacity-0"
+              }`}
+            >
+              <div className="min-h-0 overflow-hidden">
+                <div
+                  className={`flex flex-col items-end pt-10 transition-transform duration-[950ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    carouselRevealed ? "translate-y-0" : "-translate-y-5"
+                  }`}
+                >
+                  <p className="mb-2 text-[10px] font-semibold tracking-[0.18em] text-muted uppercase">
+                    {lang === "uk" ? "Переглянути засоби" : "Browse formulas"}
+                  </p>
+                  <div className="flex items-center gap-4">
+                    <button
+                      type="button"
+                      onClick={() => scrollByOneCard(-1)}
+                      disabled={!canScrollPrev}
+                      aria-label={
+                        lang === "uk" ? "Попередня картка" : "Previous card"
+                      }
+                      className="flex h-8 w-8 items-center justify-center text-ink/75 transition-colors hover:text-accent disabled:cursor-default disabled:opacity-20 disabled:hover:text-ink/75"
+                    >
+                      <ArrowLeft className="h-5 w-5" strokeWidth={1.75} />
+                    </button>
+
+                    <div
+                      className="flex items-center gap-2"
+                      aria-label="Carousel progress"
+                    >
+                      {Array.from({ length: desktopPageCount }, (_, idx) => {
+                        const isActive = idx === activeSlide;
+                        return (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => scrollToSlide(idx)}
+                            aria-label={`Position ${idx + 1} of ${desktopPageCount}`}
+                            aria-current={isActive ? "true" : undefined}
+                            className="flex h-6 items-center justify-center px-0.5"
+                          >
+                            <span
+                              className={`block h-[2.5px] rounded-none transition-all duration-300 ${
+                                isActive
+                                  ? "w-10 bg-accent"
+                                  : "w-5 bg-ink/20 hover:bg-ink/45"
+                              }`}
+                            />
+                          </button>
+                        );
+                      })}
                     </div>
+
+                    <button
+                      type="button"
+                      onClick={() => scrollByOneCard(1)}
+                      disabled={!canScrollNext}
+                      aria-label={
+                        lang === "uk" ? "Наступна картка" : "Next card"
+                      }
+                      className="flex h-8 w-8 items-center justify-center text-ink/75 transition-colors hover:text-accent disabled:cursor-default disabled:opacity-20 disabled:hover:text-ink/75"
+                    >
+                      <ArrowRight className="h-5 w-5" strokeWidth={1.75} />
+                    </button>
+                  </div>
+                  <p className="mt-1.5 text-[11px] text-muted/75">
+                    {lang === "uk"
+                      ? "Або потягніть картки мишею"
+                      : "Or drag cards with your mouse"}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+        </motion.div>
+
+        {/* RIGHT 2/3 DRAWER (z-10, clipped at left column's right edge) — rigid 66cqw monolith slides LEFT-TO-RIGHT out from behind the left column */}
+        <AnimatePresence>
+          {complete && recommendation && (
+            <motion.div
+              ref={resultRef}
+              key="quiz-protocol-slot"
+              initial={
+                isDesktop
+                  ? { opacity: 1 }
+                  : restoredCompleted
+                    ? { opacity: 0, y: 0 }
+                    : { opacity: 0, y: 64 }
+              }
+              animate={
+                !isDesktop && mobileResetting
+                  ? { opacity: 0, y: 48 }
+                  : { opacity: 1, y: 0 }
+              }
+              exit={
+                isDesktop
+                  ? {
+                      opacity: 0,
+                      transition: { duration: 0.48, ease: LUXURY_EASE },
+                    }
+                  : {
+                      opacity: 0,
+                      transition: { duration: 0.15 },
+                    }
+              }
+              transition={{
+                duration: !isDesktop && mobileResetting
+                  ? 0.36
+                  : restoredCompleted
+                    ? 0.42
+                    : isDesktop
+                      ? 0.72
+                      : 0.92,
+                delay:
+                  isDesktop || restoredCompleted || mobileResetting ? 0 : 0.1,
+                ease: isDesktop ? LUXURY_EASE : SILK_ROLL_EASE,
+              }}
+              className="relative z-10 w-full min-w-0 lg:flex-1 lg:overflow-hidden lg:pl-10"
+            >
+              <motion.div
+                initial={
+                  isDesktop
+                    ? restoredCompleted
+                      ? { x: -36, opacity: 0 }
+                      : { x: "-100%", opacity: 1 }
+                    : { x: 0, opacity: 1 }
+                }
+                animate={{ x: 0, opacity: 1 }}
+                exit={
+                  isDesktop
+                    ? {
+                        x: 56,
+                        opacity: 0,
+                        transition: { duration: 0.48, ease: LUXURY_EASE },
+                      }
+                    : { opacity: 0 }
+                }
+                transition={{
+                  duration: restoredCompleted ? 0.65 : 0.95,
+                  ease: LUXURY_EASE,
+                }}
+                className="w-full lg:w-[calc(66cqw-2.5rem)]"
+              >
+              {/* 1. TOP DARK HALF */}
+              <div className="rounded-none border border-ink bg-ink p-4 text-pearl sm:p-7">
+                <div className="flex flex-wrap items-center justify-between gap-2.5">
+                  <span className="inline-flex items-center gap-2 rounded-none bg-[#7CCBE0] px-2.5 py-1 text-[10px] font-bold tracking-[0.16em] text-ink uppercase">
+                    <Sparkles className="h-3.5 w-3.5" strokeWidth={1.8} />
+                    {lang === "uk"
+                      ? "Персональний протокол готовий"
+                      : "Your Protocol Is Ready"}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.14em] text-pearl/70 uppercase transition-colors hover:text-[#7CCBE0]"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.7} />
+                    <span>
+                      {lang === "uk" ? "Пройти заново" : "Retake Quiz"}
+                    </span>
+                  </button>
+                </div>
+
+                {(() => {
+                  const { staticPrefix, staticSuffix, dynamicTitle } =
+                    splitProtocolTitle(recommendation.title[lang], lang);
+
+                  return (
+                    <>
+                      <h2 className="mt-3 flex flex-wrap items-baseline gap-x-2 font-display text-lg leading-tight font-bold tracking-[-0.01em] uppercase sm:mt-4 sm:text-3xl">
+                        {staticPrefix && <span>{staticPrefix}</span>}
+                        <span className="relative inline-block overflow-hidden align-bottom">
+                          <AnimatePresence initial={false}>
+                            <motion.span
+                              key={dynamicTitle}
+                              initial={{ y: "100%", opacity: 0.25 }}
+                              animate={{ y: "0%", opacity: 1 }}
+                              exit={{
+                                y: "-100%",
+                                opacity: 0.25,
+                                position: "absolute",
+                                top: 0,
+                                left: 0,
+                              }}
+                              transition={{
+                                duration: 0.62,
+                                ease: SILK_ROLL_EASE,
+                              }}
+                              className="inline-block"
+                            >
+                              {dynamicTitle}
+                            </motion.span>
+                          </AnimatePresence>
+                        </span>
+                        {staticSuffix && <span>{staticSuffix}</span>}
+                      </h2>
+
+                      <div className="relative mt-1.5 max-w-2xl overflow-hidden sm:mt-2">
+                        <AnimatePresence initial={false}>
+                          <motion.p
+                            key={recommendation.summary[lang]}
+                            initial={{ y: "100%", opacity: 0.25 }}
+                            animate={{ y: "0%", opacity: 1 }}
+                            exit={{
+                              y: "-100%",
+                              opacity: 0.25,
+                              position: "absolute",
+                              top: 0,
+                              left: 0,
+                              right: 0,
+                            }}
+                            transition={{ duration: 0.62, ease: SILK_ROLL_EASE }}
+                            className="text-xs leading-relaxed text-pearl/75 sm:text-sm"
+                          >
+                            {recommendation.summary[lang]}
+                          </motion.p>
+                        </AnimatePresence>
+                      </div>
+                    </>
+                  );
+                })()}
+              </div>
+
+              {/* 2. UNIFIED EDITORIAL PRODUCT CARD CAROUSEL — stable container key so only changed product slots animate */}
+              <div
+                className={`grid transition-[grid-template-rows,opacity] duration-[950ms] ease-[cubic-bezier(0.62,0,0.22,1)] ${
+                  carouselRevealed
+                    ? "grid-rows-[1fr] opacity-100"
+                    : "grid-rows-[0fr] opacity-0"
+                }`}
+              >
+                <div className="min-h-0 overflow-hidden">
+                  <div className="py-3 sm:py-5">
+                    <div
+                      ref={carouselRef}
+                      onScroll={syncCarouselState}
+                      onMouseDown={handleMouseDown}
+                      onMouseMove={handleMouseMove}
+                      onMouseUp={endMouseDrag}
+                      onMouseLeave={endMouseDrag}
+                      onClickCapture={handleClickCapture}
+                      className={`no-scrollbar flex gap-3 overflow-x-auto md:gap-4 ${
+                        isDragging
+                          ? "cursor-grabbing select-none"
+                          : canDragCarousel
+                            ? "cursor-grab snap-x snap-mandatory scroll-smooth"
+                            : "snap-x snap-mandatory scroll-smooth"
+                      }`}
+                    >
+                      {recommendation.steps.map((item, idx) => {
+                        const slotDetail = item.slot[lang]
+                          .split("·")[1]
+                          ?.trim();
+                        return (
+                          <div
+                            key={`slot-${idx}`}
+                            ref={(node) => {
+                              slideRefs.current[idx] = node;
+                            }}
+                            className="w-[82%] shrink-0 snap-start sm:w-[66%] md:w-[calc(50%-8px)]"
+                          >
+                            {/* Stationary step header pinned above the rolling card viewport */}
+                            <div className="mb-1.5 flex items-center justify-between gap-2 text-[10px] font-bold tracking-[0.16em] uppercase sm:mb-2">
+                              <span className="text-accent">
+                                {lang === "uk"
+                                  ? `Крок 0${idx + 1}`
+                                  : `Step 0${idx + 1}`}
+                              </span>
+                              {slotDetail && (
+                                <span className="truncate font-medium text-muted">
+                                  {slotDetail}
+                                </span>
+                              )}
+                            </div>
+
+                            {/* Masked card drum viewport — only the product card rolls vertically */}
+                            <div className="relative overflow-hidden">
+                              <AnimatePresence initial={false}>
+                                <motion.div
+                                  key={item.product.id}
+                                  initial={{ y: "calc(100% + 20px)", opacity: 0.35 }}
+                                  animate={{ y: "0%", opacity: 1 }}
+                                  exit={{
+                                    y: "calc(-100% - 20px)",
+                                    opacity: 0.35,
+                                    position: "absolute",
+                                    top: 0,
+                                    left: 0,
+                                    right: 0,
+                                  }}
+                                  transition={{
+                                    duration: 0.78,
+                                    ease: SILK_ROLL_EASE,
+                                  }}
+                                >
+                                  <ProductCard
+                                    product={item.product}
+                                    layout="editorial"
+                                    density="compact"
+                                    showTypeAtRest
+                                    heightClassName="aspect-[10/11] md:aspect-[4/4.4]"
+                                  />
+                                </motion.div>
+                              </AnimatePresence>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Mobile/tablet dash indicator */}
+                    {recommendation.steps.length > 1 && (
+                      <div
+                        className="mt-2.5 flex items-center justify-center gap-1 lg:hidden"
+                        aria-label="Protocol products progress"
+                      >
+                        {recommendation.steps.map((item, idx) => {
+                          const isActive = idx === activeSlide;
+                          return (
+                            <button
+                              key={item.product.id}
+                              type="button"
+                              onClick={() => scrollToSlide(idx)}
+                              aria-label={`Slide ${idx + 1} of ${recommendation.steps.length}`}
+                              aria-current={isActive ? "true" : undefined}
+                              className="flex h-5 min-w-[18px] items-center justify-center px-0.5"
+                            >
+                              <span
+                                className={`block h-[2.5px] rounded-none transition-all duration-300 ${
+                                  isActive
+                                    ? "w-7 bg-accent"
+                                    : "w-2 bg-ink/20 hover:bg-ink/40"
+                                }`}
+                              />
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                 </div>
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              </div>
+
+              {/* 3. BOTTOM DARK HALF */}
+              <div
+                ref={priceBarRef}
+                className="rounded-none border border-ink border-t-pearl/15 bg-ink p-4 text-pearl sm:p-7"
+              >
+                <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center sm:gap-5">
+                  <div className="w-full sm:w-auto sm:flex-1">
+                    <div className="flex w-full items-center justify-between gap-4">
+                      <div className="relative overflow-hidden">
+                        <AnimatePresence initial={false}>
+                          <motion.div
+                            key={`${recommendation.steps.length}-${recommendation.bundlePrice}`}
+                            initial={{ y: "100%", opacity: 0.25 }}
+                            animate={{ y: "0%", opacity: 1 }}
+                            exit={{
+                              y: "-100%",
+                              opacity: 0.25,
+                              position: "absolute",
+                              top: 0,
+                              left: 0,
+                              right: 0,
+                            }}
+                            transition={{ duration: 0.58, ease: SILK_ROLL_EASE }}
+                          >
+                            <p className="text-[10px] font-semibold tracking-[0.16em] text-[#7CCBE0] uppercase sm:text-[11px]">
+                              {recommendation.steps.length}{" "}
+                              {lang === "uk"
+                                ? "засоби · −10% за промо SOPHIE10"
+                                : "formulas · −10% with SOPHIE10"}
+                            </p>
+                            <div className="mt-1 flex items-baseline gap-3">
+                              <span className="font-display text-2xl font-bold tabular-nums text-pearl sm:text-3xl">
+                                <Price
+                                  value={recommendation.bundlePrice}
+                                  lang={lang}
+                                />
+                              </span>
+                              <span className="text-sm tabular-nums text-pearl/45 line-through">
+                                <Price
+                                  value={recommendation.totalPrice}
+                                  lang={lang}
+                                />
+                              </span>
+                            </div>
+                          </motion.div>
+                        </AnimatePresence>
+                      </div>
+
+                      {/* Large borderless Save bookmark flag on mobile */}
+                      <button
+                        type="button"
+                        onClick={handleSaveAction}
+                        aria-label={
+                          lang === "uk" ? "Зберегти ритуал" : "Save ritual"
+                        }
+                        title={
+                          lang === "uk" ? "Зберегти ритуал" : "Save ritual"
+                        }
+                        className={`btn-tactile flex h-12 w-12 shrink-0 items-center justify-center rounded-none transition-colors focus:outline-none sm:hidden ${
+                          showSaveAuthPrompt
+                            ? "text-[#7CCBE0]"
+                            : "text-pearl/85 hover:text-[#7CCBE0]"
+                        }`}
+                      >
+                        <BookmarkCheck className="h-8 w-8" strokeWidth={1.5} />
+                      </button>
+                    </div>
+
+                    {/* Inline prompt with underlined aqua link when guest clicks Save */}
+                    <AnimatePresence>
+                      {showSaveAuthPrompt && !user && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: "auto" }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={{ duration: 0.24, ease: LUXURY_EASE }}
+                          className="overflow-hidden"
+                        >
+                          <div className="mt-3 flex items-center justify-between gap-3 border-t border-pearl/15 pt-3 text-sm text-pearl/90 sm:text-[15px]">
+                            <p className="leading-snug">
+                              {lang === "uk" ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setShowSaveAuthPrompt(false);
+                                      openOverlay("account");
+                                    }}
+                                    className="font-semibold text-[#7CCBE0] underline underline-offset-4 transition-colors hover:text-pearl"
+                                  >
+                                    Увійдіть в акаунт
+                                  </button>
+                                  , щоб зберегти ритуал.
+                                </>
+                              ) : (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setShowSaveAuthPrompt(false);
+                                      openOverlay("account");
+                                    }}
+                                    className="font-semibold text-[#7CCBE0] underline underline-offset-4 transition-colors hover:text-pearl"
+                                  >
+                                    Sign in
+                                  </button>{" "}
+                                  to save your ritual to your account.
+                                </>
+                              )}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => setShowSaveAuthPrompt(false)}
+                              aria-label="Close"
+                              className="shrink-0 p-1 text-pearl/60 transition-colors hover:text-pearl focus:outline-none"
+                            >
+                              <X className="h-4 w-4" strokeWidth={1.8} />
+                            </button>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+
+                  <div className="flex w-full items-stretch gap-2.5 sm:w-auto">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        addMultipleProductsToCart(
+                          recommendation.steps.map((s) => s.product.id),
+                          lang === "uk"
+                            ? "Увесь персональний ритуал додано в кошик!"
+                            : "Your complete ritual has been added to bag!"
+                        );
+                        openOverlay("cart");
+                      }}
+                      className="btn-tactile inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-none bg-[#7CCBE0] px-6 py-3 text-xs font-bold tracking-[0.14em] text-ink uppercase transition-colors hover:bg-pearl sm:min-h-[48px] sm:flex-none sm:py-3.5"
+                    >
+                      <ShoppingBag className="h-4 w-4" strokeWidth={1.8} />
+                      <span>
+                        {lang === "uk"
+                          ? "Додати весь ритуал"
+                          : "Add Full Ritual"}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleSaveAction}
+                      className={`btn-tactile hidden min-h-[48px] items-center justify-center gap-2 rounded-none border px-5 py-3.5 text-xs font-bold tracking-[0.14em] uppercase transition-colors sm:inline-flex ${
+                        showSaveAuthPrompt
+                          ? "border-[#7CCBE0] text-[#7CCBE0]"
+                          : "border-pearl/30 text-pearl hover:border-[#7CCBE0] hover:text-[#7CCBE0]"
+                      }`}
+                    >
+                      <BookmarkCheck className="h-4 w-4" strokeWidth={1.8} />
+                      <span>{lang === "uk" ? "Зберегти" : "Save"}</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   );
 }

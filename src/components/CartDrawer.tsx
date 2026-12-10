@@ -1,17 +1,19 @@
 "use client";
 
 import { ArrowRight, Check, Minus, Plus, Truck, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { LUXURY_EASE } from "@/components/MotionPrimitives";
 import { useStore } from "@/context/StoreContext";
 import { BUNDLES } from "@/data/bundles";
 import {
-  getProductById,
   getRitualPairings,
   PRODUCTS,
   type Product,
 } from "@/data/products";
 import { formatPrice, type Lang } from "@/lib/format";
+import { Price } from "./Price";
 import { SlideSheet } from "./SlideSheet";
 
 function formatItemCount(count: number, lang: Lang): string {
@@ -33,6 +35,7 @@ export function CartDrawer() {
     closeOverlay,
     lang,
     t,
+    resolveProduct,
     cartItems,
     cartCount,
     cartSubtotal,
@@ -75,7 +78,7 @@ export function CartDrawer() {
   const upsellProduct: Product | undefined = useMemo(() => {
     for (const item of cartItems) {
       if (item.kind === "product") {
-        const prod = getProductById(item.id);
+        const prod = resolveProduct(item.id);
         if (prod) {
           const match = getRitualPairings(prod).find(
             (p) => !inCartProductIds.has(p.id)
@@ -89,7 +92,7 @@ export function CartDrawer() {
         (p) => p.badge === "bestseller" && !inCartProductIds.has(p.id)
       ) ?? PRODUCTS.find((p) => !inCartProductIds.has(p.id))
     );
-  }, [cartItems, inCartProductIds]);
+  }, [cartItems, inCartProductIds, resolveProduct]);
 
   // 2 signature bestsellers for empty bag quick-add
   const emptyBestsellers = useMemo(
@@ -123,7 +126,7 @@ export function CartDrawer() {
               <div className="flex items-center justify-between text-muted">
                 <span>{t("cart.subtotal")}</span>
                 <span className="tabular-nums">
-                  {formatPrice(cartSubtotal, lang)}
+                  <Price value={cartSubtotal} lang={lang} />
                 </span>
               </div>
 
@@ -143,7 +146,7 @@ export function CartDrawer() {
                     </button>
                   </span>
                   <span className="tabular-nums">
-                    −{formatPrice(discountAmount, lang)}
+                    <Price value={discountAmount} lang={lang} prefix="−" />
                   </span>
                 </div>
               )}
@@ -167,9 +170,26 @@ export function CartDrawer() {
                 <span className="text-xs font-semibold tracking-[0.14em] text-ink uppercase">
                   {t("cart.total")}
                 </span>
-                <span className="font-display text-2xl leading-none font-bold tracking-[-0.015em] text-ink tabular-nums">
-                  {formatPrice(cartTotal, lang)}
-                </span>
+                <div className="relative overflow-hidden">
+                  <AnimatePresence initial={false}>
+                    <motion.span
+                      key={cartTotal}
+                      initial={{ y: "100%", opacity: 0.25 }}
+                      animate={{ y: "0%", opacity: 1 }}
+                      exit={{
+                        y: "-100%",
+                        opacity: 0.25,
+                        position: "absolute",
+                        top: 0,
+                        right: 0,
+                      }}
+                      transition={{ duration: 0.42, ease: LUXURY_EASE }}
+                      className="block font-display text-2xl leading-none font-bold tracking-[-0.015em] text-ink tabular-nums"
+                    >
+                      <Price value={cartTotal} lang={lang} />
+                    </motion.span>
+                  </AnimatePresence>
+                </div>
               </div>
             </div>
 
@@ -185,9 +205,17 @@ export function CartDrawer() {
         ) : undefined
       }
     >
-      {/* Empty State */}
+      {/* Empty / Filled Cart State */}
+      <AnimatePresence mode="wait" initial={false}>
       {cartItems.length === 0 ? (
-        <div className="flex flex-col py-4">
+        <motion.div
+          key="cart-empty"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.36, ease: LUXURY_EASE }}
+          className="flex flex-col py-4"
+        >
           <div className="py-4">
             <h3 className="font-display text-2xl leading-tight font-bold tracking-[-0.015em] text-ink">
               {t("cart.emptyTitle")}
@@ -253,7 +281,7 @@ export function CartDrawer() {
                           {vol ? ` · ${vol}` : ""}
                         </p>
                         <p className="mt-1 text-xs font-semibold text-ink tabular-nums">
-                          {formatPrice(prod.price, lang)}
+                          <Price value={prod.price} lang={lang} />
                         </p>
                       </div>
                       <button
@@ -269,9 +297,15 @@ export function CartDrawer() {
               </ul>
             </div>
           )}
-        </div>
+        </motion.div>
       ) : (
-        <div>
+        <motion.div
+          key="cart-filled"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.36, ease: LUXURY_EASE }}
+        >
           {/* Free Shipping Progress — Hairline editorial bar, no box */}
           <div className="mb-6 border-b border-parchment-line pb-4">
             <div className="flex items-center gap-2 text-xs">
@@ -294,7 +328,7 @@ export function CartDrawer() {
                   <span className="text-ink-soft">
                     {lang === "uk" ? "До безкоштовної доставки ще " : "Add "}
                     <strong className="font-semibold text-ink tabular-nums">
-                      {formatPrice(remaining, lang)}
+                      <Price value={remaining} lang={lang} />
                     </strong>
                     {lang === "uk"
                       ? ` · НП від ${formatPrice(freeShippingThreshold, lang)}`
@@ -315,14 +349,25 @@ export function CartDrawer() {
 
           {/* Cart Items */}
           <ul className="divide-y divide-parchment-line">
+            <AnimatePresence initial={false}>
             {cartItems.map((item) => {
               if (item.kind === "bundle") {
                 const bundle = BUNDLES.find((b) => b.id === item.id);
                 if (!bundle) return null;
                 return (
-                  <li
+                  <motion.li
                     key={`bundle-${bundle.id}`}
-                    className="flex gap-4 py-5 first:pt-0"
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{
+                      opacity: 0,
+                      height: 0,
+                      paddingTop: 0,
+                      paddingBottom: 0,
+                      x: 16,
+                    }}
+                    transition={{ duration: 0.36, ease: LUXURY_EASE }}
+                    className="flex gap-4 overflow-hidden py-5 first:pt-0"
                   >
                     <div className="h-[104px] w-[84px] shrink-0 overflow-hidden rounded-none bg-surface-soft">
                       <img
@@ -385,30 +430,40 @@ export function CartDrawer() {
                         <div className="text-right">
                           {item.qty > 1 && (
                             <p className="text-[11px] text-muted tabular-nums">
-                              {formatPrice(bundle.bundlePrice, lang)} /{" "}
+                              <Price value={bundle.bundlePrice} lang={lang} /> /{" "}
                               {t("cart.perUnit")}
                             </p>
                           )}
                           <p className="text-sm font-semibold text-ink tabular-nums">
-                            {formatPrice(bundle.bundlePrice * item.qty, lang)}
+                            <Price value={bundle.bundlePrice * item.qty} lang={lang} />
                           </p>
                         </div>
                       </div>
                     </div>
-                  </li>
+                  </motion.li>
                 );
               }
 
-              const product = getProductById(item.id);
+              const product = resolveProduct(item.id);
               if (!product) return null;
               const variant =
                 product.variants[item.variantIndex] ?? product.variants[0];
               const unitPrice = variant ? variant.price : product.price;
 
               return (
-                <li
+                <motion.li
                   key={`prod-${product.id}-${item.variantIndex}`}
-                  className="flex gap-4 py-5 first:pt-0"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{
+                    opacity: 0,
+                    height: 0,
+                    paddingTop: 0,
+                    paddingBottom: 0,
+                    x: 16,
+                  }}
+                  transition={{ duration: 0.36, ease: LUXURY_EASE }}
+                  className="flex gap-4 overflow-hidden py-5 first:pt-0"
                 >
                   <Link
                     href={`/product/${product.id}`}
@@ -495,18 +550,19 @@ export function CartDrawer() {
                       <div className="text-right">
                         {item.qty > 1 && (
                           <p className="text-[11px] text-muted tabular-nums">
-                            {formatPrice(unitPrice, lang)} / {t("cart.perUnit")}
+                            <Price value={unitPrice} lang={lang} /> / {t("cart.perUnit")}
                           </p>
                         )}
                         <p className="text-sm font-semibold text-ink tabular-nums">
-                          {formatPrice(unitPrice * item.qty, lang)}
+                          <Price value={unitPrice * item.qty} lang={lang} />
                         </p>
                       </div>
                     </div>
                   </div>
-                </li>
+                </motion.li>
               );
             })}
+            </AnimatePresence>
           </ul>
 
           {/* Collapsible Promo Code */}
@@ -543,37 +599,47 @@ export function CartDrawer() {
                   )}
                 </button>
 
-                {promoOpen && (
-                  <div className="mt-3">
-                    <form
-                      onSubmit={handleApplyPromo}
-                      className="flex items-stretch gap-2"
+                <AnimatePresence initial={false}>
+                  {promoOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.32, ease: LUXURY_EASE }}
+                      className="overflow-hidden"
                     >
-                      <input
-                        type="text"
-                        value={promoInput}
-                        onChange={(e) => {
-                          setPromoInput(e.target.value);
-                          if (promoError) setPromoError(false);
-                        }}
-                        aria-label={t("cart.promoPlaceholder")}
-                        placeholder={t("cart.promoPlaceholder")}
-                        className="min-w-0 flex-1 rounded-none border border-parchment-line bg-transparent px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-ink"
-                      />
-                      <button
-                        type="submit"
-                        className="btn-tactile shrink-0 rounded-none border border-ink px-4 py-2.5 text-[11px] font-semibold tracking-[0.14em] text-ink uppercase hover:bg-ink hover:text-pearl"
-                      >
-                        {t("cart.promoApply")}
-                      </button>
-                    </form>
-                    {promoError && (
-                      <p className="mt-2 text-xs text-muted">
-                        {t("cart.promoInvalid")}
-                      </p>
-                    )}
-                  </div>
-                )}
+                      <div className="mt-3">
+                        <form
+                          onSubmit={handleApplyPromo}
+                          className="flex items-stretch gap-2"
+                        >
+                          <input
+                            type="text"
+                            value={promoInput}
+                            onChange={(e) => {
+                              setPromoInput(e.target.value);
+                              if (promoError) setPromoError(false);
+                            }}
+                            aria-label={t("cart.promoPlaceholder")}
+                            placeholder={t("cart.promoPlaceholder")}
+                            className="min-w-0 flex-1 rounded-none border border-parchment-line bg-transparent px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-ink"
+                          />
+                          <button
+                            type="submit"
+                            className="btn-tactile shrink-0 rounded-none border border-ink px-4 py-2.5 text-[11px] font-semibold tracking-[0.14em] text-ink uppercase hover:bg-ink hover:text-pearl"
+                          >
+                            {t("cart.promoApply")}
+                          </button>
+                        </form>
+                        {promoError && (
+                          <p className="mt-2 text-xs text-muted">
+                            {t("cart.promoInvalid")}
+                          </p>
+                        )}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </>
             )}
           </div>
@@ -610,7 +676,7 @@ export function CartDrawer() {
                     {upsellProduct.variants[0]?.label[lang]
                       ? `${upsellProduct.variants[0].label[lang]} · `
                       : ""}
-                    {formatPrice(upsellProduct.price, lang)}
+                    <Price value={upsellProduct.price} lang={lang} />
                   </p>
                 </div>
                 <button
@@ -623,8 +689,9 @@ export function CartDrawer() {
               </div>
             </div>
           )}
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </SlideSheet>
   );
 }

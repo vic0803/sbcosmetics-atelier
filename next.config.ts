@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_BASE_PATH: basePath,
   },
+  experimental: {
+    optimizePackageImports: ["lucide-react", "motion/react"],
+  },
   images: {
     unoptimized: true,
   },

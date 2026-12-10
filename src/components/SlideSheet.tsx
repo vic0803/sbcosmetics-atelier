@@ -11,6 +11,9 @@ interface SlideSheetProps {
   title: string;
   subtitle?: string;
   surface?: "default" | "parchment";
+  width?: "default" | "wide" | "panel";
+  closeOnBackdrop?: boolean;
+  aboveMobileNav?: boolean;
   children: ReactNode;
   footer?: ReactNode;
 }
@@ -21,6 +24,9 @@ export function SlideSheet({
   title,
   subtitle,
   surface = "default",
+  width = "default",
+  closeOnBackdrop = true,
+  aboveMobileNav = false,
   children,
   footer,
 }: SlideSheetProps) {
@@ -45,11 +51,11 @@ export function SlideSheet({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            onClick={onClose}
+            transition={{ duration: 0.34, ease: LUXURY_EASE }}
+            onClick={closeOnBackdrop ? onClose : undefined}
             className={`absolute inset-0 ${
               isParchment
-                ? "bg-ink/40 backdrop-blur-[3px]"
+                ? "bg-ink/45 backdrop-blur-[3px]"
                 : "bg-ink/50 backdrop-blur-[4px]"
             }`}
           />
@@ -60,16 +66,26 @@ export function SlideSheet({
             aria-modal="true"
             aria-label={title}
             initial={
-              isDesktop ? { x: 40, opacity: 0 } : { y: 40, opacity: 0 }
+              isDesktop ? { x: 56, opacity: 0 } : { y: 48, opacity: 0 }
             }
             animate={{ x: 0, y: 0, opacity: 1 }}
             exit={
-              isDesktop ? { x: 36, opacity: 0 } : { y: 36, opacity: 0 }
+              isDesktop ? { x: 44, opacity: 0 } : { y: 40, opacity: 0 }
             }
-            transition={{ duration: 0.34, ease: LUXURY_EASE }}
-            className={`fixed inset-x-0 bottom-0 flex max-h-[90dvh] flex-col rounded-none text-ink lg:inset-y-0 lg:left-auto lg:right-0 lg:max-h-none lg:w-[460px] lg:border-t-0 ${
+            transition={{ duration: 0.44, ease: LUXURY_EASE }}
+            className={`fixed inset-x-0 flex flex-col rounded-none text-ink lg:inset-y-0 lg:left-auto lg:right-0 lg:bottom-0 lg:max-h-none lg:border-t-0 lg:border-b-0 ${
+              aboveMobileNav
+                ? "bottom-[calc(84px+env(safe-area-inset-bottom,0px))] max-h-[calc(100dvh-104px-env(safe-area-inset-bottom,0px))] border-b"
+                : "bottom-0 max-h-[90dvh]"
+            } ${
+              width === "panel"
+                ? "lg:w-[820px] xl:w-[880px]"
+                : width === "wide"
+                  ? "lg:w-[560px] xl:w-[600px]"
+                  : "lg:w-[460px]"
+            } ${
               isParchment
-                ? "border-t border-parchment-line bg-parchment shadow-[0_0_40px_rgba(14,22,30,0.12)] lg:border-l"
+                ? "border-t border-parchment-line bg-parchment shadow-[0_0_40px_rgba(14,22,30,0.16)] lg:border-l"
                 : "border-t border-line bg-surface shadow-2xl lg:border-l"
             }`}
           >
