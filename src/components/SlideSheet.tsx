@@ -2,7 +2,7 @@
 
 import { X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { LUXURY_EASE } from "./MotionPrimitives";
 
 interface SlideSheetProps {
@@ -18,6 +18,9 @@ interface SlideSheetProps {
   footer?: ReactNode;
 }
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export function SlideSheet({
   open,
   onClose,
@@ -31,6 +34,9 @@ export function SlideSheet({
   footer,
 }: SlideSheetProps) {
   const [isDesktop, setIsDesktop] = useState(false);
+  const titleId = useId();
+  const dialogRef = useRef<HTMLElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
@@ -40,6 +46,62 @@ export function SlideSheet({
     return () => mq.removeEventListener("change", update);
   }, []);
 
+  // Keyboard accessibility: Esc to close, Tab focus trap inside open dialog, and focus restore on close
+  useEffect(() => {
+    if (!open) return;
+
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+
+    const focusTimer = window.setTimeout(() => {
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      if (!dialog.contains(document.activeElement)) {
+        const firstFocusable =
+          dialog.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
+        (firstFocusable ?? dialog).focus();
+      }
+    }, 60);
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      const focusables = Array.from(
+        dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+      ).filter((el) => el.offsetParent !== null);
+      if (focusables.length === 0) return;
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first || !dialog.contains(document.activeElement)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (document.activeElement === last || !dialog.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.removeEventListener("keydown", handleKeyDown);
+      if (previousFocusRef.current?.isConnected) {
+        previousFocusRef.current.focus();
+      }
+    };
+  }, [open, onClose]);
+
   const isParchment = surface === "parchment";
 
   return (
@@ -48,6 +110,7 @@ export function SlideSheet({
         <div className="fixed inset-0 z-[70]">
           {/* Backdrop */}
           <motion.div
+            aria-hidden="true"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -62,9 +125,11 @@ export function SlideSheet({
 
           {/* Mobile Bottom Sheet / Desktop Right Drawer */}
           <motion.aside
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
-            aria-label={title}
+            aria-labelledby={titleId}
+            tabIndex={-1}
             initial={
               isDesktop ? { x: 56, opacity: 0 } : { y: 48, opacity: 0 }
             }
@@ -73,7 +138,7 @@ export function SlideSheet({
               isDesktop ? { x: 44, opacity: 0 } : { y: 40, opacity: 0 }
             }
             transition={{ duration: 0.44, ease: LUXURY_EASE }}
-            className={`fixed inset-x-0 flex flex-col rounded-none text-ink lg:inset-y-0 lg:left-auto lg:right-0 lg:bottom-0 lg:max-h-none lg:border-t-0 lg:border-b-0 ${
+            className={`fixed inset-x-0 flex flex-col rounded-none text-ink outline-none lg:inset-y-0 lg:left-auto lg:right-0 lg:bottom-0 lg:max-h-none lg:border-t-0 lg:border-b-0 ${
               aboveMobileNav
                 ? "bottom-[calc(84px+env(safe-area-inset-bottom,0px))] max-h-[calc(100dvh-104px-env(safe-area-inset-bottom,0px))] border-b"
                 : "bottom-0 max-h-[90dvh]"
@@ -90,7 +155,7 @@ export function SlideSheet({
             }`}
           >
             {/* Mobile grab bar */}
-            <div className="flex justify-center pt-3 lg:hidden">
+            <div className="flex justify-center pt-3 lg:hidden" aria-hidden="true">
               <span
                 className={`w-10 rounded-none ${
                   isParchment
@@ -110,6 +175,7 @@ export function SlideSheet({
             >
               <div>
                 <h2
+                  id={titleId}
                   className={`font-display text-ink uppercase ${
                     isParchment
                       ? "text-sm font-bold tracking-[0.16em]"

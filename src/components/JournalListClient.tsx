@@ -529,7 +529,7 @@ export function JournalListClient({
                   : "Ingredients, Heritage & Skin Physiology"}
               </h2>
             </div>
-            <span className="text-[11px] font-medium tracking-[0.18em] text-pearl/45 uppercase tabular-nums">
+            <span className="text-[11px] font-medium tracking-[0.18em] text-pearl/70 uppercase tabular-nums">
               {activeNote.num} / 0{ALMANAC_NOTES.length}
             </span>
           </div>

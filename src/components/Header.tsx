@@ -271,13 +271,13 @@ export function Header({
                       ? "text-pearl"
                       : "text-ink"
                     : isDarkTheme
-                      ? "text-pearl/45 hover:text-pearl"
-                      : "text-muted/60 hover:text-ink"
+                      ? "text-pearl/70 hover:text-pearl"
+                      : "text-muted hover:text-ink"
                 }`}
               >
                 UA
               </button>
-              <span className={isDarkTheme ? "text-pearl/30" : "text-line-strong"}>/</span>
+              <span className={isDarkTheme ? "text-pearl/35" : "text-line-strong"} aria-hidden="true">/</span>
               <button
                 type="button"
                 onClick={() => setLang("en")}
@@ -287,8 +287,8 @@ export function Header({
                       ? "text-pearl"
                       : "text-ink"
                     : isDarkTheme
-                      ? "text-pearl/45 hover:text-pearl"
-                      : "text-muted/60 hover:text-ink"
+                      ? "text-pearl/70 hover:text-pearl"
+                      : "text-muted hover:text-ink"
                 }`}
               >
                 EN

@@ -691,7 +691,7 @@ export function AtelierClient() {
               <p className="mt-5 text-xs font-semibold tracking-[0.18em] text-pearl/70 uppercase">
                 Sophie Bilynska
               </p>
-              <p className="mt-1 text-xs tracking-[0.12em] text-pearl/45 uppercase">
+              <p className="mt-1 text-xs tracking-[0.12em] text-pearl/70 uppercase">
                 {lang === "uk" ? "Сертифікований технолог · Львів" : "Certified Technologist · Lviv"}
               </p>
             </div>

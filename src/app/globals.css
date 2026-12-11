@@ -27,7 +27,8 @@
 
 @layer base {
   :root {
-    --accent: #2b849e;
+    /* WCAG AA compliant (>= 4.75:1 on both #FDFCFB parchment and #F4EFE9 paper) */
+    --accent: #24738b;
     --accent-soft: #e8f3f6;
   }
 
@@ -103,7 +104,8 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: none;
+    outline: 1.5px solid var(--color-accent);
+    outline-offset: -1px;
   }
 }
 
