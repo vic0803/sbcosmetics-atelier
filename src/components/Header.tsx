@@ -148,7 +148,7 @@ export function Header({
           : "translate-y-0 opacity-100"
       }`}
     >
-      {/* Act 0A: Ultra-slim Announcement Bar (32px, editable in /admin/seo) */}
+      {/* Act 0A: Ultra-slim Seamless Marquee Announcement Bar (32px, editable in /admin/seo) */}
       {(announcement?.enabled ?? true) && (() => {
         const promoText =
           lang === "uk"
@@ -157,19 +157,43 @@ export function Header({
             : announcement?.textEn?.trim() ||
               "Complimentary Nova Poshta delivery from 2,000\u202F₴ · Code SOPHIE10 for −10%";
         if (!promoText) return null;
-        const inner = <p className="truncate">{promoText}</p>;
         const safeHref = sanitizeSafeHref(announcement?.href);
+
+        const renderTrack = (ariaHidden?: boolean) => (
+          <div
+            aria-hidden={ariaHidden || undefined}
+            className="flex shrink-0 items-center"
+          >
+            {[0, 1, 2, 3].map((i) => (
+              <span key={i} className="inline-flex shrink-0 items-center">
+                <span className="whitespace-nowrap px-6 sm:px-9">{promoText}</span>
+                <span className="text-[#7CCBE0]/65" aria-hidden="true">
+                  ✦
+                </span>
+              </span>
+            ))}
+          </div>
+        );
+
+        const marqueeContent = (
+          <div className="animate-announcement-marquee items-center">
+            {renderTrack(false)}
+            {renderTrack(true)}
+          </div>
+        );
+
         return (
-          <div className="flex h-8 items-center justify-center bg-ink px-3 text-center text-[10px] font-medium tracking-[0.11em] text-pearl/90 uppercase sm:px-4 sm:text-[11px] sm:tracking-[0.14em]">
+          <div className="announcement-marquee-wrap flex h-8 w-full items-center overflow-hidden bg-ink text-[10px] font-medium tracking-[0.12em] text-pearl/92 uppercase sm:text-[11px] sm:tracking-[0.14em]">
             {safeHref ? (
               <Link
                 href={safeHref}
-                className="truncate transition hover:text-accent"
+                aria-label={promoText}
+                className="flex h-full w-full items-center overflow-hidden transition-colors hover:text-[#7CCBE0]"
               >
-                {inner}
+                {marqueeContent}
               </Link>
             ) : (
-              inner
+              marqueeContent
             )}
           </div>
         );

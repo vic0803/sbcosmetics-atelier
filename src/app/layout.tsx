@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -19,6 +19,13 @@ const futura = localFont({
   variable: "--font-futura",
   display: "swap",
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#16212c",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(

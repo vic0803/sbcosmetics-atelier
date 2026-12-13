@@ -61,7 +61,7 @@ export const DEFAULT_SITE_SEO: SiteSeoSettings = {
     textUk:
       "Безкоштовна доставка Новою Поштою від 2 000 ₴ · Промокод SOPHIE10 на −10%",
     textEn:
-      "Complimentary Nova Poshta delivery from ₴2,000 · Code SOPHIE10 for −10%",
+      "Complimentary Nova Poshta delivery from 2,000\u202F₴ · Code SOPHIE10 for −10%",
     href: "/catalog",
   },
   updatedAt: new Date(0).toISOString(),

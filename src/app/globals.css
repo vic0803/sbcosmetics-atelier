@@ -184,4 +184,32 @@
       padding-bottom: 0;
     }
   }
+
+  /* Seamless luxury marquee for the top announcement bar */
+  @keyframes announcement-marquee {
+    0% {
+      transform: translate3d(0, 0, 0);
+    }
+    100% {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  .animate-announcement-marquee {
+    display: flex;
+    width: max-content;
+    animation: announcement-marquee 34s linear infinite;
+    will-change: transform;
+  }
+
+  .announcement-marquee-wrap:hover .animate-announcement-marquee,
+  .announcement-marquee-wrap:focus-within .animate-announcement-marquee {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-announcement-marquee {
+      animation: none;
+    }
+  }
 }

@@ -762,11 +762,11 @@ export function HomeClient({
 
   return (
     <div className="overflow-x-clip">
-      {/* ==================== ACT 1: HERO — STICKY 100SVH PORTRAIT + 65SVH LIVING-SKIN SCROLL RUNWAY ==================== */}
+      {/* ==================== ACT 1: HERO — STICKY 100DVH PORTRAIT + LIVING-SKIN SCROLL RUNWAY ==================== */}
       <section
         ref={heroSectionRef}
         data-header-theme="hero"
-        className="sticky top-[min(0px,calc(100svh-680px))] z-0 h-[100svh] min-h-[680px] overflow-hidden bg-paper"
+        className="sticky top-0 z-0 h-[100dvh] min-h-[580px] overflow-hidden bg-paper lg:top-[min(0px,calc(100svh-680px))] lg:h-[100svh] lg:min-h-[680px]"
       >
           {/* Mobile Full-Height Sculptural -> Living Portrait: preserves exact original portrait framing */}
           <div className="pointer-events-auto absolute inset-0 overflow-hidden lg:hidden">
@@ -816,7 +816,7 @@ export function HomeClient({
 
         <div className="pointer-events-none relative z-10 flex h-full w-full flex-col lg:grid lg:grid-cols-12">
           {/* Copy Column: Mobile = centered eyebrow + left-edge title + centered CTAs; Desktop = flush-aligned to the "S" of SOPHIE BILYNSKA (lg: 32+32+10=74px, xl: 40+32+10=82px) */}
-          <div className="pointer-events-auto relative z-10 flex h-full min-h-0 flex-col justify-between px-5 pb-[86px] pt-[100px] text-ink sm:px-8 lg:col-span-6 lg:items-start lg:pb-6 lg:pl-[74px] lg:pr-4 lg:pt-[112px] xl:pl-[82px] 2xl:pb-10 2xl:pt-[136px]">
+          <div className="pointer-events-auto relative z-10 flex h-full min-h-0 flex-col justify-between px-5 pb-[calc(84px+env(safe-area-inset-bottom,0px))] pt-[calc(100px+env(safe-area-inset-top,0px))] text-ink sm:px-8 lg:col-span-6 lg:items-start lg:pb-6 lg:pl-[74px] lg:pr-4 lg:pt-[112px] xl:pl-[82px] 2xl:pb-10 2xl:pt-[136px]">
             {/* Mobile-only top masthead eyebrow centered cleanly beneath the header */}
             <motion.div style={heroEyebrowStyle} className="flex justify-center lg:hidden">
               <motion.p
@@ -982,7 +982,7 @@ export function HomeClient({
       <section
         id="signature-formulas"
         data-header-theme="navy"
-        className="relative flex h-[100svh] min-h-[680px] flex-col overflow-hidden border-t border-accent/20 bg-ink pt-[26px] pb-[76px] text-pearl shadow-[0_-24px_48px_-12px_rgba(14,22,30,0.22)] lg:block lg:h-auto lg:min-h-0 lg:py-20"
+        className="relative flex min-h-[100dvh] flex-col overflow-hidden border-t border-accent/20 bg-ink pt-[26px] pb-[calc(76px+env(safe-area-inset-bottom,0px))] text-pearl shadow-[0_-24px_48px_-12px_rgba(14,22,30,0.22)] lg:block lg:h-auto lg:min-h-0 lg:py-20"
       >
         <div className="relative mx-auto flex min-h-0 w-full max-w-[1440px] flex-1 flex-col lg:block lg:px-12">
           {/* DESKTOP TOP BAR: "ОБРАНО ВАМИ" (2x larger, left 1/3) aligned with Underline Filter Tabs (right 2/3) */}

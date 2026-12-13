@@ -300,12 +300,18 @@ export function RitualQuizWidget() {
           const el = resultRef.current;
           if (!el) return;
           const rect = el.getBoundingClientRect();
-          const headerOffset = 122; // 96px fixed header + 26px breathing space (keeps Step 04 hairline visible)
-          const targetTop = Math.max(
-            0,
-            window.scrollY + rect.top - headerOffset
-          );
-          window.scrollTo({ top: targetTop, behavior: "auto" });
+          const headerOffset = 102; // 96px fixed header + 6px clean gap
+          let targetTop = window.scrollY + rect.top - headerOffset;
+          const bar = priceBarRef.current;
+          if (bar) {
+            const projectedBarBottom =
+              bar.getBoundingClientRect().bottom - (targetTop - window.scrollY);
+            const maxBarBottom = window.innerHeight - 81; // 72px dock + 9px clean gap
+            if (projectedBarBottom > maxBarBottom) {
+              targetTop += projectedBarBottom - maxBarBottom;
+            }
+          }
+          window.scrollTo({ top: Math.max(0, targetTop), behavior: "auto" });
         }, 40);
         return () => window.clearTimeout(timerId);
       }
@@ -321,7 +327,7 @@ export function RitualQuizWidget() {
         // Start from exact resting Y (delta = 0 on frame 0) and smoothly blend up
         // to the dock clearance over the single 1020ms reveal.
         const startBottom = priceBarRef.current.getBoundingClientRect().bottom;
-        const endBottom = Math.min(startBottom, window.innerHeight - 108);
+        const endBottom = Math.min(startBottom, window.innerHeight - 81);
         const startTime = performance.now();
         const durationMs = 1020;
 
@@ -488,7 +494,7 @@ export function RitualQuizWidget() {
             const el = priceBarRef.current;
             if (!el) return;
             const rect = el.getBoundingClientRect();
-            const dockClearance = 108;
+            const dockClearance = 81;
             const overflow = rect.bottom - (window.innerHeight - dockClearance);
             if (overflow > 4) {
               window.scrollBy({ top: overflow, behavior: "smooth" });
@@ -504,7 +510,7 @@ export function RitualQuizWidget() {
   };
 
   if (!hydrated) {
-    return <div className="min-h-[420px] w-full" aria-hidden="true" />;
+    return <div className="min-h-[120dvh] w-full" aria-hidden="true" />;
   }
 
   return (
@@ -911,20 +917,20 @@ export function RitualQuizWidget() {
               >
               {/* 1. TOP DARK HALF */}
               <div className="rounded-none border border-ink bg-ink p-4 text-pearl sm:p-7">
-                <div className="flex flex-wrap items-center justify-between gap-2.5">
-                  <span className="inline-flex items-center gap-2 rounded-none bg-[#7CCBE0] px-2.5 py-1 text-[10px] font-bold tracking-[0.16em] text-ink uppercase">
-                    <Sparkles className="h-3.5 w-3.5" strokeWidth={1.8} />
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-none bg-[#7CCBE0] px-2.5 py-1 text-[10px] font-bold tracking-[0.14em] text-ink uppercase">
+                    <Sparkles className="h-3 w-3 shrink-0" strokeWidth={1.8} />
                     {lang === "uk"
-                      ? "Персональний протокол готовий"
-                      : "Your Protocol Is Ready"}
+                      ? "Персональний догляд"
+                      : "Personal Care"}
                   </span>
 
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.14em] text-pearl/70 uppercase transition-colors hover:text-[#7CCBE0]"
+                    className="inline-flex shrink-0 items-center gap-1.5 text-[10px] font-semibold tracking-[0.13em] text-pearl/75 uppercase transition-colors hover:text-[#7CCBE0] sm:text-[11px]"
                   >
-                    <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.7} />
+                    <RotateCcw className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" strokeWidth={1.7} />
                     <span>
                       {lang === "uk" ? "Пройти заново" : "Retake Quiz"}
                     </span>
@@ -932,13 +938,14 @@ export function RitualQuizWidget() {
                 </div>
 
                 {(() => {
-                  const { staticPrefix, staticSuffix, dynamicTitle } =
-                    splitProtocolTitle(recommendation.title[lang], lang);
+                  const { dynamicTitle } = splitProtocolTitle(
+                    recommendation.title[lang],
+                    lang
+                  );
 
                   return (
                     <>
-                      <h2 className="mt-3 flex flex-wrap items-baseline gap-x-2 font-display text-lg leading-tight font-bold tracking-[-0.01em] uppercase sm:mt-4 sm:text-3xl">
-                        {staticPrefix && <span>{staticPrefix}</span>}
+                      <h2 className="mt-2.5 flex flex-wrap items-baseline gap-x-2 font-display text-lg leading-tight font-bold tracking-[-0.01em] uppercase sm:mt-4 sm:text-3xl">
                         <span className="relative inline-block overflow-hidden align-bottom">
                           <AnimatePresence initial={false}>
                             <motion.span
@@ -962,7 +969,6 @@ export function RitualQuizWidget() {
                             </motion.span>
                           </AnimatePresence>
                         </span>
-                        {staticSuffix && <span>{staticSuffix}</span>}
                       </h2>
 
                       <div className="relative mt-1.5 max-w-2xl overflow-hidden sm:mt-2">
@@ -1000,7 +1006,7 @@ export function RitualQuizWidget() {
                 }`}
               >
                 <div className="min-h-0 overflow-hidden">
-                  <div className="py-3 sm:py-5">
+                  <div className="pt-2.5 pb-1.5 sm:py-5">
                     <div
                       ref={carouselRef}
                       onScroll={syncCarouselState}
@@ -1078,10 +1084,10 @@ export function RitualQuizWidget() {
                       })}
                     </div>
 
-                    {/* Mobile/tablet dash indicator */}
+                    {/* Mobile/tablet dash indicator (compact half-height) */}
                     {recommendation.steps.length > 1 && (
                       <div
-                        className="mt-2.5 flex items-center justify-center gap-1 lg:hidden"
+                        className="mt-1 flex items-center justify-center gap-1 lg:hidden"
                         aria-label="Protocol products progress"
                       >
                         {recommendation.steps.map((item, idx) => {
@@ -1093,7 +1099,7 @@ export function RitualQuizWidget() {
                               onClick={() => scrollToSlide(idx)}
                               aria-label={`Slide ${idx + 1} of ${recommendation.steps.length}`}
                               aria-current={isActive ? "true" : undefined}
-                              className="flex h-5 min-w-[18px] items-center justify-center px-0.5"
+                              className="flex h-3.5 min-w-[16px] items-center justify-center px-0.5"
                             >
                               <span
                                 className={`block h-[2.5px] rounded-none transition-all duration-300 ${

@@ -15,7 +15,7 @@ export function QuizPageClient() {
   return (
     <section
       data-header-theme="parchment"
-      className="min-h-[100dvh] bg-parchment pt-[124px] pb-36 lg:min-h-[calc(100dvh-176px)] lg:pt-[148px] lg:pb-16"
+      className="min-h-[100dvh] bg-parchment pt-[124px] pb-44 lg:min-h-[calc(100dvh-176px)] lg:pt-[148px] lg:pb-16"
     >
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         {/* Top Editorial Masthead Strip */}
