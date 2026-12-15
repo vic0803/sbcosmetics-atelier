@@ -35,6 +35,11 @@ export interface ProductVariant {
   price: number;
 }
 
+export interface ProductSpecRow {
+  label: LocalizedText;
+  value: LocalizedText;
+}
+
 export interface Product {
   id: string;
   category: Category;
@@ -49,15 +54,19 @@ export interface Product {
   productType: LocalizedText;
   name: LocalizedText;
   shortTagline: LocalizedText;
+  story?: LocalizedText;
   texture: LocalizedText;
   price: number;
   variants: ProductVariant[];
   skinTypes: SkinType[];
   concerns: SkinConcern[];
+  specs?: ProductSpecRow[];
+  freeFrom?: LocalizedList;
   actives: ActiveDetail[];
   inci: string;
   benefits: LocalizedList;
   usage: LocalizedText;
+  usageSteps?: LocalizedList;
   amPm: "am-pm" | "am" | "pm";
 }
 
@@ -77,7 +86,10 @@ const RAW_PRODUCTS: Product[] = [
       "/assets/editorial/journal-actives.jpg",
     ],
     line: { uk: "Дотик шовку", en: "Silk Touch" },
-    productType: { uk: "Зволожуюча гель-сироватка", en: "Hydrating gel serum" },
+    productType: {
+      uk: "Гель-сироватка для обличчя, шиї та декольте",
+      en: "Hydrating gel serum for face, neck & décolleté",
+    },
     name: {
       uk: "Гель-сироватка для обличчя, шиї та декольте «Дотик шовку»",
       en: "Silk Touch — Hydrating Gel Serum",
@@ -167,8 +179,11 @@ const RAW_PRODUCTS: Product[] = [
       "/assets/products/eye-cream.jpg",
       "/assets/editorial/campaign-giftset.jpg",
     ],
-    line: { uk: "Делікатний 2в1", en: "2-in-1 Contour" },
-    productType: { uk: "Крем для очей і обличчя", en: "Eye & face cream" },
+    line: { uk: "Крем для очей та обличчя 2в1", en: "2-in-1 Eye & Face Cream" },
+    productType: {
+      uk: "Зволожувальний догляд для делікатної зони навколо очей",
+      en: "Hydrating care for delicate eye contour & face",
+    },
     name: {
       uk: "Зволожувальний крем для шкіри навколо очей та обличчя 2в1",
       en: "Hydrating 2-in-1 Eye Contour & Face Cream",
@@ -246,8 +261,11 @@ const RAW_PRODUCTS: Product[] = [
       "/assets/products/day-cream.jpg",
       "/assets/editorial/campaign-atelier.jpg",
     ],
-    line: { uk: "Базовий догляд", en: "Essential Care" },
-    productType: { uk: "Щоденний крем для обличчя", en: "Daily face cream" },
+    line: { uk: "Щоденний зволожувальний крем", en: "Daily Hydrating Cream" },
+    productType: {
+      uk: "Для обличчя, шиї та зони декольте",
+      en: "For face, neck & décolleté",
+    },
     name: {
       uk: "Щоденний зволожувальний крем для обличчя, шиї та декольте",
       en: "Essential Care — Daily Hydrating Face & Neck Cream",
@@ -326,7 +344,10 @@ const RAW_PRODUCTS: Product[] = [
       "/assets/editorial/journal-actives.jpg",
     ],
     line: { uk: "Фреш Алое", en: "Fresh Aloe" },
-    productType: { uk: "Заспокійливий тонік", en: "Soothing face toner" },
+    productType: {
+      uk: "Тонік для обличчя з янтарною кислотою",
+      en: "Botanical face toner with succinic acid",
+    },
     name: {
       uk: "Тонік для обличчя «Фреш Алое» з янтарною кислотою",
       en: "Fresh Aloe — Botanical Facial Mist Toner",
@@ -336,7 +357,7 @@ const RAW_PRODUCTS: Product[] = [
       en: "pH-restoring aloe hydrosol with 0.2% succinic acid glow",
     },
     texture: {
-      uk: "Дрібнодисперсний освіжаючий міст · аромат вербени",
+      uk: "Дрібнодисперсний освіжальний міст · аромат вербени",
       en: "Ultra-fine botanical mist · crisp lemon verbena note",
     },
     price: 600,
@@ -405,7 +426,10 @@ const RAW_PRODUCTS: Product[] = [
       "/assets/editorial/campaign-giftset.jpg",
     ],
     line: { uk: "Рідкі патчі", en: "Liquid Patches" },
-    productType: { uk: "Гель-маска під очі", en: "Eye gel mask" },
+    productType: {
+      uk: "Гель-маска для обличчя та зони під очима",
+      en: "Cooling gel mask for face & under-eyes",
+    },
     name: {
       uk: "Гель-маска для обличчя та зони під очима «Рідкі патчі»",
       en: "Liquid Patches — Cooling Eye & Face Gel Mask",
@@ -415,7 +439,7 @@ const RAW_PRODUCTS: Product[] = [
       en: "10-minute botanical cooling wake-up for eyes & face",
     },
     texture: {
-      uk: "Охолоджуючий смарагдовий гель · ефект патчів",
+      uk: "Охолоджувальний смарагдовий гель · ефект патчів",
       en: "Cooling emerald botanical gel · instant patch effect",
     },
     price: 500,
@@ -480,8 +504,11 @@ const RAW_PRODUCTS: Product[] = [
     reviews: 73,
     image: "/assets/products/face-foam.jpg",
     gallery: ["/assets/products/face-foam.jpg"],
-    line: { uk: "М'яке очищення", en: "Cloud Cleanse" },
-    productType: { uk: "Пінка для вмивання", en: "Cleansing foam" },
+    line: { uk: "Делікатна пінка для вмивання", en: "Gentle Cleansing Foam" },
+    productType: {
+      uk: "Для щоденного очищення обличчя",
+      en: "For daily facial cleansing",
+    },
     name: {
       uk: "Делікатна пінка для щоденного очищення обличчя",
       en: "Gentle Daily Botanical Cleansing Foam",
@@ -556,8 +583,11 @@ const RAW_PRODUCTS: Product[] = [
     reviews: 51,
     image: "/assets/products/wash-gel.jpg",
     gallery: ["/assets/products/wash-gel.jpg"],
-    line: { uk: "Баланс", en: "Daily Balance" },
-    productType: { uk: "Гель для вмивання", en: "Cleansing gel" },
+    line: { uk: "Крем-гель для вмивання", en: "Cream-Gel Facial Wash" },
+    productType: {
+      uk: "Для підлітків та дорослих",
+      en: "For teens & adults",
+    },
     name: {
       uk: "Крем-гель для вмивання обличчя для підлітків та дорослих",
       en: "Cream-Gel Facial Wash for Teens & Adults",
@@ -623,8 +653,11 @@ const RAW_PRODUCTS: Product[] = [
     reviews: 31,
     image: "/assets/products/body-cream.jpg",
     gallery: ["/assets/products/body-cream.jpg"],
-    line: { uk: "Відновлення", en: "Body Repair" },
-    productType: { uk: "Крем для тіла", en: "Body repair cream" },
+    line: { uk: "Універсальний крем для тіла", en: "Universal Body Cream" },
+    productType: {
+      uk: "Відновлення, заспокоєння і зволоження",
+      en: "Repair, calming & deep hydration",
+    },
     name: {
       uk: "Універсальний крем для тіла: відновлення, заспокоєння та зволоження",
       en: "Universal Botanical Body Repair Cream",
@@ -690,8 +723,11 @@ const RAW_PRODUCTS: Product[] = [
     reviews: 42,
     image: "/assets/products/intimate-foam.jpg",
     gallery: ["/assets/products/intimate-foam.jpg"],
-    line: { uk: "Щоденна", en: "Pure Daily" },
-    productType: { uk: "Пінка для інтимної гігієни", en: "Intimate hygiene foam" },
+    line: { uk: "Пінка «Щоденна»", en: "Pure Daily Foam" },
+    productType: {
+      uk: "Для зовнішньої інтимної гігієни",
+      en: "For gentle intimate hygiene",
+    },
     name: {
       uk: "Делікатна пінка для зовнішньої інтимної гігієни «Щоденна»",
       en: "Pure Daily — Gentle Intimate Hygiene Foam",
@@ -756,61 +792,184 @@ const RAW_PRODUCTS: Product[] = [
     rating: 4.8,
     reviews: 58,
     image: "/assets/products/shampoo.jpg",
-    gallery: ["/assets/products/shampoo.jpg"],
-    line: { uk: "Ботанічне волосся", en: "Botanical Hair" },
-    productType: { uk: "Шампунь для росту", en: "Strengthening shampoo" },
+    gallery: [
+      "/assets/products/shampoo.jpg",
+      "/assets/products/shampoo-2.jpg",
+      "/assets/products/shampoo-3.jpg",
+      "/assets/products/shampoo-4.jpg",
+      "/assets/products/shampoo-5.jpg",
+      "/assets/products/shampoo-6.jpg",
+    ],
+    line: { uk: "Шампунь для об'єму волосся", en: "Volumizing Hair Shampoo" },
+    productType: {
+      uk: "Для укріплення і стимулювання росту волосся",
+      en: "For strengthening & stimulating hair growth",
+    },
     name: {
-      uk: "Шампунь для об'єму, зміцнення та стимулювання росту волосся",
-      en: "Botanical Volume & Growth Strengthening Shampoo",
+      uk: "Шампунь для об'єму волосся · Для укріплення і стимулювання росту волосся",
+      en: "Volumizing Hair Shampoo · For Strengthening & Stimulating Hair Growth",
     },
     shortTagline: {
-      uk: "Біотин і розмарин для сили коренів та живого блиску",
-      en: "Biotin & rosemary extract for resilient roots and natural volume",
+      uk: "Твердий натуральний шампунь ручної роботи для зміцнення коренів, прикореневого об’єму та здорового росту волосся.",
+      en: "A handcrafted natural solid shampoo bar formulated for root strength, natural volume, and healthy hair growth.",
+    },
+    story: {
+      uk: "Цей шампунь розроблений спеціально для тих, хто хоче не тільки ефективно очищати волосся, а й стимулювати його ріст, зміцнювати корені та запобігати ламкості. Унікальне поєднання природних компонентів допомагає активізувати «сплячі» волосяні фолікули, покращує кровообіг шкіри голови та створює ідеальні умови для росту густого, здорового волосся.",
+      en: "Formulated specifically for those who want more than gentle cleansing — it actively stimulates hair growth, fortifies roots, and prevents breakage. A synergy of botanical actives helps awaken dormant hair follicles, boosts scalp microcirculation, and creates ideal conditions for thicker, resilient hair.",
     },
     texture: {
-      uk: "Концентрована безсульфатна формула ручної роботи",
-      en: "Concentrated sulfate-free artisanal formula",
+      uk: "Твердий концентрований брусок ручної роботи",
+      en: "Concentrated handcrafted solid shampoo bar",
     },
     price: 800,
-    variants: [{ label: { uk: "250 мл", en: "250 ml" }, price: 800 }],
+    variants: [{ label: { uk: "100 г", en: "100 g" }, price: 800 }],
     skinTypes: ["all"],
     concerns: ["hair"],
-    actives: [
+    specs: [
       {
-        id: "biotin",
-        name: { uk: "Біотин (Вітамін B7)", en: "Biotin (Vitamin B7)" },
-        role: { uk: "Зміцнення", en: "Root Strength" },
-        note: {
-          uk: "Зміцнює волосяний стрижень і допомагає зменшити ламкість.",
-          en: "Fortifies hair strands and reduces breakage.",
+        label: { uk: "Тип волосся", en: "Hair Type" },
+        value: {
+          uk: "Усі типи, особливо тонке, ослаблене та схильне до випадіння",
+          en: "All types, especially fine, weakened & prone to thinning",
         },
       },
       {
-        id: "rosemary",
-        name: { uk: "Екстракт розмарину", en: "Rosemary Extract" },
-        role: { uk: "Стимуляція росту", en: "Scalp Vitality" },
-        note: {
-          uk: "Тонізує шкіру голови та пробуджує природний об'єм біля коренів.",
-          en: "Invigorates the scalp and boosts natural root lift.",
+        label: { uk: "Шкіра голови", en: "Scalp Type" },
+        value: {
+          uk: "Нормальна, суха, чутлива, жирна та проблемна",
+          en: "Normal, dry, sensitive, oily & problem-prone",
+        },
+      },
+      {
+        label: { uk: "Класифікація", en: "Standard" },
+        value: {
+          uk: "Натуральна · Гіпоалергенна · Унісекс",
+          en: "Natural · Hypoallergenic · Unisex",
         },
       },
     ],
-    inci: "Aqua, Coco-Glucoside, Glycerin, Biotin, Panthenol, Rosmarinus Officinalis Leaf Extract",
-    benefits: {
+    freeFrom: {
       uk: [
-        "Природний прикореневий об'єм без обтяження",
-        "Без агресивних сульфатів і силіконів",
-        "М'яко очищує шкіру голови, подовжуючи свіжість",
+        "Без сульфатів (SLS / ALS)",
+        "Без силіконів",
+        "Без парабенів",
+        "Без синтетичних барвників і віддушок",
       ],
       en: [
-        "Natural root lift without weighing hair down",
-        "Zero harsh sulfates or heavy silicones",
-        "Balances the scalp for longer-lasting freshness",
+        "Sulfate-free (no SLS / ALS)",
+        "Silicone-free",
+        "Paraben-free",
+        "No synthetic dyes or fragrances",
+      ],
+    },
+    actives: [
+      {
+        id: "laurel-oil",
+        name: { uk: "Олія лавра", en: "Bay Laurel Oil" },
+        role: { uk: "Проти випадіння", en: "Anti-Hair Loss" },
+        note: {
+          uk: "Зміцнює волосся від коренів до кінчиків, запобігає випадінню та покращує еластичність.",
+          en: "Fortifies hair from root to tip, reduces shedding, and improves elasticity.",
+        },
+      },
+      {
+        id: "lactic-acid",
+        name: { uk: "Молочна кислота", en: "Lactic Acid" },
+        role: { uk: "Оновлення шкіри", en: "Scalp Renewal" },
+        note: {
+          uk: "Дбайливо відлущує ороговілі клітини, покращує мікроциркуляцію та підтримує зволоженість шкіри голови.",
+          en: "Gently exfoliates buildup, boosts microcirculation, and maintains scalp hydration.",
+        },
+      },
+      {
+        id: "phytokeratin",
+        name: { uk: "Фітокератин", en: "Phytokeratin" },
+        role: { uk: "Відновлення", en: "Repair & Shine" },
+        note: {
+          uk: "Відновлює пошкоджену структуру волосся, робить його сильним, блискучим і гладеньким.",
+          en: "Rebuilds damaged hair structure for stronger, smoother, glossier strands.",
+        },
+      },
+      {
+        id: "d-panthenol",
+        name: { uk: "D-пантенол", en: "D-Panthenol" },
+        role: { uk: "Заспокоєння", en: "Soothing" },
+        note: {
+          uk: "Заспокоює шкіру голови, зменшує свербіж і подразнення, надає м’якості та шовковистості.",
+          en: "Calms scalp itchiness and irritation while leaving hair soft and silky.",
+        },
+      },
+      {
+        id: "menthol",
+        name: { uk: "Ментол", en: "Menthol" },
+        role: { uk: "Свіжість і тонус", en: "Cooling Tone" },
+        note: {
+          uk: "Забезпечує приємне охолодження, стимулює кровообіг у шкірі голови та освіжає волосся.",
+          en: "Delivers crisp cooling freshness and stimulates scalp blood flow.",
+        },
+      },
+      {
+        id: "red-pepper",
+        name: { uk: "Екстракт червоного перцю", en: "Red Pepper Extract" },
+        role: { uk: "Стимуляція росту", en: "Growth Activation" },
+        note: {
+          uk: "Активізує ріст волосся, покращуючи приплив крові до волосяних фолікулів.",
+          en: "Activates hair growth by boosting blood flow to hair follicles.",
+        },
+      },
+      {
+        id: "burdock",
+        name: { uk: "Екстракт лопуха", en: "Burdock Root Extract" },
+        role: { uk: "Живлення коренів", en: "Root Strength" },
+        note: {
+          uk: "Зміцнює корені, живить волосся та робить його більш стійким до зовнішніх впливів.",
+          en: "Nourishes follicles and builds resilience against environmental stress.",
+        },
+      },
+      {
+        id: "sage-oil",
+        name: { uk: "Ефірна олія шавлії", en: "Sage Essential Oil" },
+        role: { uk: "Себорегуляція", en: "Scalp Balance" },
+        note: {
+          uk: "Допомагає нормалізувати роботу сальних залоз, зберігаючи волосся свіжим і доглянутим.",
+          en: "Balances sebum production to keep roots fresh and weightless longer.",
+        },
+      },
+    ],
+    inci: "Sodium Cocoyl Isethionate, Laurus Nobilis (Bay Laurel) Oil, Lactic Acid, Hydrolyzed Wheat Protein (Phytokeratin), Panthenol (D-Panthenol), Menthol, Capsicum Annuum (Red Pepper) Extract, Arctium Lappa (Burdock) Root Extract, Salvia Officinalis (Sage) Essential Oil",
+    benefits: {
+      uk: [
+        "Глибоко очищує волосся та шкіру голови без агресивного впливу",
+        "Живить корені та стимулює ріст нового волосся",
+        "Зміцнює структуру волосся, запобігаючи ламкості",
+        "Заспокоює шкіру голови, зменшуючи подразнення та лущення",
+        "Освіжає та тонізує, додаючи об’єму та легкості",
+      ],
+      en: [
+        "Deeply cleanses hair and scalp without harsh stripping",
+        "Nourishes roots and stimulates new hair growth",
+        "Strengthens the hair shaft to reduce breakage",
+        "Calms the scalp, easing irritation and flakiness",
+        "Refreshes and tones while adding natural root volume",
       ],
     },
     usage: {
-      uk: "Нанесіть на добре зволожене волосся, спіньте, помасажуйте шкіру голови 1–2 хвилини та змийте.",
-      en: "Lather onto thoroughly wet hair, massage the scalp for 1–2 minutes and rinse clean.",
+      uk: "Ретельно змочіть волосся та шкіру голови теплою водою, спіньте брусок у долонях або біля коренів, помасажуйте 1–2 хвилини та змийте. Зберігайте брусок у відкритій мильниці без стоячої води.",
+      en: "Saturate hair and scalp with warm water, lather the bar in palms or at the roots, massage for 1–2 minutes, and rinse clean. Store on a draining soap dish between uses.",
+    },
+    usageSteps: {
+      uk: [
+        "Ретельно змочіть волосся та шкіру голови теплою водою.",
+        "Спіньте брусок у вологих долонях або проведіть 2–3 рази по прикореневій зоні до утворення піни.",
+        "Помасажуйте шкіру голови 1–2 хвилини, щоб активувати кровообіг, та ретельно змийте теплою водою. За потреби повторіть.",
+        "Зберігайте брусок у відкритій мильниці без стоячої води, щоб він встигав підсихати між миттями.",
+      ],
+      en: [
+        "Thoroughly saturate hair and scalp with warm water.",
+        "Lather the bar in wet palms or glide 2–3 times over the roots until foam builds.",
+        "Massage the scalp for 1–2 minutes to stimulate circulation, then rinse clean. Repeat if needed.",
+        "Store on a draining soap dish between washes so the bar dries cleanly.",
+      ],
     },
     amPm: "am-pm",
   },
@@ -824,8 +983,11 @@ const RAW_PRODUCTS: Product[] = [
     reviews: 64,
     image: "/assets/products/scrub-soap.jpg",
     gallery: ["/assets/products/scrub-soap.jpg"],
-    line: { uk: "Крафтове мило", en: "Artisan Soap" },
-    productType: { uk: "Мило-скраб з гвоздикою", en: "Exfoliating scrub soap" },
+    line: { uk: "Мило-скраб з гвоздикою", en: "Spiced Clove Scrub Soap" },
+    productType: {
+      uk: "Натуральне мило ручної роботи",
+      en: "Handcrafted botanical exfoliating bar",
+    },
     name: {
       uk: "Мило-скраб ручної роботи з пряною гвоздикою",
       en: "Handcrafted Spiced Clove Exfoliating Soap",

@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowUpRight, Heart, Plus } from "lucide-react";
+import { ArrowUpRight, Plus } from "lucide-react";
 import Link from "next/link";
 import { useStore } from "@/context/StoreContext";
 import type { Product } from "@/data/products";
 import { Price } from "./Price";
+import { WishlistButton } from "./WishlistButton";
 
 const CATEGORY_RITUAL_LABEL: Record<
   Product["category"],
@@ -37,8 +38,7 @@ export function ProductCard({
   fillHeight = false,
   heightClassName,
 }: ProductCardProps) {
-  const { lang, t, addProductToCart, toggleWishlist, isWishlisted } = useStore();
-  const liked = isWishlisted(product.id);
+  const { lang, t, addProductToCart } = useStore();
   const dark = variant === "dark";
 
   if (layout === "editorial") {
@@ -119,20 +119,14 @@ export function ProductCard({
             </span>
           )}
 
-          <button
-            type="button"
-            onClick={() => toggleWishlist(product.id)}
-            aria-label={liked ? t("common.removedFromWishlist") : t("common.savedToWishlist")}
-            className={`btn-tactile pointer-events-auto flex h-9 w-9 items-center justify-center drop-shadow-[0_1px_4px_rgba(14,22,30,0.5)] transition-colors ${
-              liked ? "text-accent" : "text-pearl hover:text-accent"
-            }`}
-          >
-            <Heart
-              className="h-5 w-5"
-              strokeWidth={1.75}
-              fill={liked ? "currentColor" : "none"}
-            />
-          </button>
+          <WishlistButton
+            productId={product.id}
+            className="btn-tactile pointer-events-auto flex h-9 w-9 items-center justify-center drop-shadow-[0_1px_4px_rgba(14,22,30,0.5)] transition-colors"
+            iconClassName="h-5 w-5"
+            strokeWidth={1.75}
+            activeClassName="text-accent"
+            inactiveClassName="text-pearl hover:text-accent"
+          />
         </div>
 
         {/* BOTTOM ZONE: White Name + Aqua Price (turns white on desktop hover); Step & Tagline lift cleanly higher on hover */}
@@ -280,22 +274,14 @@ export function ProductCard({
             <span />
           )}
 
-          <button
-            type="button"
-            onClick={() => toggleWishlist(product.id)}
-            aria-label={liked ? t("common.removedFromWishlist") : t("common.savedToWishlist")}
-            className={`btn-tactile pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-md sm:h-10 sm:w-10 ${
-              liked
-                ? "border-accent bg-ink text-accent"
-                : "border-ink/10 bg-surface/85 text-ink hover:bg-ink hover:text-surface"
-            }`}
-          >
-            <Heart
-              className="h-4 w-4"
-              strokeWidth={1.8}
-              fill={liked ? "currentColor" : "none"}
-            />
-          </button>
+          <WishlistButton
+            productId={product.id}
+            className="btn-tactile pointer-events-auto flex h-9 w-9 items-center justify-center rounded-none border backdrop-blur-md sm:h-10 sm:w-10"
+            iconClassName="h-4 w-4"
+            strokeWidth={1.8}
+            activeClassName="border-accent bg-ink text-accent"
+            inactiveClassName="border-ink/10 bg-surface/85 text-ink hover:bg-ink hover:text-surface"
+          />
         </div>
 
         {/* Mobile Floating + Quick-Add Circle (compact, 2-col friendly!) */}

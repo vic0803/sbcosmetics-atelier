@@ -643,6 +643,9 @@ export function StoreProvider({
 
   const toggleWishlist = useCallback(
     (productId: string) => {
+      if (!user) {
+        return;
+      }
       setWishlist((prev) => {
         const exists = prev.includes(productId);
         showToast(
@@ -652,26 +655,24 @@ export function StoreProvider({
         );
         return exists ? prev.filter((id) => id !== productId) : [...prev, productId];
       });
-      if (user) {
-        void fetch("/api/account/wishlist", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({ productId }),
+      void fetch("/api/account/wishlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ productId }),
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data: { wishlist?: string[] } | null) => {
+          if (data?.wishlist) setWishlist(data.wishlist);
         })
-          .then((res) => (res.ok ? res.json() : null))
-          .then((data: { wishlist?: string[] } | null) => {
-            if (data?.wishlist) setWishlist(data.wishlist);
-          })
-          .catch(() => {});
-      }
+        .catch(() => {});
     },
     [lang, showToast, user]
   );
 
   const isWishlisted = useCallback(
-    (productId: string) => wishlist.includes(productId),
-    [wishlist]
+    (productId: string) => Boolean(user) && wishlist.includes(productId),
+    [user, wishlist]
   );
 
   const saveQuizResult = useCallback(

@@ -319,27 +319,6 @@ export function Header({
               </button>
             </div>
 
-            {/* Mobile Cart icon ONLY on PDP (where MobileBottomBar is hidden behind Sticky Buy Bar) */}
-            {isProductPage && (
-              <button
-                type="button"
-                onClick={() => openOverlay("cart")}
-                aria-label={t("nav.cart")}
-                className={`btn-tactile relative flex h-10 w-10 items-center justify-center rounded-none lg:hidden ${
-                  isDarkTheme
-                    ? "text-pearl hover:bg-pearl/10"
-                    : "text-ink hover:bg-ink/5"
-                }`}
-              >
-                <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.8} />
-                {cartCount > 0 && (
-                  <span className="absolute top-1 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-none bg-accent px-1 text-[9px] font-bold text-ink">
-                    {cartCount}
-                  </span>
-                )}
-              </button>
-            )}
-
             {/* Desktop Account icon: always opens the wide desktop Account slide-over panel */}
             <button
               type="button"

@@ -137,7 +137,7 @@ export function JournalListClient({
          ================================================================ */}
       <section
         data-header-theme="parchment"
-        className="bg-parchment pt-[124px] pb-16 sm:pb-20 lg:pt-[148px] lg:pb-24"
+        className="bg-parchment pt-[108px] pb-10 sm:pb-16 lg:pt-[148px] lg:pb-24"
       >
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
           {/* Top Publication Masthead Strip */}
@@ -510,7 +510,7 @@ export function JournalListClient({
          ================================================================ */}
       <section
         data-header-theme="navy"
-        className="bg-ink py-20 text-pearl sm:py-24 lg:py-32"
+        className="bg-ink py-11 text-pearl sm:py-18 lg:py-32"
       >
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
           <div className="mb-10 flex flex-col justify-between gap-4 border-b border-pearl/12 pb-6 sm:mb-12 lg:mb-16 lg:flex-row lg:items-end">
@@ -610,7 +610,7 @@ export function JournalListClient({
          ================================================================ */}
       <section
         data-header-theme="parchment"
-        className="border-t border-line bg-parchment py-20 sm:py-24 lg:py-28"
+        className="border-t border-line bg-parchment py-11 sm:py-16 lg:py-28"
       >
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
           <div className="grid items-end gap-8 lg:grid-cols-12 lg:gap-12">

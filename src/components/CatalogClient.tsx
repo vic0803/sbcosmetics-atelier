@@ -29,6 +29,7 @@ import {
 import { assetPath } from "@/lib/assets";
 import type { Lang } from "@/lib/format";
 import { Price } from "./Price";
+import { ReleaseNewsletterSheet } from "./ReleaseNewsletterSheet";
 
 type FilterKind = "all" | Category | "sets";
 type CatalogSlide<T> = T | { id: string; kind: "coming-soon"; variant: FilterKind };
@@ -36,15 +37,21 @@ type CatalogSlide<T> = T | { id: string; kind: "coming-soon"; variant: FilterKin
 function MobileCatalogCarousel<T>({
   title,
   items,
+  realCount,
+  soonLabel,
   getKey,
   renderItem,
   resetKey,
+  hideHeader = false,
 }: {
   title: string;
   items: T[];
+  realCount: number;
+  soonLabel: string;
   getKey: (item: T) => string;
   renderItem: (item: T, idx: number) => ReactNode;
   resetKey: string;
+  hideHeader?: boolean;
 }) {
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -100,17 +107,28 @@ function MobileCatalogCarousel<T>({
     }
   };
 
+  const isOnComingSoon = activeIdx >= realCount;
+  const counterNode = isOnComingSoon ? (
+    <span className="text-[10.5px] font-bold tracking-[0.14em] text-accent uppercase">
+      {soonLabel}
+    </span>
+  ) : (
+    <span className="text-[11px] font-bold tracking-[0.14em] text-muted tabular-nums">
+      <span className="text-ink">{activeIdx + 1}</span> / {realCount}
+    </span>
+  );
+
   return (
     <div>
-      <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h2 className="inline-flex items-center gap-2 font-display text-lg font-bold tracking-[-0.01em] text-ink uppercase">
-          <span className="h-[1.5px] w-4 bg-accent" />
-          <span>{title}</span>
-        </h2>
-        <span className="text-[11px] font-bold tracking-[0.14em] text-muted tabular-nums">
-          <span className="text-ink">{activeIdx + 1}</span> / {items.length}
-        </span>
-      </div>
+      {!hideHeader && (
+        <div className="mb-3 flex items-baseline justify-between gap-3">
+          <h2 className="inline-flex items-center gap-2 font-display text-lg font-bold tracking-[-0.01em] text-ink uppercase">
+            <span className="h-[1.5px] w-4 bg-accent" />
+            <span>{title}</span>
+          </h2>
+          {counterNode}
+        </div>
+      )}
 
       <div
         ref={scrollerRef}
@@ -130,32 +148,37 @@ function MobileCatalogCarousel<T>({
         ))}
       </div>
 
-      {items.length > 1 && (
+      {(realCount > 1 || hideHeader) && (
         <div
-          className="mt-3 flex items-center justify-center gap-1"
+          className={`mt-2.5 flex items-center ${
+            hideHeader ? "justify-between gap-4" : "justify-center gap-1"
+          }`}
           aria-label={`${title} progress`}
         >
-          {items.map((item, idx) => {
-            const isActive = idx === activeIdx;
-            return (
-              <button
-                key={getKey(item)}
-                type="button"
-                onClick={() => scrollToSlide(idx)}
-                aria-label={`Slide ${idx + 1} of ${items.length}`}
-                aria-current={isActive ? "true" : undefined}
-                className="flex h-6 min-w-[18px] items-center justify-center px-0.5"
-              >
-                <span
-                  className={`block h-[2.5px] rounded-none transition-all duration-300 ${
-                    isActive
-                      ? "w-7 bg-accent"
-                      : "w-2 bg-ink/20 hover:bg-ink/40"
-                  }`}
-                />
-              </button>
-            );
-          })}
+          <div className="flex items-center gap-1">
+            {items.slice(0, realCount).map((item, idx) => {
+              const isActive = !isOnComingSoon && idx === activeIdx;
+              return (
+                <button
+                  key={getKey(item)}
+                  type="button"
+                  onClick={() => scrollToSlide(idx)}
+                  aria-label={`Slide ${idx + 1} of ${realCount}`}
+                  aria-current={isActive ? "true" : undefined}
+                  className="flex h-6 min-w-[18px] items-center justify-center px-0.5"
+                >
+                  <span
+                    className={`block h-[2.5px] rounded-none transition-all duration-300 ${
+                      isActive
+                        ? "w-7 bg-accent"
+                        : "w-2 bg-ink/20 hover:bg-ink/40"
+                    }`}
+                  />
+                </button>
+              );
+            })}
+          </div>
+          {hideHeader && counterNode}
         </div>
       )}
     </div>
@@ -320,11 +343,14 @@ const COMING_SOON_COPY: Record<
 function ComingSoonTile({
   lang,
   variant = "all",
+  onFollowRelease,
 }: {
   lang: Lang;
   variant?: FilterKind;
+  onFollowRelease?: (contextLabel: string) => void;
 }) {
   const copy = COMING_SOON_COPY[variant];
+  const opensNewsletter = variant !== "sets" && Boolean(onFollowRelease);
 
   return (
     <article className="group relative flex aspect-[4/5] w-full flex-col justify-between overflow-hidden rounded-none border-0 bg-espresso md:aspect-[3/4]">
@@ -362,19 +388,36 @@ function ComingSoonTile({
           {copy.description[lang]}
         </p>
 
-        <div className="flex items-center justify-between gap-3 border-t border-pearl/12 pt-3.5">
-          <span className="text-[11px] font-semibold tracking-[0.14em] text-accent uppercase transition-colors group-hover:text-pearl">
-            {copy.cta[lang]}
-          </span>
+        {opensNewsletter ? (
+          <button
+            type="button"
+            onClick={() => onFollowRelease?.(copy.eyebrow[lang])}
+            aria-label={copy.cta[lang]}
+            className="group/cta flex w-full items-center justify-between gap-3 border-t border-pearl/12 pt-3.5 text-left"
+          >
+            <span className="text-[11px] font-semibold tracking-[0.14em] text-accent uppercase transition-colors group-hover/cta:text-pearl">
+              {copy.cta[lang]}
+            </span>
 
+            <span className="btn-tactile flex h-10 w-10 shrink-0 items-center justify-center rounded-none border border-pearl/35 bg-transparent text-pearl transition-colors group-hover/cta:border-accent group-hover/cta:bg-accent group-hover/cta:text-ink">
+              <ArrowUpRight className="h-[18px] w-[18px]" strokeWidth={1.9} />
+            </span>
+          </button>
+        ) : (
           <Link
             href={copy.href}
             aria-label={copy.ariaLabel[lang]}
-            className="btn-tactile flex h-10 w-10 shrink-0 items-center justify-center rounded-none border border-pearl/35 bg-transparent text-pearl hover:border-accent hover:bg-accent hover:text-ink"
+            className="group/cta flex w-full items-center justify-between gap-3 border-t border-pearl/12 pt-3.5"
           >
-            <ArrowUpRight className="h-[18px] w-[18px]" strokeWidth={1.9} />
+            <span className="text-[11px] font-semibold tracking-[0.14em] text-accent uppercase transition-colors group-hover/cta:text-pearl">
+              {copy.cta[lang]}
+            </span>
+
+            <span className="btn-tactile flex h-10 w-10 shrink-0 items-center justify-center rounded-none border border-pearl/35 bg-transparent text-pearl transition-colors group-hover/cta:border-accent group-hover/cta:bg-accent group-hover/cta:text-ink">
+              <ArrowUpRight className="h-[18px] w-[18px]" strokeWidth={1.9} />
+            </span>
           </Link>
-        </div>
+        )}
       </div>
     </article>
   );
@@ -399,6 +442,15 @@ export function CatalogClient({
 
   // Optimistic local state so category clicks respond in 0ms without waiting on router.replace
   const [activeFilter, setActiveFilter] = useState<FilterKind>(normalizedUrlCat);
+  const [newsletterOpen, setNewsletterOpen] = useState(false);
+  const [newsletterContext, setNewsletterContext] = useState<string | undefined>(
+    undefined
+  );
+
+  const openReleaseNewsletter = (label: string) => {
+    setNewsletterContext(label);
+    setNewsletterOpen(true);
+  };
 
   useEffect(() => {
     setActiveFilter(normalizedUrlCat);
@@ -494,7 +546,11 @@ export function CatalogClient({
 
   const renderMobileProductSlide = (item: CatalogSlide<Product>, idx: number) =>
     "kind" in item ? (
-      <ComingSoonTile lang={lang} variant={item.variant} />
+      <ComingSoonTile
+        lang={lang}
+        variant={item.variant}
+        onFollowRelease={openReleaseNewsletter}
+      />
     ) : (
       <ProductCard
         product={item}
@@ -522,7 +578,7 @@ export function CatalogClient({
     );
 
   return (
-    <div data-header-theme="parchment" className="bg-parchment pt-[124px] pb-24 lg:pt-[148px]">
+    <div data-header-theme="parchment" className="bg-parchment pt-[100px] pb-8 lg:pt-[148px] lg:pb-20">
       <section className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         {/* Top Editorial Masthead Strip */}
         <motion.div
@@ -533,14 +589,12 @@ export function CatalogClient({
           }
           animate={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
           transition={{ duration: 0.85, ease: LUXURY_EASE }}
-          className="flex items-center justify-between gap-4 pb-4"
+          className="flex items-center justify-between gap-4 pb-2.5 md:pb-4"
         >
           <p className="eyebrow inline-flex items-center gap-2.5 text-accent">
             <span className="h-[1.5px] w-5 bg-accent" aria-hidden="true" />
             <span>
-              {lang === "uk"
-                ? "Колекція формул · Каталог"
-                : "Formula Collection · Catalog"}
+              {lang === "uk" ? "Колекція формул" : "Formula Collection"}
             </span>
           </p>
           <span className="hidden text-[11px] font-medium tracking-[0.18em] text-muted uppercase tabular-nums sm:inline">
@@ -550,8 +604,8 @@ export function CatalogClient({
         </motion.div>
         <MastheadRule delay={0.04} />
 
-        {/* Monumental Display Headline + Description & Quiz CTA */}
-        <div className="mt-7 grid gap-6 pb-8 sm:mt-9 sm:pb-10 lg:grid-cols-12 lg:items-end lg:gap-12">
+        {/* Monumental Display Headline + Description (desktop) & Quiz CTA */}
+        <div className="mt-3.5 grid gap-2.5 pb-4 sm:mt-6 sm:pb-7 md:mt-9 md:gap-6 md:pb-10 lg:grid-cols-12 lg:items-end lg:gap-12">
           <h1 className="font-display text-3xl leading-[1.04] font-bold tracking-[-0.025em] text-ink uppercase sm:text-5xl lg:col-span-7 lg:text-[3.75rem] xl:text-[4.25rem]">
             {prefersReducedMotion ? (
               t("catalog.title")
@@ -568,15 +622,15 @@ export function CatalogClient({
             }
             animate={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
             transition={{ duration: 0.9, delay: 0.18, ease: LUXURY_EASE }}
-            className="flex flex-col gap-4 lg:col-span-5"
+            className="flex flex-col gap-3 md:gap-4 lg:col-span-5"
           >
-            <p className="text-sm leading-relaxed text-ink-soft/80 sm:text-base lg:text-[17px]">
+            <p className="hidden text-sm leading-relaxed text-ink-soft/80 sm:text-base md:block lg:text-[17px]">
               {t("catalog.subtitle")}
             </p>
 
             <Link
               href="/quiz"
-              className="group inline-flex shrink-0 items-center gap-2 self-start whitespace-nowrap py-1 text-xs font-bold tracking-[0.14em] text-ink uppercase transition-colors hover:text-accent lg:text-[13.5px]"
+              className="group inline-flex shrink-0 items-center gap-2 self-start whitespace-nowrap py-0.5 text-xs font-bold tracking-[0.14em] text-ink uppercase transition-colors hover:text-accent md:py-1 lg:text-[13.5px]"
             >
               <Sparkles className="h-4 w-4 text-accent" strokeWidth={2} />
               <span className="border-b border-ink/40 pb-0.5 transition-colors group-hover:border-accent">
@@ -593,7 +647,7 @@ export function CatalogClient({
           initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.06, ease: LUXURY_EASE }}
-          className="mt-6 border-b border-line lg:mt-8"
+          className="mt-3.5 border-b border-line md:mt-6 lg:mt-8"
         >
           <div
             role="tablist"
@@ -640,13 +694,15 @@ export function CatalogClient({
           initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.52, delay: 0.1, ease: LUXURY_EASE }}
-          className="mt-7 space-y-9 md:hidden"
+          className={`md:hidden ${activeFilter === "all" ? "mt-5 space-y-8" : "mt-4"}`}
         >
           {activeFilter === "all" && (
             <>
               <MobileCatalogCarousel
                 title={getCategoryLabel("face", lang)}
                 items={faceSlides}
+                realCount={faceProducts.length}
+                soonLabel={lang === "uk" ? "Скоро" : "Soon"}
                 getKey={(item) => item.id}
                 resetKey={`all-face-${lang}`}
                 renderItem={renderMobileProductSlide}
@@ -654,6 +710,8 @@ export function CatalogClient({
               <MobileCatalogCarousel
                 title={getCategoryLabel("body", lang)}
                 items={bodySlides}
+                realCount={bodyProducts.length}
+                soonLabel={lang === "uk" ? "Скоро" : "Soon"}
                 getKey={(item) => item.id}
                 resetKey={`all-body-${lang}`}
                 renderItem={renderMobileProductSlide}
@@ -661,6 +719,8 @@ export function CatalogClient({
               <MobileCatalogCarousel
                 title={getCategoryLabel("hair", lang)}
                 items={hairSlides}
+                realCount={hairProducts.length}
+                soonLabel={lang === "uk" ? "Скоро" : "Soon"}
                 getKey={(item) => item.id}
                 resetKey={`all-hair-${lang}`}
                 renderItem={renderMobileProductSlide}
@@ -668,6 +728,8 @@ export function CatalogClient({
               <MobileCatalogCarousel
                 title={t("common.sets")}
                 items={bundleSlides}
+                realCount={BUNDLES.length}
+                soonLabel={lang === "uk" ? "Скоро" : "Soon"}
                 getKey={(item) => item.id}
                 resetKey={`all-sets-${lang}`}
                 renderItem={renderMobileBundleSlide}
@@ -679,9 +741,12 @@ export function CatalogClient({
             <MobileCatalogCarousel
               title={getCategoryLabel("face", lang)}
               items={faceSlides}
+              realCount={faceProducts.length}
+              soonLabel={lang === "uk" ? "Скоро" : "Soon"}
               getKey={(item) => item.id}
               resetKey={`face-${lang}`}
               renderItem={renderMobileProductSlide}
+              hideHeader
             />
           )}
 
@@ -689,9 +754,12 @@ export function CatalogClient({
             <MobileCatalogCarousel
               title={getCategoryLabel("body", lang)}
               items={bodySlides}
+              realCount={bodyProducts.length}
+              soonLabel={lang === "uk" ? "Скоро" : "Soon"}
               getKey={(item) => item.id}
               resetKey={`body-${lang}`}
               renderItem={renderMobileProductSlide}
+              hideHeader
             />
           )}
 
@@ -699,9 +767,12 @@ export function CatalogClient({
             <MobileCatalogCarousel
               title={getCategoryLabel("hair", lang)}
               items={hairSlides}
+              realCount={hairProducts.length}
+              soonLabel={lang === "uk" ? "Скоро" : "Soon"}
               getKey={(item) => item.id}
               resetKey={`hair-${lang}`}
               renderItem={renderMobileProductSlide}
+              hideHeader
             />
           )}
 
@@ -709,9 +780,12 @@ export function CatalogClient({
             <MobileCatalogCarousel
               title={t("common.sets")}
               items={bundleSlides}
+              realCount={BUNDLES.length}
+              soonLabel={lang === "uk" ? "Скоро" : "Soon"}
               getKey={(item) => item.id}
               resetKey={`sets-${lang}`}
               renderItem={renderMobileBundleSlide}
+              hideHeader
             />
           )}
         </motion.div>
@@ -768,11 +842,21 @@ export function CatalogClient({
               ))}
 
               {/* Editorial Slot: Coming Soon tile completing the grid */}
-              <ComingSoonTile lang={lang} variant={activeFilter} />
+              <ComingSoonTile
+                lang={lang}
+                variant={activeFilter}
+                onFollowRelease={openReleaseNewsletter}
+              />
             </div>
           )}
         </motion.div>
       </section>
+
+      <ReleaseNewsletterSheet
+        open={newsletterOpen}
+        onClose={() => setNewsletterOpen(false)}
+        contextLabel={newsletterContext}
+      />
     </div>
   );
 }

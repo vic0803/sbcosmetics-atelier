@@ -522,7 +522,7 @@ export function AtelierClient() {
          ================================================================ */}
       <section
         data-header-theme="parchment"
-        className="bg-parchment py-20 sm:py-24 lg:py-32"
+        className="bg-parchment py-11 sm:py-16 lg:py-32"
       >
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
           <div className="mb-10 flex items-center justify-between gap-4 border-b border-line pb-4 sm:mb-12 lg:mb-16">
@@ -674,7 +674,7 @@ export function AtelierClient() {
          ================================================================ */}
       <section
         data-header-theme="navy"
-        className="bg-ink py-20 text-pearl sm:py-28 lg:py-36"
+        className="bg-ink py-11 text-pearl sm:py-20 lg:py-36"
       >
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
           <motion.div
@@ -712,7 +712,7 @@ export function AtelierClient() {
          ================================================================ */}
       <section
         data-header-theme="parchment"
-        className="bg-parchment py-20 sm:py-24 lg:py-32"
+        className="bg-parchment py-11 sm:py-16 lg:py-32"
       >
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
           <div className="mb-10 flex flex-col justify-between gap-4 sm:mb-12 lg:mb-16 lg:flex-row lg:items-end">
@@ -932,7 +932,7 @@ export function AtelierClient() {
          ================================================================ */}
       <section
         data-header-theme="paper"
-        className="bg-paper py-20 sm:py-24 lg:py-32"
+        className="bg-paper py-11 sm:py-16 lg:py-32"
       >
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
           <div className="flex flex-col justify-between gap-6 border-b border-line pb-7 lg:flex-row lg:items-end lg:pb-10">
@@ -1044,7 +1044,7 @@ export function AtelierClient() {
          ================================================================ */}
       <section
         data-header-theme="parchment"
-        className="border-t border-line bg-parchment py-20 sm:py-24 lg:py-28"
+        className="border-t border-line bg-parchment py-11 sm:py-16 lg:py-28"
       >
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
           <div className="grid items-end gap-8 lg:grid-cols-12 lg:gap-12">
