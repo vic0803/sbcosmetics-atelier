@@ -45,8 +45,25 @@ export function Header({
     pathname.startsWith("/journal") ||
     pathname.startsWith("/contacts");
 
+  const defaultRouteTheme: HeaderTheme = isHome
+    ? "hero"
+    : isParchmentRoute
+      ? "parchment"
+      : "paper";
+
+  // Synchronously reset tracked theme on route change so the first paint never flashes the previous route's theme
+  const [trackedPathname, setTrackedPathname] = useState(pathname);
+  if (trackedPathname !== pathname) {
+    setTrackedPathname(pathname);
+    setSectionTheme(defaultRouteTheme);
+    setScrolled(false);
+    setHideOnMobile(false);
+  }
+
   useEffect(() => {
     let rafId = 0;
+    let initRaf1 = 0;
+    let initRaf2 = 0;
     let cachedSections: HTMLElement[] = [];
 
     const refreshSections = () => {
@@ -62,11 +79,7 @@ export function Header({
         refreshSections();
       }
       const sampleY = 66; // vertical midpoint of the 68px nav bar below the 32px announcement bar
-      let detected: HeaderTheme = isHome
-        ? "hero"
-        : isParchmentRoute
-          ? "parchment"
-          : "paper";
+      let detected: HeaderTheme = defaultRouteTheme;
       let shouldHideMobile = false;
 
       // The Home hero is sticky and later sections slide over it, so several themed
@@ -99,19 +112,26 @@ export function Header({
       scheduleSample();
     };
 
-    refreshSections();
-    sampleHeaderState();
+    // Wait 2 animation frames after route change so Next.js finishes resetting scrollY=0
+    // before sampling sections (prevents flashing dark navy when navigating from a scrolled page to Home)
+    initRaf1 = window.requestAnimationFrame(() => {
+      initRaf2 = window.requestAnimationFrame(() => {
+        refreshSections();
+        sampleHeaderState();
+      });
+    });
+
     window.addEventListener("scroll", scheduleSample, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
 
     return () => {
+      if (initRaf1) window.cancelAnimationFrame(initRaf1);
+      if (initRaf2) window.cancelAnimationFrame(initRaf2);
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", scheduleSample);
       window.removeEventListener("resize", onResize);
     };
-  }, [pathname, isHome, isParchmentRoute]);
-
-  const isDarkTheme = sectionTheme === "navy" || sectionTheme === "sapphire";
+  }, [pathname, defaultRouteTheme]);
 
   // Primary nav links on desktop: Catalog, Ritual, Atelier & Journal
   const navLinks = [
@@ -129,6 +149,8 @@ export function Header({
     : sectionTheme === "hero"
       ? restTheme
       : sectionTheme;
+
+  const isDarkTheme = effectiveTheme === "navy" || effectiveTheme === "sapphire";
 
   const navBarClass = isHome && effectiveTheme === "hero"
     ? "bg-transparent text-ink"
@@ -212,6 +234,9 @@ export function Header({
               <img
                 src={assetPath("/assets/logo/wordmark-black.png")}
                 alt="Sophie Bilynska Cosmetics"
+                width={172}
+                height={40}
+                decoding="async"
                 className={`h-10 w-auto object-contain transition-opacity duration-300 group-hover:opacity-90 ${
                   isDarkTheme ? "hidden" : "block"
                 }`}
@@ -219,6 +244,9 @@ export function Header({
               <img
                 src={assetPath("/assets/logo/wordmark-white.png")}
                 alt="Sophie Bilynska Cosmetics"
+                width={172}
+                height={40}
+                decoding="async"
                 className={`h-10 w-auto object-contain transition-opacity duration-300 group-hover:opacity-90 ${
                   isDarkTheme ? "block" : "hidden"
                 }`}
@@ -231,11 +259,14 @@ export function Header({
             <Link
               href="/"
               aria-label="Sophie Bilynska Atelier"
-              className="flex items-center lg:hidden"
+              className="flex min-h-[44px] items-center lg:hidden"
             >
               <img
                 src={assetPath("/assets/logo/wordmark-black.png")}
                 alt="Sophie Bilynska Cosmetics"
+                width={138}
+                height={32}
+                decoding="async"
                 className={`h-8 w-auto object-contain ${
                   isDarkTheme ? "hidden" : "block"
                 }`}
@@ -243,6 +274,9 @@ export function Header({
               <img
                 src={assetPath("/assets/logo/wordmark-white.png")}
                 alt="Sophie Bilynska Cosmetics"
+                width={138}
+                height={32}
+                decoding="async"
                 className={`h-8 w-auto object-contain ${
                   isDarkTheme ? "block" : "hidden"
                 }`}
@@ -251,32 +285,33 @@ export function Header({
 
             <nav
               aria-label="Primary"
-              className="hidden items-center gap-5 lg:flex xl:gap-9"
+              className="hidden items-center lg:grid lg:w-[380px] lg:grid-cols-4 xl:w-[420px]"
             >
               {navLinks.map((item) => {
                 const active = item.match(pathname);
                 return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    prefetch={true}
-                    className={`relative whitespace-nowrap py-2 text-[13px] font-semibold tracking-[0.09em] uppercase transition-colors xl:text-[14px] xl:tracking-[0.1em] ${
-                      active
-                        ? "text-accent"
-                        : isDarkTheme
-                          ? "text-pearl/80 hover:text-pearl"
-                          : "text-ink-soft/85 hover:text-ink"
-                    }`}
-                  >
-                    <span>{item.label}</span>
-                    {active && (
-                      <motion.span
-                        layoutId="desktop-nav-underline"
-                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                        className="absolute inset-x-0 bottom-0 h-[2px] rounded-none bg-accent"
-                      />
-                    )}
-                  </Link>
+                  <div key={item.href} className="flex justify-center">
+                    <Link
+                      href={item.href}
+                      prefetch={true}
+                      className={`relative whitespace-nowrap py-2 text-[0.8125rem] font-semibold tracking-[0.09em] uppercase transition-colors xl:text-sm xl:tracking-[0.1em] ${
+                        active
+                          ? "text-accent"
+                          : isDarkTheme
+                            ? "text-pearl/80 hover:text-pearl"
+                            : "text-ink-soft/85 hover:text-ink"
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      {active && (
+                        <motion.span
+                          layoutId="desktop-nav-underline"
+                          transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                          className="absolute inset-x-0 bottom-0 h-[2px] rounded-none bg-accent"
+                        />
+                      )}
+                    </Link>
+                  </div>
                 );
               })}
             </nav>
@@ -284,12 +319,12 @@ export function Header({
 
           {/* Right: UA / EN on all screens; Account + Bag on desktop only (mobile Bag lives in MobileBottomBar) */}
           <div className="flex items-center justify-end gap-3 lg:gap-4">
-            {/* Minimalist slash UA / EN switcher (visible on both mobile and desktop) */}
-            <div className="flex items-center gap-1 text-[12px] font-semibold tracking-[0.1em] uppercase lg:gap-1.5 lg:text-[13px]">
+            {/* Minimalist slash UA / EN switcher (44px touch targets on mobile) */}
+            <div className="flex items-center gap-0.5 text-[12px] font-semibold tracking-[0.1em] uppercase lg:gap-1.5 lg:text-[13px]">
               <button
                 type="button"
                 onClick={() => setLang("uk")}
-                className={`py-1 transition-colors ${
+                className={`inline-flex min-h-[44px] min-w-[36px] items-center justify-center px-1.5 py-1 transition-colors lg:min-h-0 lg:min-w-0 lg:px-0 ${
                   lang === "uk"
                     ? isDarkTheme
                       ? "text-pearl"
@@ -305,7 +340,7 @@ export function Header({
               <button
                 type="button"
                 onClick={() => setLang("en")}
-                className={`py-1 transition-colors ${
+                className={`inline-flex min-h-[44px] min-w-[36px] items-center justify-center px-1.5 py-1 transition-colors lg:min-h-0 lg:min-w-0 lg:px-0 ${
                   lang === "en"
                     ? isDarkTheme
                       ? "text-pearl"

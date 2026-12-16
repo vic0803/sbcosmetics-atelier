@@ -44,27 +44,35 @@
   }
 
   html {
+    font-size: 16.5px;
     overscroll-behavior-y: none;
     background-color: var(--color-paper);
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(22, 33, 44, 0.28) transparent;
   }
 
   @media (min-width: 1024px) {
-    html {
-      font-size: 17px;
-    }
-  }
-
-  @media (min-width: 1440px) {
     html {
       font-size: 17.5px;
     }
   }
 
-  html::-webkit-scrollbar,
-  body::-webkit-scrollbar {
-    display: none;
+  @media (min-width: 1440px) {
+    html {
+      font-size: 18px;
+    }
+  }
+
+  html::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  html::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  html::-webkit-scrollbar-thumb {
+    background: rgba(22, 33, 44, 0.26);
   }
 
   /* Prevent flash of default Ukrainian HTML when user has selected English before hydration commits */
@@ -120,7 +128,7 @@
 
   @media (min-width: 1024px) {
     .eyebrow {
-      font-size: 0.78rem;
+      font-size: 0.8rem;
     }
   }
 
@@ -172,6 +180,12 @@
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+
+  /* Defer offscreen layout/paint for long below-the-fold sections */
+  .cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 720px;
   }
 
   /* Safe area padding for mobile bottom bar */

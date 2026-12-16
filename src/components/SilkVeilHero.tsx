@@ -1,21 +1,28 @@
 "use client";
 
-import { motion, type MotionValue } from "motion/react";
-import { useEffect, useRef } from "react";
-import { LUXURY_EASE } from "./MotionPrimitives";
+import type { MotionValue } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 
 interface SilkVeilHeroProps {
-  /** Base sculptural (stone) portrait URL */
+  /** Base sculptural (stone) portrait URL (mobile / default) */
   src: string;
-  /** Optional 1:1 pixel-aligned living-skin portrait URL for the 5-second finger-touch reveal */
+  /** Optional desktop (>=1024px) sculptural portrait URL */
+  desktopSrc?: string;
+  /** Optional 1:1 pixel-aligned living-skin portrait URL (mobile / default) */
   livingSrc?: string;
+  /** Optional desktop (>=1024px) living-skin portrait URL */
+  desktopLivingSrc?: string;
   alt: string;
   className?: string;
   imgClassName?: string;
   /** CSS object-position as [x, y] fractions (0..1) so WebGL sampling matches object-cover 1:1 */
   objectPosition?: [number, number];
+  /** Optional desktop (>=1024px) object-position */
+  desktopObjectPosition?: [number, number];
   /** Minimum texture X (0..1) where optional 3D sunlight shimmer activates */
   shimmerMinX?: number;
+  /** Optional desktop (>=1024px) shimmerMinX */
+  desktopShimmerMinX?: number;
   /** Keep legacy sunlit champagne rays toggleable (off by default when living reveal is active) */
   enableShimmer?: boolean;
   /** Optional 0..1 scroll-driven progress for the stone -> living skin reveal (when set, replaces auto-play timer) */
@@ -292,19 +299,38 @@ const REVEAL_SETTLE_SEC = 5.55;
 
 export function SilkVeilHero({
   src,
+  desktopSrc,
   livingSrc,
+  desktopLivingSrc,
   alt,
   className = "",
   imgClassName = "",
   objectPosition = [0.5, 0.2],
+  desktopObjectPosition,
   shimmerMinX = 0,
+  desktopShimmerMinX,
   enableShimmer = false,
   revealProgress,
   scrollProgress,
 }: SilkVeilHeroProps) {
-  const objPosX = objectPosition[0];
-  const objPosY = objectPosition[1];
-  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [isDesktopViewport, setIsDesktopViewport] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    setIsDesktopViewport(mq.matches);
+    const handler = (e: MediaQueryListEvent) => setIsDesktopViewport(e.matches);
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }, []);
+
+  const useDesktop = isDesktopViewport === true;
+  const activeSrc = useDesktop && desktopSrc ? desktopSrc : src;
+  const activeLivingSrc = useDesktop && desktopLivingSrc ? desktopLivingSrc : livingSrc;
+  const activeObjPos = useDesktop && desktopObjectPosition ? desktopObjectPosition : objectPosition;
+  const activeShimmerMinX = useDesktop && desktopShimmerMinX !== undefined ? desktopShimmerMinX : shimmerMinX;
+  const objPosX = activeObjPos[0];
+  const objPosY = activeObjPos[1];
+  const baseImgRef = useRef<HTMLImageElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const revealTargetRef = useRef(0);
   const revealCurrRef = useRef(0);
@@ -334,29 +360,35 @@ export function SilkVeilHero({
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || isDesktopViewport === null) return;
 
-    // The hero renders a mobile and a desktop instance (one is display:none). Defer all GPU
-    // work until this canvas is actually laid out, so the hidden twin never spins a WebGL loop.
     let teardown: (() => void) | null = null;
+    let roRaf = 0;
     const tryInit = () => {
       if (teardown || canvas.clientWidth === 0 || canvas.clientHeight === 0) return;
       teardown = initVeil(canvas);
     };
-    const visibilityRo = new ResizeObserver(tryInit);
+    const visibilityRo = new ResizeObserver(() => {
+      if (roRaf) return;
+      roRaf = requestAnimationFrame(() => {
+        roRaf = 0;
+        tryInit();
+      });
+    });
     visibilityRo.observe(canvas);
     tryInit();
 
     return () => {
+      if (roRaf) cancelAnimationFrame(roRaf);
       visibilityRo.disconnect();
       teardown?.();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [src, livingSrc, objPosX, objPosY, shimmerMinX, enableShimmer, Boolean(revealProgress)]);
+  }, [isDesktopViewport, activeSrc, activeLivingSrc, objPosX, objPosY, activeShimmerMinX, enableShimmer, Boolean(revealProgress)]);
 
   function initVeil(canvas: HTMLCanvasElement): (() => void) | null {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const hasLivingMode = Boolean(livingSrc);
+    const hasLivingMode = Boolean(activeLivingSrc);
     const isScrollScrub = hasLivingMode && Boolean(revealProgress);
 
     const gl = canvas.getContext("webgl", {
@@ -449,7 +481,41 @@ export function SilkVeilHero({
     let animStartMs: number | null = null;
     let settled = false;
 
-    const uploadImage = async (
+    const uploadImageElement = async (
+      img: HTMLImageElement,
+      tex: WebGLTexture | null,
+      unit: number,
+      maxWidth: number,
+      onDone: (w: number, h: number) => void
+    ) => {
+      if (disposed || !tex) return;
+      const nw = img.naturalWidth || 2880;
+      const nh = img.naturalHeight || 1620;
+      let source: TexImageSource = img;
+      try {
+        if (typeof createImageBitmap === "function" && nw > maxWidth) {
+          source = await createImageBitmap(img, {
+            resizeWidth: maxWidth,
+            resizeHeight: Math.round((nh / nw) * maxWidth),
+            resizeQuality: "high",
+          });
+        }
+      } catch {
+        source = img;
+      }
+      if (disposed) {
+        if (source instanceof ImageBitmap) source.close();
+        return;
+      }
+      gl.activeTexture(unit);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+      if (source instanceof ImageBitmap) source.close();
+      onDone(nw, nh);
+    };
+
+    const uploadImage = (
       url: string,
       tex: WebGLTexture | null,
       unit: number,
@@ -457,34 +523,9 @@ export function SilkVeilHero({
       onDone: (w: number, h: number) => void
     ) => {
       const img = new Image();
-      img.crossOrigin = "anonymous";
       img.decoding = "async";
-      img.onload = async () => {
-        if (disposed || !tex) return;
-        const nw = img.naturalWidth || 2880;
-        const nh = img.naturalHeight || 1620;
-        let source: TexImageSource = img;
-        try {
-          if (typeof createImageBitmap === "function" && nw > maxWidth) {
-            source = await createImageBitmap(img, {
-              resizeWidth: maxWidth,
-              resizeHeight: Math.round((nh / nw) * maxWidth),
-              resizeQuality: "high",
-            });
-          }
-        } catch {
-          source = img;
-        }
-        if (disposed) {
-          if (source instanceof ImageBitmap) source.close();
-          return;
-        }
-        gl.activeTexture(unit);
-        gl.bindTexture(gl.TEXTURE_2D, tex);
-        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
-        if (source instanceof ImageBitmap) source.close();
-        onDone(nw, nh);
+      img.onload = () => {
+        void uploadImageElement(img, tex, unit, maxWidth, onDone);
       };
       img.src = url;
     };
@@ -498,15 +539,31 @@ export function SilkVeilHero({
       }
     };
 
-    uploadImage(src, stoneTex, gl.TEXTURE0, maxTexW, (w, h) => {
+    const onStoneDone = (w: number, h: number) => {
       imgSize.w = w;
       imgSize.h = h;
       stoneReady = true;
       kickIfReady();
-    });
+    };
 
-    if (livingSrc) {
-      uploadImage(livingSrc, livingTex, gl.TEXTURE1, maxTexW, () => {
+    // Reuse the already-rendered LCP <img> for TEXTURE0 when available to avoid a duplicate network fetch
+    const domImg = baseImgRef.current;
+    let detachDomLoad: (() => void) | null = null;
+    if (domImg && domImg.complete && domImg.naturalWidth > 0) {
+      void uploadImageElement(domImg, stoneTex, gl.TEXTURE0, maxTexW, onStoneDone);
+    } else if (domImg) {
+      const onDomLoad = () => {
+        detachDomLoad = null;
+        void uploadImageElement(domImg, stoneTex, gl.TEXTURE0, maxTexW, onStoneDone);
+      };
+      domImg.addEventListener("load", onDomLoad, { once: true });
+      detachDomLoad = () => domImg.removeEventListener("load", onDomLoad);
+    } else {
+      uploadImage(activeSrc, stoneTex, gl.TEXTURE0, maxTexW, onStoneDone);
+    }
+
+    if (activeLivingSrc) {
+      uploadImage(activeLivingSrc, livingTex, gl.TEXTURE1, maxTexW, () => {
         livingReady = true;
         kickIfReady();
       });
@@ -530,7 +587,7 @@ export function SilkVeilHero({
     gl.uniform1f(uHasLiving, hasLivingMode ? 1.0 : 0.0);
     gl.uniform1f(uEnableShimmer, enableShimmer ? 1.0 : 0.0);
     gl.uniform2f(uObjPos, objPosX, objPosY);
-    gl.uniform1f(uShimmerMinX, shimmerMinX);
+    gl.uniform1f(uShimmerMinX, activeShimmerMinX);
 
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -594,7 +651,14 @@ export function SilkVeilHero({
     };
 
     resize();
-    const ro = new ResizeObserver(resize);
+    let resizeRaf = 0;
+    const ro = new ResizeObserver(() => {
+      if (resizeRaf) return;
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        resize();
+      });
+    });
     ro.observe(canvas);
 
     let inView = true;
@@ -668,8 +732,10 @@ export function SilkVeilHero({
 
     return () => {
       disposed = true;
+      detachDomLoad?.();
       wakeRenderRef.current = null;
       cancelAnimationFrame(rafId);
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
       ro.disconnect();
       io.disconnect();
       gl.deleteTexture(stoneTex);
@@ -692,26 +758,30 @@ export function SilkVeilHero({
 
   return (
     <div
-      ref={containerRef}
       onPointerMove={handlePointerMove}
       className={`relative overflow-hidden ${className}`}
     >
-      {/* Base Sculptural Stone Portrait (instant LCP on frame 0) */}
-      <motion.img
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.7, ease: LUXURY_EASE }}
-        src={src}
-        alt={alt}
-        className={`h-full w-full ${imgClassName || "object-cover"}`}
-      />
+      {/* Base Sculptural Stone Portrait (instant LCP on frame 0 — single responsive <picture>) */}
+      <picture className="block h-full w-full">
+        {desktopSrc && (
+          <source media="(min-width: 1024px)" srcSet={desktopSrc} />
+        )}
+        <img
+          ref={baseImgRef}
+          src={src}
+          alt={alt}
+          fetchPriority="high"
+          decoding="sync"
+          className={`h-full w-full ${imgClassName || "object-cover"}`}
+        />
+      </picture>
 
       {/* Real-time WebGL Living-Skin Finger-Touch Reveal Layer */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 z-10 h-full w-full ${
-          livingSrc ? "" : "mix-blend-screen"
+          activeLivingSrc ? "" : "mix-blend-screen"
         }`}
       />
     </div>

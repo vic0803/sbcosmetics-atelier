@@ -2,18 +2,24 @@
 
 import { Check } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useStore } from "@/context/StoreContext";
+import { useStore, useToastMessage } from "@/context/StoreContext";
 import { LUXURY_EASE } from "./MotionPrimitives";
 
 export function Toast() {
-  const { toastMessage } = useStore();
+  const toastMessage = useToastMessage();
+  const { activeOverlay } = useStore();
+  const isOverlayOpen = activeOverlay !== null;
 
   return (
     <div
       role="status"
       aria-live="polite"
       aria-atomic="true"
-      className="pointer-events-none fixed inset-x-4 bottom-24 z-[85] flex justify-center lg:bottom-8"
+      className={`pointer-events-none fixed inset-x-4 z-[95] flex justify-center ${
+        isOverlayOpen
+          ? "top-[calc(1rem+env(safe-area-inset-top,0px))] lg:top-auto lg:bottom-8"
+          : "bottom-24 lg:bottom-8"
+      }`}
     >
       <AnimatePresence>
         {toastMessage && (

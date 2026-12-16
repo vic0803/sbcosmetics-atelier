@@ -165,11 +165,11 @@ interface StoreContextValue {
   openOverlay: (overlay: Exclude<OverlayKind, null>) => void;
   toggleOverlay: (overlay: Exclude<OverlayKind, null>) => void;
   closeOverlay: () => void;
-  toastMessage: string | null;
   showToast: (msg: string) => void;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
+const ToastContext = createContext<string | null>(null);
 
 const STORAGE_KEYS = {
   lang: "sb_atelier_lang",
@@ -1049,7 +1049,6 @@ export function StoreProvider({
       openOverlay,
       toggleOverlay,
       closeOverlay,
-      toastMessage,
       showToast,
     }),
     [
@@ -1099,16 +1098,25 @@ export function StoreProvider({
       openOverlay,
       toggleOverlay,
       closeOverlay,
-      toastMessage,
       showToast,
     ]
   );
 
-  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+  return (
+    <StoreContext.Provider value={value}>
+      <ToastContext.Provider value={toastMessage}>
+        {children}
+      </ToastContext.Provider>
+    </StoreContext.Provider>
+  );
 }
 
 export function useStore(): StoreContextValue {
   const ctx = useContext(StoreContext);
   if (!ctx) throw new Error("useStore must be used within StoreProvider");
   return ctx;
+}
+
+export function useToastMessage(): string | null {
+  return useContext(ToastContext);
 }

@@ -368,7 +368,7 @@ export function AtelierClient() {
         className="bg-parchment pt-[124px] lg:pt-[148px]"
       >
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-          {/* Top coordinate & brand eyebrow strip — Variant 2: Horizontal Curtain Reveal */}
+          {/* Top coordinate & brand eyebrow strip */}
           <motion.div
             initial={{ clipPath: "inset(0 100% 0 0)", opacity: 0.2 }}
             animate={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
@@ -379,34 +379,33 @@ export function AtelierClient() {
               <span className="h-[1.5px] w-5 bg-accent" aria-hidden="true" />
               <span>{t("home.atelierEyebrow")}</span>
             </p>
-            <span className="hidden text-[11px] font-medium tracking-[0.18em] text-muted uppercase tabular-nums sm:inline">
+            <span className="hidden text-xs font-medium tracking-[0.18em] text-muted uppercase tabular-nums sm:inline">
               49°50′N · 24°01′E · LVIV
             </span>
           </motion.div>
           <MastheadRule delay={0.04} />
 
-          {/* Monumental display headline */}
-          <h1 className="mt-7 max-w-5xl font-display text-3xl leading-[1.04] font-bold tracking-[-0.025em] text-ink uppercase sm:mt-9 sm:text-5xl lg:text-[3.75rem] xl:text-[4.25rem]">
+          {/* Monumental single-line display headline */}
+          <h1 className="mt-4 font-display text-3xl leading-[1.04] font-bold tracking-[-0.025em] text-ink uppercase sm:mt-5 sm:text-5xl lg:text-[3.25rem] xl:text-[3.75rem]">
             {prefersReducedMotion ? (
               lang === "uk"
-                ? "Ательє чесної ботанічної космецевтики у Львові"
-                : "An Atelier of Honest Botanical Skincare in Lviv"
+                ? "Чесна та ботанічна косметика у Львові"
+                : "Honest Botanical Skincare in Lviv"
             ) : (
               <CurtainReveal delay={0.08}>
                 {lang === "uk"
-                  ? "Ательє чесної ботанічної космецевтики у Львові"
-                  : "An Atelier of Honest Botanical Skincare in Lviv"}
+                  ? "Чесна та ботанічна косметика у Львові"
+                  : "Honest Botanical Skincare in Lviv"}
               </CurtainReveal>
             )}
           </h1>
 
-          {/* Editorial Manifesto Split: 3 Architectural Stamps + Lead Statement */}
-          <MastheadRule delay={0.14} className="mt-8 sm:mt-10" />
+          {/* Editorial Manifesto Split: 3 Architectural Stamps + Lead Statement (borderless under H1, matching Catalog & Quiz) */}
           <motion.div
             initial={{ clipPath: "inset(0 100% 0 0)", opacity: 0.2 }}
             animate={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
-            transition={{ duration: 0.9, delay: 0.18, ease: LUXURY_EASE }}
-            className="grid gap-8 pt-7 pb-10 sm:pt-9 sm:pb-12 lg:grid-cols-12 lg:items-start lg:gap-12 lg:pb-14"
+            transition={{ duration: 0.9, delay: 0.16, ease: LUXURY_EASE }}
+            className="grid gap-8 pt-6 pb-8 sm:pt-7 sm:pb-10 lg:grid-cols-12 lg:items-start lg:gap-12 lg:pb-12"
           >
             <div className="grid grid-cols-3 gap-4 lg:col-span-5 lg:gap-6">
               {heroFacts.map((fact) => (

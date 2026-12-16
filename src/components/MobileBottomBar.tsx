@@ -52,7 +52,7 @@ export function MobileBottomBar() {
   const labels = {
     home: lang === "uk" ? "Головна" : "Home",
     back: lang === "uk" ? "Назад" : "Back",
-    catalog: lang === "uk" ? "Каталог" : "Shop",
+    catalog: lang === "uk" ? "Каталог" : "Catalog",
     account: lang === "uk" ? "Кабінет" : "Account",
     cart: lang === "uk" ? "Кошик" : "Bag",
     more: lang === "uk" ? "Ще" : "More",
@@ -97,14 +97,14 @@ export function MobileBottomBar() {
   // - On another shop route (e.g. /catalog, /account): left square is Back (arrow pointing right, toward the closing menu)
   const showBackInLeftSquare = !onMoreRoute && !isHome;
 
-  // Elevate dock above the Account login backdrop (z-[70]) while keeping CartDrawer (z-[70]) above the dock
+  // Elevate dock above the Account login backdrop (z-[90]) while keeping CartDrawer (z-[90]) above the dock
   const isAboveAccountSheet = activeOverlay === "account" && !user;
 
   return (
     <nav
       aria-label="Mobile navigation"
       className={`pointer-events-none fixed inset-x-0 bottom-0 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] lg:hidden ${
-        isAboveAccountSheet ? "z-[75]" : "z-40"
+        isAboveAccountSheet ? "z-[92]" : "z-40"
       }`}
     >
       <div className="pointer-events-auto mx-auto flex h-[60px] max-w-md items-stretch gap-2">

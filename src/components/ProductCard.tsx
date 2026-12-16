@@ -49,7 +49,7 @@ export function ProductCard({
 
     return (
       <article
-        className={`group relative flex w-full flex-col justify-between overflow-hidden rounded-none border-0 bg-transparent ${
+        className={`group relative flex w-full flex-col justify-between overflow-hidden rounded-none border-0 bg-ink ${
           wholeCardLink ? "cursor-pointer" : ""
         } ${resolvedHeightClass}`}
       >
@@ -73,8 +73,8 @@ export function ProductCard({
             className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] lg:group-hover:scale-[1.04]"
           />
 
-          {/* Top subtle vignette (always on mobile; fades in on desktop hover for badge/heart legibility) */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-ink/45 via-ink/15 to-transparent transition-opacity duration-400 lg:opacity-0 lg:group-hover:opacity-100" />
+          {/* Top subtle vignette (always on mobile; fades in on desktop hover/focus for badge/heart legibility) */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-ink/45 via-ink/15 to-transparent transition-opacity duration-400 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100" />
 
           {/* Resting short bottom scrim (keeps Name + optional Type/Volume + Price crisp while leaving upper photo bright) */}
           <div
@@ -83,13 +83,13 @@ export function ProductCard({
             }`}
           />
 
-          {/* Expanded hover bottom scrim (always on mobile; smoothly deepens on desktop hover for tagline & buttons) */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-ink/96 via-ink/72 to-transparent transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:opacity-0 lg:group-hover:opacity-100" />
+          {/* Expanded hover bottom scrim (always on mobile; smoothly deepens on desktop hover/focus for tagline & buttons) */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-ink/96 via-ink/72 to-transparent transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100" />
         </div>
 
         {/* TOP ZONE: High-contrast Dark Navy Editorial Badge + Bare Heart */}
         <div
-          className={`pointer-events-none relative z-20 flex items-center justify-between gap-2 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:-translate-y-3 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 ${
+          className={`pointer-events-none relative z-20 flex items-center justify-between gap-2 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:-translate-y-3 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100 ${
             compact ? "p-4 sm:p-5" : "p-4 sm:p-5 lg:p-6"
           }`}
         >
@@ -121,7 +121,7 @@ export function ProductCard({
 
           <WishlistButton
             productId={product.id}
-            className="btn-tactile pointer-events-auto flex h-9 w-9 items-center justify-center drop-shadow-[0_1px_4px_rgba(14,22,30,0.5)] transition-colors"
+            className="btn-tactile pointer-events-auto flex h-11 w-11 items-center justify-center drop-shadow-[0_1px_4px_rgba(14,22,30,0.5)] transition-colors"
             iconClassName="h-5 w-5"
             strokeWidth={1.75}
             activeClassName="text-accent"
@@ -135,10 +135,10 @@ export function ProductCard({
             compact ? "p-4 sm:p-5" : "p-4 sm:p-5 lg:p-6"
           }`}
         >
-          {/* Category / Step Eyebrow (expands smoothly above title on desktop hover) */}
-          <div className="grid grid-rows-[1fr] transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:grid-rows-[0fr] lg:opacity-0 lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100">
+          {/* Category / Step Eyebrow (expands smoothly above title on desktop hover/focus) */}
+          <div className="grid grid-rows-[1fr] transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:grid-rows-[0fr] lg:opacity-0 lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100 lg:group-focus-within:grid-rows-[1fr] lg:group-focus-within:opacity-100">
             <div className="overflow-hidden">
-              <p className="mb-1.5 truncate text-[10px] font-semibold tracking-[0.16em] text-accent uppercase lg:text-[11px]">
+              <p className="mb-1.5 truncate text-[11px] font-semibold tracking-[0.16em] text-accent uppercase lg:text-xs">
                 {CATEGORY_RITUAL_LABEL[product.category][lang]}
                 {!showTypeAtRest && product.variants[0]
                   ? ` · ${product.variants[0].label[lang]}`
@@ -163,17 +163,17 @@ export function ProductCard({
 
           {/* Product Type & Volume (always visible at rest in catalog for instant comparison) */}
           {showTypeAtRest && (
-            <p className="mt-1 truncate text-xs font-medium tracking-[0.01em] text-pearl/82 sm:text-[13px]">
+            <p className="mt-1 truncate text-[0.8125rem] font-medium tracking-[0.01em] text-pearl/85 sm:text-sm">
               {product.productType[lang]}
               {product.variants[0] ? ` · ${product.variants[0].label[lang]}` : ""}
             </p>
           )}
 
-          {/* Short Tagline (expands smoothly below title and lifts text block generously above price on desktop hover) */}
-          <div className="grid grid-rows-[1fr] transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:grid-rows-[0fr] lg:opacity-0 lg:delay-75 lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100">
+          {/* Short Tagline (expands smoothly below title and lifts text block generously above price on desktop hover/focus) */}
+          <div className="grid grid-rows-[1fr] transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:grid-rows-[0fr] lg:opacity-0 lg:delay-75 lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100 lg:group-focus-within:grid-rows-[1fr] lg:group-focus-within:opacity-100">
             <div className="overflow-hidden">
               <p
-                className={`mt-1.5 mb-2 line-clamp-2 text-xs leading-relaxed text-pearl/82 lg:text-[13px] ${
+                className={`mt-1.5 mb-2 line-clamp-2 text-[0.8125rem] leading-relaxed text-pearl/85 lg:text-sm ${
                   compact ? "lg:mb-6" : "lg:mb-7"
                 }`}
               >
@@ -193,7 +193,7 @@ export function ProductCard({
             </span>
 
             <div
-              className={`pointer-events-auto flex items-center gap-2 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:absolute lg:translate-y-3 lg:opacity-0 lg:delay-75 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 ${
+              className={`pointer-events-auto flex items-center gap-2 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:absolute lg:translate-y-3 lg:opacity-0 lg:delay-75 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100 ${
                 compact ? "lg:right-5 lg:bottom-5" : "lg:right-6 lg:bottom-6"
               }`}
             >
@@ -204,7 +204,7 @@ export function ProductCard({
                   addProductToCart(product.id, 1, 0);
                 }}
                 aria-label={t("common.addToCart")}
-                className={`btn-tactile flex h-10 w-10 shrink-0 items-center justify-center rounded-none transition-colors ${
+                className={`btn-tactile flex h-11 w-11 shrink-0 items-center justify-center rounded-none transition-colors ${
                   wholeCardLink
                     ? "bg-surface text-ink hover:bg-[#7CCBE0]"
                     : "border border-pearl/35 bg-transparent text-pearl hover:border-accent hover:bg-accent hover:text-ink"
@@ -217,7 +217,7 @@ export function ProductCard({
                 <Link
                   href={`/product/${product.id}`}
                   aria-label={t("common.details")}
-                  className="btn-tactile flex h-10 w-10 shrink-0 items-center justify-center rounded-none bg-surface text-ink transition-colors hover:bg-accent"
+                  className="btn-tactile flex h-11 w-11 shrink-0 items-center justify-center rounded-none bg-surface text-ink transition-colors hover:bg-accent"
                 >
                   <ArrowUpRight className="h-[18px] w-[18px]" strokeWidth={1.9} />
                 </Link>

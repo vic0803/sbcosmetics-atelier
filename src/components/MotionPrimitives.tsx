@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useScroll, useSpring, useTransform } from "motion/react";
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 
 export const LUXURY_EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -68,17 +68,11 @@ export function CurtainReveal({
   duration?: number;
   className?: string;
 }) {
-  const [settled, setSettled] = useState(false);
-
   return (
     <motion.span
       initial={{ clipPath: "inset(0 100% 0 0)", opacity: 0.25 }}
-      animate={{
-        clipPath: settled ? "none" : "inset(0 -25% 0 0)",
-        opacity: 1,
-      }}
+      animate={{ clipPath: "inset(0 -60% 0 0)", opacity: 1 }}
       transition={{ duration, delay, ease: LUXURY_EASE }}
-      onAnimationComplete={() => setSettled(true)}
       className={`block ${className}`}
     >
       {children}

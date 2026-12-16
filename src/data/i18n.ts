@@ -4,7 +4,7 @@ const UK = {
   // Navigation
   "nav.home": "Головна",
   "nav.catalog": "Каталог",
-  "nav.quiz": "Підбір догляду",
+  "nav.quiz": "Ритуал",
   "nav.atelier": "Ательє",
   "nav.journal": "Журнал",
   "nav.contacts": "Контакти",
@@ -166,8 +166,8 @@ export type TranslationKey = keyof typeof UK;
 
 const EN: Record<TranslationKey, string> = {
   "nav.home": "Home",
-  "nav.catalog": "Shop",
-  "nav.quiz": "Skin Ritual",
+  "nav.catalog": "Catalog",
+  "nav.quiz": "Ritual",
   "nav.atelier": "Atelier",
   "nav.journal": "Journal",
   "nav.contacts": "Contacts",
@@ -308,7 +308,7 @@ const EN: Record<TranslationKey, string> = {
     "Once the payment gateway is connected, this step will open Monobank / Apple Pay checkout and automatically generate a Nova Poshta waybill.",
   "checkout.backCatalog": "Back to Collection",
 
-  "footer.shop": "Shop",
+  "footer.shop": "Catalog",
   "footer.brand": "Atelier",
   "footer.contact": "Contact",
   "footer.hours": "Mon–Fri 9:00–21:00 · Sat 10:00–16:00 · Sun 10:00–14:00",

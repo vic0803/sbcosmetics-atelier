@@ -247,7 +247,7 @@ function EditorialBundleCard({
             type="button"
             onClick={onAdd}
             aria-label={addLabel}
-            className="btn-tactile flex h-10 w-10 shrink-0 items-center justify-center rounded-none bg-surface text-ink transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-accent lg:absolute lg:right-5 lg:bottom-5 lg:translate-y-3 lg:opacity-0 lg:delay-75 lg:group-hover:translate-y-0 lg:group-hover:opacity-100"
+            className="btn-tactile flex h-11 w-11 shrink-0 items-center justify-center rounded-none bg-surface text-ink transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-accent lg:absolute lg:right-5 lg:bottom-5 lg:translate-y-3 lg:opacity-0 lg:delay-75 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100"
           >
             <Plus className="h-[18px] w-[18px]" strokeWidth={1.9} />
           </button>
@@ -376,7 +376,7 @@ function ComingSoonTile({
       </div>
 
       <div className="relative z-10 mt-auto p-4 sm:p-5">
-        <p className="mb-1.5 text-[10px] font-semibold tracking-[0.16em] text-accent uppercase lg:text-[11px]">
+        <p className="mb-1.5 text-[11px] font-semibold tracking-[0.16em] text-accent uppercase lg:text-xs">
           {copy.eyebrow[lang]}
         </p>
 
@@ -384,7 +384,7 @@ function ComingSoonTile({
           {copy.title[lang]}
         </h2>
 
-        <p className="mt-2 mb-5 text-xs leading-relaxed text-pearl/78 lg:text-[13px]">
+        <p className="mt-2 mb-5 text-[0.8125rem] leading-relaxed text-pearl/80 lg:text-sm">
           {copy.description[lang]}
         </p>
 
@@ -395,7 +395,7 @@ function ComingSoonTile({
             aria-label={copy.cta[lang]}
             className="group/cta flex w-full items-center justify-between gap-3 border-t border-pearl/12 pt-3.5 text-left"
           >
-            <span className="text-[11px] font-semibold tracking-[0.14em] text-accent uppercase transition-colors group-hover/cta:text-pearl">
+            <span className="text-xs font-semibold tracking-[0.14em] text-accent uppercase transition-colors group-hover/cta:text-pearl">
               {copy.cta[lang]}
             </span>
 
@@ -430,8 +430,18 @@ export function CatalogClient({
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { lang, t, addBundleToCart, openOverlay } = useStore();
+  const { hydrated, lang, t, addBundleToCart, openOverlay } = useStore();
   const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (!hydrated) return;
+    const nextTitle = `${t("catalog.title")} — Sophie Bilynska Cosmetics`;
+    document.title = nextTitle;
+    const raf = window.requestAnimationFrame(() => {
+      document.title = nextTitle;
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [hydrated, lang, t]);
 
   const urlCat = (searchParams.get("category") ?? "all") as FilterKind;
   const normalizedUrlCat: FilterKind = ["all", "face", "body", "hair", "sets"].includes(
@@ -597,22 +607,37 @@ export function CatalogClient({
               {lang === "uk" ? "Колекція формул" : "Formula Collection"}
             </span>
           </p>
-          <span className="hidden text-[11px] font-medium tracking-[0.18em] text-muted uppercase tabular-nums sm:inline">
+          <span className="hidden text-xs font-medium tracking-[0.18em] text-muted uppercase tabular-nums sm:inline">
             {String(products.length).padStart(2, "0")}{" "}
             {lang === "uk" ? "ФОРМУЛ · ЛЬВІВ" : "FORMULAS · LVIV"}
           </span>
         </motion.div>
         <MastheadRule delay={0.04} />
 
-        {/* Monumental Display Headline + Description (desktop) & Quiz CTA */}
-        <div className="mt-3.5 grid gap-2.5 pb-4 sm:mt-6 sm:pb-7 md:mt-9 md:gap-6 md:pb-10 lg:grid-cols-12 lg:items-end lg:gap-12">
-          <h1 className="font-display text-3xl leading-[1.04] font-bold tracking-[-0.025em] text-ink uppercase sm:text-5xl lg:col-span-7 lg:text-[3.75rem] xl:text-[4.25rem]">
-            {prefersReducedMotion ? (
-              t("catalog.title")
-            ) : (
-              <CurtainReveal delay={0.08}>{t("catalog.title")}</CurtainReveal>
-            )}
-          </h1>
+        {/* Compact Editorial Headline + Subtitle stacked on left; Quiz CTA flush right on desktop */}
+        <div className="mt-3.5 flex flex-col gap-2.5 pb-3 sm:mt-5 sm:pb-4 md:flex-row md:items-end md:justify-between md:gap-8 md:pb-5">
+          <div className="min-w-0">
+            <h1 className="font-display text-3xl leading-[1.04] font-bold tracking-[-0.025em] text-ink uppercase sm:text-5xl lg:whitespace-nowrap lg:text-[3.5rem] xl:text-[4rem]">
+              {prefersReducedMotion ? (
+                t("catalog.title")
+              ) : (
+                <CurtainReveal delay={0.06}>{t("catalog.title")}</CurtainReveal>
+              )}
+            </h1>
+
+            <motion.p
+              initial={
+                prefersReducedMotion
+                  ? false
+                  : { clipPath: "inset(0 100% 0 0)", opacity: 0.2 }
+              }
+              animate={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
+              transition={{ duration: 0.9, delay: 0.16, ease: LUXURY_EASE }}
+              className="mt-2 hidden text-sm leading-relaxed text-ink-soft/80 md:block lg:text-base"
+            >
+              {t("catalog.subtitle")}
+            </motion.p>
+          </div>
 
           <motion.div
             initial={
@@ -622,15 +647,11 @@ export function CatalogClient({
             }
             animate={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
             transition={{ duration: 0.9, delay: 0.18, ease: LUXURY_EASE }}
-            className="flex flex-col gap-3 md:gap-4 lg:col-span-5"
+            className="shrink-0 md:ml-auto md:pb-0.5"
           >
-            <p className="hidden text-sm leading-relaxed text-ink-soft/80 sm:text-base md:block lg:text-[17px]">
-              {t("catalog.subtitle")}
-            </p>
-
             <Link
               href="/quiz"
-              className="group inline-flex shrink-0 items-center gap-2 self-start whitespace-nowrap py-0.5 text-xs font-bold tracking-[0.14em] text-ink uppercase transition-colors hover:text-accent md:py-1 lg:text-[13.5px]"
+              className="group inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap py-2 text-xs font-bold tracking-[0.14em] text-ink uppercase transition-colors hover:text-accent lg:text-[0.875rem]"
             >
               <Sparkles className="h-4 w-4 text-accent" strokeWidth={2} />
               <span className="border-b border-ink/40 pb-0.5 transition-colors group-hover:border-accent">
@@ -640,49 +661,49 @@ export function CatalogClient({
             </Link>
           </motion.div>
         </div>
-        <MastheadRule delay={0.14} />
 
-        {/* Architectural Underline Category Filter Tabs */}
+        {/* Architectural Underline Category Filter Tabs (borderless; fixed 5-slot centered grid on desktop so UA/EN switch expands/contracts underline in place without shifting tabs) */}
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.06, ease: LUXURY_EASE }}
-          className="mt-3.5 border-b border-line md:mt-6 lg:mt-8"
+          className="mt-1 md:mt-2"
         >
           <div
             role="tablist"
             aria-label={t("catalog.title")}
-            className="no-scrollbar -mx-4 flex items-center gap-6 overflow-x-auto px-4 sm:-mx-8 sm:px-8 md:mx-0 md:gap-8 md:overflow-visible md:px-0"
+            className="no-scrollbar -mx-4 flex items-center gap-5 overflow-x-auto px-4 sm:-mx-8 sm:px-8 md:mx-auto md:grid md:w-full md:max-w-[540px] md:grid-cols-5 md:gap-0 md:overflow-visible md:px-0"
           >
             {filters.map((f) => {
               const active = f.key === activeFilter;
               return (
-                <button
-                  key={f.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setFilter(f.key)}
-                  className={`relative inline-flex shrink-0 items-baseline gap-1.5 whitespace-nowrap pb-3.5 text-xs font-bold tracking-[0.14em] uppercase transition-colors md:text-[13px] xl:text-sm ${
-                    active ? "text-ink" : "text-ink-soft/55 hover:text-ink"
-                  }`}
-                >
-                  <span>{f.label}</span>
-                  <span
-                    className={`text-[10px] font-semibold transition-colors ${
-                      active ? "text-accent" : "text-muted/70"
+                <div key={f.key} className="flex shrink-0 justify-center">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setFilter(f.key)}
+                    className={`relative inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-1.5 text-xs font-bold tracking-[0.14em] uppercase transition-colors md:text-[0.8125rem] xl:text-sm ${
+                      active ? "text-ink" : "text-ink-soft/55 hover:text-ink"
                     }`}
                   >
-                    {f.count}
-                  </span>
-                  {active && (
-                    <motion.span
-                      layoutId="catalog-filter-underline"
-                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                      className="absolute inset-x-0 bottom-0 h-[2px] rounded-none bg-accent"
-                    />
-                  )}
-                </button>
+                    <span>{f.label}</span>
+                    <span
+                      className={`text-[10px] font-semibold transition-colors ${
+                        active ? "text-accent" : "text-muted/70"
+                      }`}
+                    >
+                      {f.count}
+                    </span>
+                    {active && (
+                      <motion.span
+                        layoutId="catalog-filter-underline"
+                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                        className="absolute inset-x-0 bottom-0 h-[2px] rounded-none bg-accent"
+                      />
+                    )}
+                  </button>
+                </div>
               );
             })}
           </div>
@@ -790,7 +811,7 @@ export function CatalogClient({
           )}
         </motion.div>
 
-        {/* TABLET & DESKTOP (md+): 2-Col Tablet / 4×3 Desktop Grid */}
+        {/* TABLET & DESKTOP (md+): Unified 2-Col Tablet / 4-Col Desktop Grid across ALL tabs */}
         <motion.div
           key={`desktop-${activeFilter}`}
           initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
@@ -799,7 +820,7 @@ export function CatalogClient({
           className="hidden md:block"
         >
           {activeFilter === "sets" ? (
-            <div className="mt-7 grid grid-cols-2 gap-5 lg:mt-9 lg:grid-cols-3 lg:gap-6">
+            <div className="mt-7 grid grid-cols-2 gap-5 lg:mt-9 lg:grid-cols-4 lg:gap-5 xl:gap-6">
               {BUNDLES.map((bundle) => (
                 <EditorialBundleCard
                   key={bundle.id}
@@ -812,6 +833,9 @@ export function CatalogClient({
                   }}
                 />
               ))}
+
+              {/* 4th Editorial Slot: Build Your Ritual -> /quiz (matches mobile & keeps identical 4-col card size) */}
+              <ComingSoonTile lang={lang} variant="sets" />
             </div>
           ) : filteredProducts.length === 0 ? (
             <div className="mt-12 rounded-none border border-line bg-surface p-10 text-center sm:p-14">

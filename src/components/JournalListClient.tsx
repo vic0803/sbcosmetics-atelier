@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight, Search, Sparkles, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Search, Sparkles } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -114,9 +114,10 @@ export function JournalListClient({
   const displayed = filtered.slice(0, visibleLimit);
   const hasMore = filtered.length > visibleLimit;
 
-  // Editorial magazine hierarchy when not searching:
-  // 1 Lead Cover Spread + 2 Featured Pair + Compact Archive Index (scales smoothly to 50+ articles)
-  const useEditorialHierarchy = !isSearching && displayed.length >= 3;
+  // Editorial magazine hierarchy ONLY on "All" (not searching):
+  // All filtered categories & search use the unified numbered Archive Index (zero layout jumping)
+  const useEditorialHierarchy =
+    effectiveCat === "all" && !isSearching && displayed.length >= 3;
   const leadArticle = useEditorialHierarchy ? displayed[0] : null;
   const featuredPair = useEditorialHierarchy ? displayed.slice(1, 3) : [];
   const archiveRows = useEditorialHierarchy ? displayed.slice(3) : displayed;
@@ -151,120 +152,111 @@ export function JournalListClient({
               <span className="h-[1.5px] w-5 bg-accent" aria-hidden="true" />
               <span>{t("home.journalEyebrow")}</span>
             </p>
-            <span className="hidden text-[11px] font-medium tracking-[0.18em] text-muted uppercase tabular-nums sm:inline">
+            <span className="hidden text-xs font-medium tracking-[0.18em] text-muted uppercase tabular-nums sm:inline">
               {String(articles.length).padStart(2, "0")}{" "}
               {lang === "uk" ? "ПУБЛІКАЦІЙ · ЛЬВІВ" : "ESSAYS · LVIV"}
             </span>
           </motion.div>
           <MastheadRule delay={0.04} />
 
-          {/* Masthead Title + Editorial Description */}
-          <div className="mt-7 grid gap-6 pb-8 sm:mt-9 sm:pb-10 lg:grid-cols-12 lg:items-end lg:gap-12">
-            <h1 className="font-display text-3xl leading-[1.04] font-bold tracking-[-0.025em] text-ink uppercase sm:text-5xl lg:col-span-7 lg:text-[3.75rem] xl:text-[4.25rem]">
+          {/* Compact Single-Line Masthead Title + Subtitle underneath (matching Catalog, Quiz & Atelier) */}
+          <div className="mt-4 pb-3 sm:mt-5 sm:pb-4">
+            <h1 className="font-display text-3xl leading-[1.04] font-bold tracking-[-0.025em] text-ink uppercase sm:text-5xl lg:whitespace-nowrap lg:text-[3.25rem] xl:text-[3.75rem]">
               <CurtainReveal delay={0.08}>{t("home.journalTitle")}</CurtainReveal>
             </h1>
             <motion.p
               initial={{ clipPath: "inset(0 100% 0 0)", opacity: 0.2 }}
               animate={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
-              transition={{ duration: 0.9, delay: 0.18, ease: LUXURY_EASE }}
-              className="text-sm leading-relaxed text-ink-soft/80 sm:text-base lg:col-span-5 lg:pb-1 lg:text-[17px]"
+              transition={{ duration: 0.9, delay: 0.16, ease: LUXURY_EASE }}
+              className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-soft/80 sm:text-base"
             >
               {lang === "uk"
                 ? "Нотатки технолога про біохімію інгредієнтів, відновлення бар'єру шкіри, ботанічні традиції та усвідомлені щоденні ритуали."
                 : "Technologist notes on ingredient science, skin barrier repair, botanical heritage, and unhurried daily skincare rituals."}
             </motion.p>
           </div>
-          <MastheadRule delay={0.14} />
 
-          {/* Scalable Navigation Bar: Underline Categories + Minimalist Inline Search */}
-          <div className="flex flex-col justify-between gap-4 border-b border-line lg:flex-row lg:items-center">
+          {/* Scalable Navigation Bar: Identical Catalog-style spring underline tabs + Minimalist Inline Search */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.06, ease: LUXURY_EASE }}
+            className="mt-1 flex flex-col justify-between gap-4 md:mt-2 lg:flex-row lg:items-center"
+          >
             <div
               role="tablist"
               aria-label={lang === "uk" ? "Рубрики журналу" : "Journal sections"}
-              className="no-scrollbar flex items-center gap-6 overflow-x-auto sm:gap-8"
+              className="no-scrollbar -mx-4 flex items-center gap-5 overflow-x-auto px-4 sm:-mx-8 sm:px-8 md:mx-0 md:gap-7 md:overflow-visible md:px-0"
             >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={effectiveCat === "all"}
-                onClick={() => handleSelectCat("all")}
-                className={`relative shrink-0 py-4 text-xs font-semibold tracking-[0.16em] uppercase transition-colors ${
-                  effectiveCat === "all"
-                    ? "text-ink"
-                    : "text-muted hover:text-ink"
-                }`}
-              >
-                <span>{t("common.all")}</span>
-                <span className="ml-2 text-[10px] text-accent tabular-nums">
-                  {String(articles.length).padStart(2, "0")}
-                </span>
-                {effectiveCat === "all" && (
-                  <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#7CCBE0]" />
-                )}
-              </button>
-
-              {categories.map((cat) => {
-                const count = articles.filter((a) => a.category[lang] === cat).length;
-                const isSelected = effectiveCat === cat;
+              {[
+                { key: "all", label: t("common.all"), count: articles.length },
+                ...categories.map((cat) => ({
+                  key: cat,
+                  label: cat,
+                  count: articles.filter((a) => a.category[lang] === cat).length,
+                })),
+              ].map((tab) => {
+                const active = effectiveCat === tab.key;
                 return (
                   <button
-                    key={cat}
+                    key={tab.key}
                     type="button"
                     role="tab"
-                    aria-selected={isSelected}
-                    onClick={() => handleSelectCat(cat)}
-                    className={`relative shrink-0 py-4 text-xs font-semibold tracking-[0.16em] uppercase transition-colors ${
-                      isSelected ? "text-ink" : "text-muted hover:text-ink"
+                    aria-selected={active}
+                    onClick={() => handleSelectCat(tab.key)}
+                    className={`relative inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-1.5 text-xs font-bold tracking-[0.14em] uppercase transition-colors md:text-[0.8125rem] xl:text-sm ${
+                      active ? "text-ink" : "text-ink-soft/55 hover:text-ink"
                     }`}
                   >
-                    <span>{cat}</span>
-                    <span className="ml-2 text-[10px] text-accent tabular-nums">
-                      {String(count).padStart(2, "0")}
+                    <span>{tab.label}</span>
+                    <span
+                      className={`text-[10px] font-semibold tabular-nums transition-colors ${
+                        active ? "text-accent" : "text-muted/70"
+                      }`}
+                    >
+                      {tab.count}
                     </span>
-                    {isSelected && (
-                      <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#7CCBE0]" />
+                    {active && (
+                      <motion.span
+                        layoutId="journal-filter-underline"
+                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                        className="absolute inset-x-0 bottom-0 h-[2px] rounded-none bg-accent"
+                      />
                     )}
                   </button>
                 );
               })}
             </div>
 
-            {/* Minimalist architectural search field (ready for 10..50+ essays) */}
+            {/* Minimalist architectural search field (bottom underline on hover/focus, zero box outline) */}
             <div className="relative flex items-center border-t border-line py-3 lg:w-72 lg:border-t-0 lg:border-l lg:py-0 lg:pl-5">
-              <Search
-                className="h-3.5 w-3.5 shrink-0 text-muted"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setVisibleLimit(INITIAL_VISIBLE_COUNT);
-                }}
-                placeholder={
-                  lang === "uk"
-                    ? "Пошук за темою чи активом..."
-                    : "Search essays or actives..."
-                }
-                aria-label={
-                  lang === "uk" ? "Пошук по журналу" : "Search journal essays"
-                }
-                className="w-full bg-transparent px-2.5 py-1 text-xs tracking-[0.04em] text-ink placeholder:text-muted/70"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  aria-label={lang === "uk" ? "Очистити пошук" : "Clear search"}
-                  className="text-muted transition-colors hover:text-ink"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
+              <div className="flex w-full items-center border-b-[1.5px] border-transparent py-1.5 transition-colors hover:border-line-strong focus-within:border-accent">
+                <Search
+                  className="h-3.5 w-3.5 shrink-0 text-muted transition-colors"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <input
+                  type="text"
+                  inputMode="search"
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setVisibleLimit(INITIAL_VISIBLE_COUNT);
+                  }}
+                  placeholder={
+                    lang === "uk"
+                      ? "Пошук за темою чи активом..."
+                      : "Search essays or actives..."
+                  }
+                  aria-label={
+                    lang === "uk" ? "Пошук по журналу" : "Search journal essays"
+                  }
+                  className="w-full bg-transparent px-2.5 text-sm tracking-[0.02em] text-ink placeholder:text-muted/70 focus:outline-none focus-visible:outline-none"
+                />
+              </div>
             </div>
-          </div>
+          </motion.div>
 
           {/* Search status strip */}
           {isSearching && (

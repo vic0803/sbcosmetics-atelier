@@ -107,7 +107,7 @@ export function SlideSheet({
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[70]">
+        <div className="fixed inset-0 z-[90]">
           {/* Backdrop */}
           <motion.div
             aria-hidden="true"
@@ -196,8 +196,8 @@ export function SlideSheet({
                 aria-label="Close"
                 className={
                   isParchment
-                    ? "-mr-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-none text-ink/70 transition-colors hover:text-ink"
-                    : "btn-tactile flex h-10 w-10 shrink-0 items-center justify-center rounded-none border border-line bg-surface-soft text-ink hover:border-ink hover:bg-ink hover:text-surface"
+                    ? "-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-none text-ink/70 transition-colors hover:text-ink"
+                    : "btn-tactile flex h-11 w-11 shrink-0 items-center justify-center rounded-none border border-line bg-surface-soft text-ink hover:border-ink hover:bg-ink hover:text-surface"
                 }
               >
                 <X className="h-4 w-4" strokeWidth={1.7} />

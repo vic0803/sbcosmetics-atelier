@@ -394,21 +394,21 @@ export function CartDrawer() {
                           type="button"
                           onClick={() => removeCartItem("bundle", bundle.id, 0)}
                           aria-label={t("cart.removeItem")}
-                          className="-mr-1.5 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-none text-muted/70 transition-colors hover:text-ink"
+                          className="-mr-2.5 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-none text-muted/70 transition-colors hover:text-ink"
                         >
-                          <X className="h-3.5 w-3.5" strokeWidth={1.7} />
+                          <X className="h-4 w-4" strokeWidth={1.7} />
                         </button>
                       </div>
 
                       <div className="mt-auto flex items-end justify-between gap-3 pt-4">
-                        <div className="-ml-2 inline-flex items-center gap-0.5">
+                        <div className="-ml-2.5 inline-flex items-center">
                           <button
                             type="button"
                             onClick={() =>
                               updateCartQty("bundle", bundle.id, 0, -1)
                             }
                             aria-label="Decrease quantity"
-                            className="flex h-8 w-8 items-center justify-center rounded-none text-ink/70 transition-colors hover:text-ink"
+                            className="flex h-11 w-11 items-center justify-center rounded-none text-ink/70 transition-colors hover:text-ink"
                           >
                             <Minus className="h-3.5 w-3.5" strokeWidth={1.75} />
                           </button>
@@ -421,7 +421,7 @@ export function CartDrawer() {
                               updateCartQty("bundle", bundle.id, 0, 1)
                             }
                             aria-label="Increase quantity"
-                            className="flex h-8 w-8 items-center justify-center rounded-none text-ink/70 transition-colors hover:text-ink"
+                            className="flex h-11 w-11 items-center justify-center rounded-none text-ink/70 transition-colors hover:text-ink"
                           >
                             <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
                           </button>
@@ -504,14 +504,14 @@ export function CartDrawer() {
                           )
                         }
                         aria-label={t("cart.removeItem")}
-                        className="-mr-1.5 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-none text-muted/70 transition-colors hover:text-ink"
+                        className="-mr-2.5 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-none text-muted/70 transition-colors hover:text-ink"
                       >
-                        <X className="h-3.5 w-3.5" strokeWidth={1.7} />
+                        <X className="h-4 w-4" strokeWidth={1.7} />
                       </button>
                     </div>
 
                     <div className="mt-auto flex items-end justify-between gap-3 pt-4">
-                      <div className="-ml-2 inline-flex items-center gap-0.5">
+                      <div className="-ml-2.5 inline-flex items-center">
                         <button
                           type="button"
                           onClick={() =>
@@ -523,7 +523,7 @@ export function CartDrawer() {
                             )
                           }
                           aria-label="Decrease quantity"
-                          className="flex h-8 w-8 items-center justify-center rounded-none text-ink/70 transition-colors hover:text-ink"
+                          className="flex h-11 w-11 items-center justify-center rounded-none text-ink/70 transition-colors hover:text-ink"
                         >
                           <Minus className="h-3.5 w-3.5" strokeWidth={1.75} />
                         </button>
@@ -541,7 +541,7 @@ export function CartDrawer() {
                             )
                           }
                           aria-label="Increase quantity"
-                          className="flex h-8 w-8 items-center justify-center rounded-none text-ink/70 transition-colors hover:text-ink"
+                          className="flex h-11 w-11 items-center justify-center rounded-none text-ink/70 transition-colors hover:text-ink"
                         >
                           <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
                         </button>

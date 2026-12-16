@@ -71,6 +71,9 @@ export function AppShell({
   announcement?: AnnouncementBarConfig;
 }) {
   const pathname = usePathname();
+  const { activeOverlay } = useStore();
+  const isOverlayOpen = activeOverlay !== null;
+
   if (pathname?.startsWith("/admin")) {
     return (
       <MotionConfig reducedMotion="user">
@@ -81,19 +84,21 @@ export function AppShell({
 
   return (
     <MotionConfig reducedMotion="user">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-none focus:bg-ink focus:px-4 focus:py-2.5 focus:text-xs focus:font-bold focus:tracking-[0.14em] focus:text-pearl focus:uppercase focus:shadow-lg"
-      >
-        Skip to main content
-      </a>
-      <ScrollProgressBar />
-      <Header announcement={announcement} />
-      <div className="grid min-h-screen grid-cols-1 grid-rows-[1fr_auto]">
-        <main id="main-content" tabIndex={-1} className="min-w-0 outline-none">
-          {children}
-        </main>
-        <Footer />
+      <div inert={isOverlayOpen}>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-none focus:bg-ink focus:px-4 focus:py-2.5 focus:text-xs focus:font-bold focus:tracking-[0.14em] focus:text-pearl focus:uppercase focus:shadow-lg"
+        >
+          Skip to main content
+        </a>
+        <ScrollProgressBar />
+        <Header announcement={announcement} />
+        <div className="grid min-h-screen grid-cols-1 grid-rows-[1fr_auto]">
+          <main id="main-content" tabIndex={-1} className="min-w-0 outline-none">
+            {children}
+          </main>
+          <Footer />
+        </div>
       </div>
       <MobileBottomBar />
       <LazyDrawers />

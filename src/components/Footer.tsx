@@ -12,7 +12,7 @@ export function Footer() {
     <footer
       data-header-theme="navy"
       data-hide-mobile-header="true"
-      className="flex min-h-[100svh] flex-col border-t border-pearl/10 bg-ink pb-[calc(56px+env(safe-area-inset-bottom,0px))] text-pearl lg:block lg:min-h-0 lg:pb-0"
+      className="cv-auto flex min-h-[100svh] flex-col border-t border-pearl/10 bg-ink pb-[calc(56px+env(safe-area-inset-bottom,0px))] text-pearl lg:block lg:min-h-0 lg:pb-0"
     >
       <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between px-8 pt-8 pb-7 sm:px-10 lg:block lg:px-12 lg:pt-16 lg:pb-12">
         <div>
@@ -53,11 +53,19 @@ export function Footer() {
               <img
                 src={assetPath("/assets/logo/monogram-white.png")}
                 alt="Sophie Bilynska Monogram"
+                width={172}
+                height={172}
+                loading="lazy"
+                decoding="async"
                 className="h-[172px] w-[172px] shrink-0 object-contain transition-transform duration-300 group-hover:scale-105 sm:h-36 sm:w-36 lg:h-36 lg:w-36"
               />
               <img
                 src={assetPath("/assets/logo/wordmark-white.png")}
                 alt="Sophie Bilynska Cosmetics"
+                width={618}
+                height={144}
+                loading="lazy"
+                decoding="async"
                 className="h-20 w-auto max-w-[82vw] object-contain sm:h-24 sm:max-w-none lg:h-32 xl:h-36"
               />
             </Link>

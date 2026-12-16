@@ -33,15 +33,15 @@ export function QuizPageClient() {
                 : "Atelier Consultation · Skin Ritual"}
             </span>
           </p>
-          <span className="hidden text-[11px] font-medium tracking-[0.18em] text-muted uppercase tabular-nums sm:inline">
+          <span className="hidden text-xs font-medium tracking-[0.18em] text-muted uppercase tabular-nums sm:inline">
             {lang === "uk" ? "04 ПАРАМЕТРИ · ЛЬВІВ" : "04 PARAMETERS · LVIV"}
           </span>
         </motion.div>
         <MastheadRule delay={0.04} />
 
-        {/* Monumental Display Headline + Description */}
-        <div className="mt-7 grid gap-6 pb-8 sm:mt-9 sm:pb-10 lg:grid-cols-12 lg:items-end lg:gap-12">
-          <h1 className="font-display text-3xl leading-[1.04] font-bold tracking-[-0.025em] text-ink uppercase sm:text-5xl lg:col-span-7 lg:text-[3.75rem] xl:text-[4.25rem]">
+        {/* Compact Single-Line Display Headline + Subtitle underneath (matching Catalog masthead) */}
+        <div className="mt-4 pb-2 sm:mt-5 sm:pb-3">
+          <h1 className="font-display text-3xl leading-[1.04] font-bold tracking-[-0.025em] text-ink uppercase sm:text-5xl lg:whitespace-nowrap lg:text-[3.5rem] xl:text-[4rem]">
             <CurtainReveal delay={0.08}>
               {lang === "uk"
                 ? "Персональний Skin Ritual"
@@ -52,17 +52,16 @@ export function QuizPageClient() {
           <motion.p
             initial={{ clipPath: "inset(0 100% 0 0)", opacity: 0.2 }}
             animate={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
-            transition={{ duration: 0.9, delay: 0.18, ease: LUXURY_EASE }}
-            className="text-sm leading-relaxed text-ink-soft/80 sm:text-base lg:col-span-5 lg:text-[17px]"
+            transition={{ duration: 0.9, delay: 0.16, ease: LUXURY_EASE }}
+            className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft/80 sm:text-base"
           >
             {lang === "uk"
               ? "Чотири точні параметри шкіри — і ми зберемо узгоджену формулу догляду Sophie Bilynska без зайвих кроків."
               : "Four precise skin parameters to compose a calibrated Sophie Bilynska routine with zero guesswork."}
           </motion.p>
         </div>
-        <MastheadRule delay={0.14} />
 
-        <div className="mt-8 sm:mt-10">
+        <div className="mt-6 sm:mt-7">
           <RitualQuizWidget />
         </div>
       </div>

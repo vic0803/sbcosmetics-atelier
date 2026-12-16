@@ -13,7 +13,8 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ["lucide-react", "motion/react"],
   },
   images: {
-    unoptimized: true,
+    unoptimized: isGithubPages,
+    formats: ["image/avif", "image/webp"],
   },
 };
 
