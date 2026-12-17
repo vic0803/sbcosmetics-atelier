@@ -759,10 +759,10 @@ export function HomeClient({
       <section
         ref={heroSectionRef}
         data-header-theme="hero"
-        className="sticky top-0 z-0 h-[100lvh] min-h-[580px] overflow-hidden bg-paper lg:top-[min(0px,calc(100svh-680px))] lg:h-[100svh] lg:min-h-[680px]"
+        className="sticky top-0 z-0 h-[100lvh] min-h-[max(580px,100dvh)] overflow-hidden bg-paper lg:top-[min(0px,calc(100svh-680px))] lg:h-[100svh] lg:min-h-[680px]"
       >
-          {/* Single responsive Sculptural -> Living Portrait (mobile portrait + desktop 16:9 via <picture>) */}
-          <div className="pointer-events-auto absolute inset-0 overflow-hidden">
+          {/* Single responsive Sculptural -> Living Portrait (isolated in z-0 so WebGL canvas stays strictly behind veil & copy) */}
+          <div className="pointer-events-auto absolute inset-0 z-0 overflow-hidden">
             <SilkVeilHero
               src={assetPath("/assets/hero/hero-sculpture.jpg")}
               desktopSrc={assetPath("/assets/hero/hero-sculpture-wide.jpg")}
@@ -783,12 +783,6 @@ export function HomeClient({
               imgClassName="object-cover object-[22%_42%] lg:object-right"
             />
           </div>
-
-        {/* Mobile-only subtle porcelain scrim under copy so outline headline & secondary CTA stay legible over skin highlights */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[4] bg-gradient-to-b from-paper/55 via-paper/28 to-paper/70 lg:hidden"
-        />
 
         {/* Soft ink veil deepens the portrait as the next section slides over the sticky hero */}
         <motion.div
