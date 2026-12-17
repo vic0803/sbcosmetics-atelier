@@ -434,8 +434,10 @@ export function HomeClient({
     return () => window.cancelAnimationFrame(raf);
   }, [hydrated, lang]);
 
-  // Act 1: Hero ref for scroll-driven silk organza sweep
+  // Act 1: Hero & runway refs for scroll-driven silk organza sweep (stable against mobile URL-bar resize)
   const heroSectionRef = useRef<HTMLElement | null>(null);
+  const heroRunwayRef = useRef<HTMLDivElement | null>(null);
+  const stableViewportRef = useRef<{ width: number; height: number }>({ width: 0, height: 0 });
 
   // Act 1: Sticky hero exit choreography (0 = hero fully visible, 1 = next section covers it)
   const prefersReducedMotion = useReducedMotion();
@@ -448,9 +450,21 @@ export function HomeClient({
   // - 10px -> 0.62*vh: stone sculpture comes alive from fingertips (heroReveal 0 -> 1) while pinned
   // - 0.65*vh -> 1.65*vh: Act 2 slides over the now-living hero (heroExit 0 -> 1)
   const HERO_RUNWAY_RATIO = 0.65;
+  const getStableVh = () => {
+    const w = window.innerWidth || 1;
+    const h = window.innerHeight || 1;
+    // Ignore mobile browser URL-bar height changes (width unchanged) so runwayPx & mobileExitLift never jump mid-scroll
+    if (
+      stableViewportRef.current.height === 0 ||
+      Math.abs(w - stableViewportRef.current.width) > 1
+    ) {
+      stableViewportRef.current = { width: w, height: h };
+    }
+    return stableViewportRef.current.height;
+  };
   const syncHeroScroll = (y: number) => {
-    const vh = window.innerHeight || 1;
-    const runwayPx = vh * HERO_RUNWAY_RATIO;
+    const vh = getStableVh();
+    const runwayPx = heroRunwayRef.current?.offsetHeight || vh * HERO_RUNWAY_RATIO;
     const revealSpan = Math.max(1, runwayPx - 10);
     heroReveal.set(Math.min(1, Math.max(0, (y - 10) / revealSpan)));
 
@@ -745,7 +759,7 @@ export function HomeClient({
       <section
         ref={heroSectionRef}
         data-header-theme="hero"
-        className="sticky top-0 z-0 h-[100dvh] min-h-[580px] overflow-hidden bg-paper lg:top-[min(0px,calc(100svh-680px))] lg:h-[100svh] lg:min-h-[680px]"
+        className="sticky top-0 z-0 h-[100lvh] min-h-[580px] overflow-hidden bg-paper lg:top-[min(0px,calc(100svh-680px))] lg:h-[100svh] lg:min-h-[680px]"
       >
           {/* Single responsive Sculptural -> Living Portrait (mobile portrait + desktop 16:9 via <picture>) */}
           <div className="pointer-events-auto absolute inset-0 overflow-hidden">
@@ -783,7 +797,7 @@ export function HomeClient({
           className="pointer-events-none absolute inset-0 z-[5] bg-ink"
         />
 
-        <div className="pointer-events-none relative z-10 flex h-full w-full flex-col lg:grid lg:grid-cols-12">
+        <div className="pointer-events-none relative z-10 flex h-[100svh] w-full flex-col lg:grid lg:h-full lg:grid-cols-12">
           {/* Copy Column: Mobile = centered eyebrow + left-edge title + centered CTAs; Desktop = flush-aligned to the "S" of SOPHIE BILYNSKA (lg: 32+32+10=74px, xl: 40+32+10=82px) */}
           <div className="pointer-events-auto relative z-10 flex h-full min-h-0 flex-col justify-between px-5 pb-[calc(84px+env(safe-area-inset-bottom,0px))] pt-[calc(100px+env(safe-area-inset-top,0px))] text-ink sm:px-8 lg:col-span-6 lg:items-start lg:pb-6 lg:pl-[74px] lg:pr-4 lg:pt-[112px] xl:pl-[82px] 2xl:pb-10 2xl:pt-[136px]">
             {/* Mobile-only top masthead eyebrow centered cleanly beneath the header */}
@@ -946,7 +960,12 @@ export function HomeClient({
       </section>
 
       {/* 65svh transparent scroll runway: holds sticky Hero pinned while scroll scrubs stone -> living skin before Act 2 slides up */}
-      <div aria-hidden="true" data-header-theme="hero" className="pointer-events-none h-[65svh]" />
+      <div
+        ref={heroRunwayRef}
+        aria-hidden="true"
+        data-header-theme="hero"
+        className="pointer-events-none h-[65svh]"
+      />
 
       {/* Everything after the hero rides on an isolated opaque layer (no CSS transform so fixed window apertures pin to the viewport) */}
       <div className="relative z-10 isolate bg-[#f4efe8]">
@@ -1493,7 +1512,7 @@ export function HomeClient({
                   </span>
                 </div>
 
-                {/* Bottom title + crisp 40x40 square arrow button */}
+                {/* Bottom title + subtle bare aqua arrow (whole tile is the link, no square button box) */}
                 <div className="relative z-10 mt-auto flex items-end justify-between gap-3 p-4 sm:p-5 lg:p-6">
                   <div className="min-w-0">
                     <h3
@@ -1506,12 +1525,11 @@ export function HomeClient({
                     </p>
                   </div>
 
-                  <span
+                  <ArrowUpRight
                     aria-hidden="true"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-none bg-surface text-ink transition-colors duration-300 group-hover:bg-accent"
-                  >
-                    <ArrowUpRight className="h-[18px] w-[18px]" strokeWidth={1.9} />
-                  </span>
+                    className="mb-0.5 h-5 w-5 shrink-0 text-[#7CCBE0] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    strokeWidth={1.8}
+                  />
                 </div>
               </Link>
             ))}

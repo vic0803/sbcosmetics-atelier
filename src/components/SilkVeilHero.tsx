@@ -286,12 +286,9 @@ void main() {
     glowAdd += shim.rgb;
   }
 
-  // Blend living photo onto stone photo, then add localized warm transition light
+  // Blend living photo onto stone photo in the exact same WebGL UV space (alpha = 1.0 eliminates any DOM/canvas ghosting)
   vec3 finalRgb = mix(stoneCol, livingCol, reveal) + glowAdd;
-  // Only paint where reveal > 0 or glow > 0; at t=0 canvas is fully transparent over crisp stone <img>
-  float activeAlpha = clamp(max(reveal, clamp(length(glowAdd) * 3.5, 0.0, 1.0)), 0.0, 1.0);
-
-  gl_FragColor = vec4(finalRgb * activeAlpha, activeAlpha);
+  gl_FragColor = vec4(finalRgb, 1.0);
 }
 `;
 
@@ -546,18 +543,16 @@ export function SilkVeilHero({
       kickIfReady();
     };
 
-    // Reuse the already-rendered LCP <img> for TEXTURE0 when available to avoid a duplicate network fetch
+    // Reuse the already-rendered LCP <img> for TEXTURE0 only when its resolved currentSrc matches activeSrc
     const domImg = baseImgRef.current;
-    let detachDomLoad: (() => void) | null = null;
-    if (domImg && domImg.complete && domImg.naturalWidth > 0) {
+    const domMatchesActive =
+      Boolean(domImg) &&
+      domImg!.complete &&
+      domImg!.naturalWidth > 0 &&
+      domImg!.currentSrc.endsWith(activeSrc);
+
+    if (domMatchesActive && domImg) {
       void uploadImageElement(domImg, stoneTex, gl.TEXTURE0, maxTexW, onStoneDone);
-    } else if (domImg) {
-      const onDomLoad = () => {
-        detachDomLoad = null;
-        void uploadImageElement(domImg, stoneTex, gl.TEXTURE0, maxTexW, onStoneDone);
-      };
-      domImg.addEventListener("load", onDomLoad, { once: true });
-      detachDomLoad = () => domImg.removeEventListener("load", onDomLoad);
     } else {
       uploadImage(activeSrc, stoneTex, gl.TEXTURE0, maxTexW, onStoneDone);
     }
@@ -643,8 +638,8 @@ export function SilkVeilHero({
         canvas.width = w;
         canvas.height = h;
         gl.viewport(0, 0, w, h);
-        // Redraw static frame at new viewport size when idle
-        if (settled || (isScrollScrub && stoneReady && livingReady && !rafId)) {
+        // Always redraw synchronously after resizing the WebGL framebuffer so it never flashes blank mid-scroll
+        if (stoneReady && livingReady) {
           drawFrame(performance.now());
         }
       }
@@ -732,7 +727,6 @@ export function SilkVeilHero({
 
     return () => {
       disposed = true;
-      detachDomLoad?.();
       wakeRenderRef.current = null;
       cancelAnimationFrame(rafId);
       if (resizeRaf) cancelAnimationFrame(resizeRaf);
