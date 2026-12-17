@@ -139,7 +139,7 @@ export function ProductCard({
           {/* Category / Step Eyebrow (expands smoothly above title on desktop hover/focus) */}
           <div className="grid grid-rows-[1fr] transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:grid-rows-[0fr] lg:opacity-0 lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100 lg:group-focus-within:grid-rows-[1fr] lg:group-focus-within:opacity-100">
             <div className="overflow-hidden">
-              <p className="mb-1.5 truncate text-[11px] font-semibold tracking-[0.16em] text-accent uppercase lg:text-xs">
+              <p className="mb-1.5 truncate text-xs font-semibold tracking-[0.14em] text-accent uppercase">
                 {CATEGORY_RITUAL_LABEL[product.category][lang]}
                 {!showTypeAtRest && product.variants[0]
                   ? ` · ${product.variants[0].label[lang]}`
@@ -325,7 +325,7 @@ export function ProductCard({
 
       {/* Product Typography (100% Crisp Futura PT) */}
       <div className="flex flex-1 flex-col pt-3 sm:pt-4">
-        <div className="flex items-center justify-between gap-2 text-[10px] font-semibold tracking-[0.12em] uppercase sm:text-[11px]">
+        <div className="flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.1em] uppercase">
           <span className={`truncate ${dark ? "text-accent" : "text-accent"}`}>
             {CATEGORY_RITUAL_LABEL[product.category][lang]}
           </span>
@@ -362,7 +362,7 @@ export function ProductCard({
             <Price value={product.price} lang={lang} />
           </span>
           <span
-            className={`hidden text-[11px] font-semibold opacity-0 transition-opacity group-hover:opacity-100 lg:inline ${
+            className={`hidden text-xs font-semibold opacity-0 transition-opacity group-hover:opacity-100 lg:inline ${
               dark ? "text-accent" : "text-accent"
             }`}
           >

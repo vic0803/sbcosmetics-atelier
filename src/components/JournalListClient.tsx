@@ -4,11 +4,7 @@ import { ArrowRight, ArrowUpRight, Search, Sparkles } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import {
-  CurtainReveal,
-  LUXURY_EASE,
-  MastheadRule,
-} from "@/components/MotionPrimitives";
+import { CurtainReveal, LUXURY_EASE } from "@/components/MotionPrimitives";
 import { useStore } from "@/context/StoreContext";
 import { JOURNAL_ARTICLES, type JournalArticle } from "@/data/journal";
 
@@ -138,29 +134,11 @@ export function JournalListClient({
          ================================================================ */}
       <section
         data-header-theme="parchment"
-        className="bg-parchment pt-[108px] pb-10 sm:pb-16 lg:pt-[148px] lg:pb-24"
+        className="bg-parchment pt-[104px] pb-10 sm:pb-16 lg:pt-[124px] lg:pb-24"
       >
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-          {/* Top Publication Masthead Strip */}
-          <motion.div
-            initial={{ clipPath: "inset(0 100% 0 0)", opacity: 0.2 }}
-            animate={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
-            transition={{ duration: 0.85, ease: LUXURY_EASE }}
-            className="flex items-center justify-between gap-4 pb-4"
-          >
-            <p className="eyebrow inline-flex items-center gap-2.5 text-accent">
-              <span className="h-[1.5px] w-5 bg-accent" aria-hidden="true" />
-              <span>{t("home.journalEyebrow")}</span>
-            </p>
-            <span className="hidden text-xs font-medium tracking-[0.18em] text-muted uppercase tabular-nums sm:inline">
-              {String(articles.length).padStart(2, "0")}{" "}
-              {lang === "uk" ? "ПУБЛІКАЦІЙ · ЛЬВІВ" : "ESSAYS · LVIV"}
-            </span>
-          </motion.div>
-          <MastheadRule delay={0.04} />
-
           {/* Compact Single-Line Masthead Title + Subtitle underneath (matching Catalog, Quiz & Atelier) */}
-          <div className="mt-4 pb-3 sm:mt-5 sm:pb-4">
+          <div className="pb-3 sm:pb-4">
             <h1 className="font-display text-3xl leading-[1.04] font-bold tracking-[-0.025em] text-ink uppercase sm:text-5xl lg:whitespace-nowrap lg:text-[3.25rem] xl:text-[3.75rem]">
               <CurtainReveal delay={0.08}>{t("home.journalTitle")}</CurtainReveal>
             </h1>

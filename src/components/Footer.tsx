@@ -1,12 +1,15 @@
 "use client";
 
-import { Instagram, Mail, Phone, Send } from "lucide-react";
+import { Instagram, Mail, MessageSquare, Phone, Send } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
+import { ContactModal } from "@/components/ContactModal";
 import { useStore } from "@/context/StoreContext";
 import { assetPath } from "@/lib/assets";
 
 export function Footer() {
   const { t, lang, openOverlay } = useStore();
+  const [contactOpen, setContactOpen] = useState(false);
 
   return (
     <footer
@@ -122,11 +125,6 @@ export function Footer() {
                   {t("nav.journal")}
                 </Link>
               </li>
-              <li>
-                <Link href="/contacts" className="hover:text-pearl">
-                  {t("nav.contacts")}
-                </Link>
-              </li>
             </ul>
           </div>
 
@@ -204,21 +202,37 @@ export function Footer() {
                   sb.cosm@gmail.com
                 </a>
               </li>
+              <li className="pt-1">
+                <button
+                  type="button"
+                  onClick={() => setContactOpen(true)}
+                  className="group inline-flex items-center gap-2 text-accent transition-colors hover:text-pearl"
+                >
+                  <MessageSquare
+                    className="h-4 w-4 shrink-0"
+                    strokeWidth={1.7}
+                  />
+                  <span className="border-b border-accent/55 pb-0.5 group-hover:border-pearl">
+                    {lang === "uk" ? "Напишіть нам" : "Write to Us"}
+                  </span>
+                </button>
+              </li>
             </ul>
           </div>
         </div>
 
         {/* Bottom Strip: Working Hours (single line) & Copyright */}
-        <div className="mt-3 flex flex-col items-start justify-between gap-1 border-t border-pearl/10 pt-3 text-xs text-pearl/55 sm:flex-row sm:items-center lg:mt-12 lg:gap-1.5 lg:pt-6">
-          <p className="text-[11px] tracking-[0.04em] text-pearl/70 sm:text-xs">
+        <div className="mt-3 flex flex-col items-start justify-between gap-1 border-t border-pearl/10 pt-3 text-xs text-pearl/60 sm:flex-row sm:items-center lg:mt-12 lg:gap-1.5 lg:pt-6">
+          <p className="text-xs tracking-[0.04em] text-pearl/75">
             {t("footer.hours")}
           </p>
-          <p className="text-[11px] text-pearl/50 sm:text-xs">
+          <p className="text-xs text-pearl/60">
             © {new Date().getFullYear()} Sophie Bilynska Cosmetics®.{" "}
             {t("footer.rights")}
           </p>
         </div>
       </div>
+      <ContactModal open={contactOpen} onClose={() => setContactOpen(false)} />
     </footer>
   );
 }

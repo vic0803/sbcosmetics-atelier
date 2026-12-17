@@ -296,7 +296,7 @@ export function Header({
                     <Link
                       href={item.href}
                       prefetch={true}
-                      className={`relative whitespace-nowrap py-2 text-[0.8125rem] font-semibold tracking-[0.09em] uppercase transition-colors xl:text-sm xl:tracking-[0.1em] ${
+                      className={`relative whitespace-nowrap py-2 text-[0.8125rem] font-semibold tracking-[0.09em] uppercase transition-colors xl:text-[0.875rem] xl:tracking-[0.1em] ${
                         active
                           ? "text-accent"
                           : isDarkTheme

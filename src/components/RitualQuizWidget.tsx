@@ -516,19 +516,6 @@ export function RitualQuizWidget() {
   return (
     <div className="w-full @container">
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-0">
-        {/* Desktop centering spacer: shrinks smoothly as Left Column compresses left, expands back on Reset */}
-        <div
-          aria-hidden="true"
-          className={`hidden shrink-0 lg:block ${
-            widthTransitionReady
-              ? "lg:transition-[width] lg:duration-[900ms] lg:ease-[cubic-bezier(0.22,1,0.36,1)]"
-              : ""
-          }`}
-          style={{
-            width: complete ? "0px" : "max(0px, calc((100% - 768px) / 2))",
-          }}
-        />
-
         {/* LEFT COLUMN (z-20 opaque bg-parchment cover so right drawer emerges from behind it and never overlaps it on Reset) */}
         <motion.div
           key="quiz-left-column"
@@ -546,16 +533,16 @@ export function RitualQuizWidget() {
           } ${
             complete
               ? "lg:sticky lg:top-28 lg:w-[34%]"
-              : "mx-auto max-w-3xl lg:mx-0 lg:max-w-none lg:w-[min(100%,768px)]"
+              : "w-full lg:w-full"
           }`}
         >
           {/* Progress & Reset bar */}
-          <div className="mb-5">
+          <div className="mb-2">
             <motion.div
               initial={!restoredCompleted ? { opacity: 0, y: 8 } : false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.18, ease: LUXURY_EASE }}
-              className="flex items-center justify-between gap-4 text-[11px] font-semibold tracking-[0.16em] text-muted uppercase"
+              className="flex items-center justify-between gap-4 text-sm font-semibold tracking-[0.12em] text-ink/80 uppercase sm:text-base"
             >
               <span>
                 {complete
@@ -572,13 +559,13 @@ export function RitualQuizWidget() {
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.14em] text-muted uppercase transition-colors hover:text-ink"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold tracking-[0.1em] text-ink/80 uppercase transition-colors hover:text-ink sm:text-base"
                   >
-                    <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.7} />
+                    <RotateCcw className="h-4 w-4 sm:h-4.5 sm:w-4.5" strokeWidth={1.9} />
                     <span>{lang === "uk" ? "Скинути" : "Reset"}</span>
                   </button>
                 )}
-                <span className="tabular-nums text-accent">
+                <span className="font-bold tabular-nums text-accent">
                   {Math.round(progressPct)}%
                 </span>
               </div>
@@ -604,7 +591,7 @@ export function RitualQuizWidget() {
             initial={!restoredCompleted ? { opacity: 0, y: 10 } : false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.22, ease: LUXURY_EASE }}
-            className="divide-y divide-line border-t border-b border-line bg-parchment"
+            className="divide-y divide-line bg-parchment"
           >
             <AnimatePresence initial={false}>
               {visibleSteps.map((step, index) => {
@@ -633,10 +620,10 @@ export function RitualQuizWidget() {
                     >
                       <div className="flex min-w-0 items-baseline gap-3 sm:gap-4">
                         <span
-                          className={`shrink-0 font-display text-xs font-bold tracking-[0.16em] tabular-nums ${
+                          className={`shrink-0 font-display text-base font-bold tracking-[0.12em] tabular-nums sm:text-lg ${
                             selectedOption || isOpen
                               ? "text-accent"
-                              : "text-muted/70"
+                              : "text-ink/55"
                           }`}
                         >
                           {step.number}
@@ -646,15 +633,15 @@ export function RitualQuizWidget() {
                           <p
                             className={`font-display leading-snug font-semibold tracking-[-0.01em] ${
                               complete
-                                ? "text-sm sm:text-[15px]"
-                                : "text-base sm:text-lg"
+                                ? "text-lg sm:text-[21px]"
+                                : "text-xl sm:text-[26px]"
                             } ${isOpen ? "text-ink" : "text-ink-soft"}`}
                           >
                             {step.question[lang]}
                           </p>
                           {selectedOption && !isOpen && (
                             <p
-                              className={`mt-1 text-xs font-medium text-accent ${
+                              className={`mt-1 text-base font-semibold text-accent sm:text-[18px] ${
                                 complete ? "block" : "sm:hidden"
                               }`}
                             >
@@ -666,15 +653,15 @@ export function RitualQuizWidget() {
 
                       <div className="flex shrink-0 items-center gap-3">
                         {selectedOption && !complete && (
-                          <span className="hidden bg-accent-soft px-2.5 py-1 text-[10px] font-semibold tracking-[0.12em] text-ink uppercase sm:inline-block">
+                          <span className="hidden bg-accent-soft px-3.5 py-1.5 text-sm font-semibold tracking-[0.06em] text-ink uppercase sm:inline-block sm:text-[15px]">
                             {selectedOption.label[lang]}
                           </span>
                         )}
                         <ChevronDown
-                          className={`h-4 w-4 text-muted transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:text-ink ${
+                          className={`h-5 w-5 text-ink/70 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:text-ink ${
                             isOpen ? "rotate-180 text-ink" : "rotate-0"
                           }`}
-                          strokeWidth={1.7}
+                          strokeWidth={1.9}
                         />
                       </div>
                     </button>
@@ -690,10 +677,10 @@ export function RitualQuizWidget() {
                           className="overflow-hidden"
                         >
                           <div
-                            className={`grid gap-2.5 pb-6 pt-1 ${
+                            className={`grid gap-2.5 pb-5 pt-1 ${
                               complete
-                                ? "grid-cols-1 sm:px-1.5"
-                                : `sm:gap-3 sm:px-2 ${step.colsClass}`
+                                ? "grid-cols-1"
+                                : `sm:gap-3.5 ${step.colsClass}`
                             }`}
                           >
                             {step.options.map((opt, optIdx) => {
@@ -726,30 +713,37 @@ export function RitualQuizWidget() {
                                       opt.value
                                     )
                                   }
-                                  className={`btn-tactile group/opt flex flex-col items-start rounded-none border text-left transition-colors ${
-                                    complete ? "p-3.5" : "p-5"
+                                  className={`btn-tactile group/opt relative flex flex-col items-start overflow-hidden rounded-none border-l-2 text-left transition-colors duration-300 ${
+                                    complete ? "p-4.5 sm:p-5" : "px-5 py-4 sm:px-6 sm:py-4.5"
                                   } ${
                                     selected
-                                      ? "border-ink bg-ink text-pearl hover:border-[#7CCBE0] hover:bg-[#7CCBE0] hover:text-ink"
-                                      : "border-line bg-surface text-ink hover:border-[#7CCBE0] hover:bg-[#7CCBE0] hover:text-ink"
+                                      ? "border-ink bg-ink text-pearl hover:border-[#7CCBE0] hover:text-ink"
+                                      : "border-line-strong bg-parchment text-ink hover:border-[#7CCBE0] hover:text-ink"
                                   }`}
                                 >
+                                  {/* Left-to-right glacial aqua hover sweep (retracts right-to-left on leave) */}
                                   <span
-                                    className={`font-display leading-snug font-semibold ${
-                                      complete ? "text-sm" : "text-lg"
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-0 z-0 origin-left scale-x-0 bg-[#7CCBE0] transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/opt:scale-x-100"
+                                  />
+                                  <span
+                                    className={`relative z-10 font-display leading-snug font-semibold transition-colors duration-300 ${
+                                      complete
+                                        ? "text-[21px] sm:text-[25px]"
+                                        : "text-[24px] sm:text-[30px]"
                                     }`}
                                   >
                                     {opt.label[lang]}
                                   </span>
                                   <span
-                                    className={`mt-1 leading-relaxed transition-colors ${
+                                    className={`relative z-10 mt-2 leading-snug transition-colors duration-300 ${
                                       complete
-                                        ? "text-[11px]"
-                                        : "text-xs sm:text-sm"
+                                        ? "text-[17px] sm:text-[19px]"
+                                        : "text-[18px] sm:text-[22px]"
                                     } ${
                                       selected
-                                        ? "text-pearl/75 group-hover/opt:text-ink/80"
-                                        : "text-muted group-hover/opt:text-ink/80"
+                                        ? "text-pearl/95 group-hover/opt:text-ink/90"
+                                        : "text-ink-soft group-hover/opt:text-ink/90"
                                     }`}
                                   >
                                     {opt.hint[lang]}
@@ -916,27 +910,7 @@ export function RitualQuizWidget() {
                 className="w-full lg:w-[calc(66cqw-2.5rem)]"
               >
               {/* 1. TOP DARK HALF */}
-              <div className="rounded-none border border-ink bg-ink p-4 text-pearl sm:p-7">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-none bg-[#7CCBE0] px-2.5 py-1 text-[10px] font-bold tracking-[0.14em] text-ink uppercase">
-                    <Sparkles className="h-3 w-3 shrink-0" strokeWidth={1.8} />
-                    {lang === "uk"
-                      ? "Персональний догляд"
-                      : "Personal Care"}
-                  </span>
-
-                  <button
-                    type="button"
-                    onClick={handleReset}
-                    className="inline-flex shrink-0 items-center gap-1.5 text-[10px] font-semibold tracking-[0.13em] text-pearl/75 uppercase transition-colors hover:text-[#7CCBE0] sm:text-[11px]"
-                  >
-                    <RotateCcw className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" strokeWidth={1.7} />
-                    <span>
-                      {lang === "uk" ? "Пройти заново" : "Retake Quiz"}
-                    </span>
-                  </button>
-                </div>
-
+              <div className="rounded-none border border-ink bg-ink p-4 text-pearl sm:px-6 sm:py-4 lg:px-6 lg:py-3.5">
                 {(() => {
                   const { dynamicTitle } = splitProtocolTitle(
                     recommendation.title[lang],
@@ -945,33 +919,55 @@ export function RitualQuizWidget() {
 
                   return (
                     <>
-                      <h2 className="mt-2.5 flex flex-wrap items-baseline gap-x-2 font-display text-lg leading-tight font-bold tracking-[-0.01em] uppercase sm:mt-4 sm:text-3xl">
-                        <span className="relative inline-block overflow-hidden align-bottom">
-                          <AnimatePresence initial={false}>
-                            <motion.span
-                              key={dynamicTitle}
-                              initial={{ y: "100%", opacity: 0.25 }}
-                              animate={{ y: "0%", opacity: 1 }}
-                              exit={{
-                                y: "-100%",
-                                opacity: 0.25,
-                                position: "absolute",
-                                top: 0,
-                                left: 0,
-                              }}
-                              transition={{
-                                duration: 0.62,
-                                ease: SILK_ROLL_EASE,
-                              }}
-                              className="inline-block"
-                            >
-                              {dynamicTitle}
-                            </motion.span>
-                          </AnimatePresence>
-                        </span>
-                      </h2>
+                      <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-start lg:gap-6">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-none bg-[#7CCBE0] px-2.5 py-1 text-[10px] font-bold tracking-[0.14em] text-ink uppercase">
+                            <Sparkles className="h-3 w-3 shrink-0" strokeWidth={1.8} />
+                            {lang === "uk"
+                              ? "Персональний догляд"
+                              : "Personal Care"}
+                          </span>
 
-                      <div className="relative mt-1.5 max-w-2xl overflow-hidden sm:mt-2">
+                          <button
+                            type="button"
+                            onClick={handleReset}
+                            className="inline-flex shrink-0 items-center gap-1.5 text-[10px] font-semibold tracking-[0.13em] text-pearl/75 uppercase transition-colors hover:text-[#7CCBE0] sm:text-[11px] lg:hidden"
+                          >
+                            <RotateCcw className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" strokeWidth={1.7} />
+                            <span>
+                              {lang === "uk" ? "Пройти заново" : "Retake Quiz"}
+                            </span>
+                          </button>
+                        </div>
+
+                        <h2 className="flex flex-wrap items-baseline gap-x-2 font-display text-lg leading-tight font-bold tracking-[-0.01em] uppercase sm:text-2xl lg:text-left lg:text-2xl xl:text-[26px]">
+                          <span className="relative inline-block overflow-hidden align-bottom">
+                            <AnimatePresence initial={false}>
+                              <motion.span
+                                key={dynamicTitle}
+                                initial={{ y: "100%", opacity: 0.25 }}
+                                animate={{ y: "0%", opacity: 1 }}
+                                exit={{
+                                  y: "-100%",
+                                  opacity: 0.25,
+                                  position: "absolute",
+                                  top: 0,
+                                  left: 0,
+                                }}
+                                transition={{
+                                  duration: 0.62,
+                                  ease: SILK_ROLL_EASE,
+                                }}
+                                className="inline-block"
+                              >
+                                {dynamicTitle}
+                              </motion.span>
+                            </AnimatePresence>
+                          </span>
+                        </h2>
+                      </div>
+
+                      <div className="relative mt-1.5 overflow-hidden lg:mt-2">
                         <AnimatePresence initial={false}>
                           <motion.p
                             key={recommendation.summary[lang]}
@@ -986,7 +982,7 @@ export function RitualQuizWidget() {
                               right: 0,
                             }}
                             transition={{ duration: 0.62, ease: SILK_ROLL_EASE }}
-                            className="text-xs leading-relaxed text-pearl/75 sm:text-sm"
+                            className="text-xs leading-relaxed text-pearl/80 sm:text-sm"
                           >
                             {recommendation.summary[lang]}
                           </motion.p>
@@ -1006,7 +1002,7 @@ export function RitualQuizWidget() {
                 }`}
               >
                 <div className="min-h-0 overflow-hidden">
-                  <div className="pt-2.5 pb-1.5 sm:py-5">
+                  <div className="pt-2.5 pb-1.5 sm:py-5 lg:pt-3.5 lg:pb-5">
                     <div
                       ref={carouselRef}
                       onScroll={syncCarouselState}
@@ -1036,7 +1032,7 @@ export function RitualQuizWidget() {
                             className="w-[82%] shrink-0 snap-start sm:w-[66%] md:w-[calc(50%-8px)]"
                           >
                             {/* Stationary step header pinned above the rolling card viewport */}
-                            <div className="mb-1.5 flex items-center justify-between gap-2 text-[10px] font-bold tracking-[0.16em] uppercase sm:mb-2">
+                            <div className="mb-1.5 flex items-center justify-between gap-2 text-[10px] font-semibold tracking-[0.16em] uppercase sm:mb-2 lg:mb-1.5 lg:text-[20px] lg:leading-none lg:tracking-[0.1em]">
                               <span className="text-accent">
                                 {lang === "uk"
                                   ? `Крок 0${idx + 1}`
@@ -1121,9 +1117,9 @@ export function RitualQuizWidget() {
               {/* 3. BOTTOM DARK HALF */}
               <div
                 ref={priceBarRef}
-                className="rounded-none border border-ink border-t-pearl/15 bg-ink p-4 text-pearl sm:p-7"
+                className="rounded-none border border-ink border-t-pearl/15 bg-ink px-4 py-2.5 text-pearl sm:px-6 sm:py-3.5"
               >
-                <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center sm:gap-5">
+                <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center sm:gap-5">
                   <div className="w-full sm:w-auto sm:flex-1">
                     <div className="flex w-full items-center justify-between gap-4">
                       <div className="relative overflow-hidden">
@@ -1142,24 +1138,21 @@ export function RitualQuizWidget() {
                             }}
                             transition={{ duration: 0.58, ease: SILK_ROLL_EASE }}
                           >
-                            <p className="text-[10px] font-semibold tracking-[0.16em] text-[#7CCBE0] uppercase sm:text-[11px]">
-                              {recommendation.steps.length}{" "}
-                              {lang === "uk"
-                                ? "засоби · −10% за промо SOPHIE10"
-                                : "formulas · −10% with SOPHIE10"}
-                            </p>
-                            <div className="mt-1 flex items-baseline gap-3">
-                              <span className="font-display text-2xl font-bold tabular-nums text-pearl sm:text-3xl">
+                            <div className="flex items-center gap-3">
+                              <span className="font-display text-2xl leading-none font-bold tabular-nums text-pearl sm:text-3xl">
                                 <Price
                                   value={recommendation.bundlePrice}
                                   lang={lang}
                                 />
                               </span>
-                              <span className="text-sm tabular-nums text-pearl/45 line-through">
+                              <span className="text-sm leading-none tabular-nums text-pearl/50 line-through sm:text-base">
                                 <Price
                                   value={recommendation.totalPrice}
                                   lang={lang}
                                 />
+                              </span>
+                              <span className="bg-[#7CCBE0]/18 px-2 py-0.5 text-xs font-bold tracking-[0.08em] text-[#7CCBE0] tabular-nums">
+                                −10%
                               </span>
                             </div>
                           </motion.div>

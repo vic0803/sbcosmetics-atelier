@@ -13,11 +13,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import {
-  CurtainReveal,
-  LUXURY_EASE,
-  MastheadRule,
-} from "@/components/MotionPrimitives";
+import { CurtainReveal, LUXURY_EASE } from "@/components/MotionPrimitives";
 import { useStore } from "@/context/StoreContext";
 import { assetPath } from "@/lib/assets";
 
@@ -365,28 +361,11 @@ export function AtelierClient() {
          ================================================================ */}
       <section
         data-header-theme="parchment"
-        className="bg-parchment pt-[124px] lg:pt-[148px]"
+        className="bg-parchment pt-[104px] lg:pt-[118px]"
       >
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-          {/* Top coordinate & brand eyebrow strip */}
-          <motion.div
-            initial={{ clipPath: "inset(0 100% 0 0)", opacity: 0.2 }}
-            animate={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
-            transition={{ duration: 0.85, ease: LUXURY_EASE }}
-            className="flex items-center justify-between gap-4 pb-4"
-          >
-            <p className="eyebrow inline-flex items-center gap-2.5 text-accent">
-              <span className="h-[1.5px] w-5 bg-accent" aria-hidden="true" />
-              <span>{t("home.atelierEyebrow")}</span>
-            </p>
-            <span className="hidden text-xs font-medium tracking-[0.18em] text-muted uppercase tabular-nums sm:inline">
-              49°50′N · 24°01′E · LVIV
-            </span>
-          </motion.div>
-          <MastheadRule delay={0.04} />
-
           {/* Monumental single-line display headline */}
-          <h1 className="mt-4 font-display text-3xl leading-[1.04] font-bold tracking-[-0.025em] text-ink uppercase sm:mt-5 sm:text-5xl lg:text-[3.25rem] xl:text-[3.75rem]">
+          <h1 className="font-display text-3xl leading-[1.04] font-bold tracking-[-0.025em] text-ink uppercase sm:text-5xl lg:pb-4 lg:text-[3.25rem] xl:text-[3.75rem]">
             {prefersReducedMotion ? (
               lang === "uk"
                 ? "Чесна та ботанічна косметика у Львові"
@@ -400,14 +379,14 @@ export function AtelierClient() {
             )}
           </h1>
 
-          {/* Editorial Manifesto Split: 3 Architectural Stamps + Lead Statement (borderless under H1, matching Catalog & Quiz) */}
+          {/* Mobile/tablet Editorial Manifesto Split (untouched below lg) */}
           <motion.div
             initial={{ clipPath: "inset(0 100% 0 0)", opacity: 0.2 }}
             animate={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
             transition={{ duration: 0.9, delay: 0.16, ease: LUXURY_EASE }}
-            className="grid gap-8 pt-6 pb-8 sm:pt-7 sm:pb-10 lg:grid-cols-12 lg:items-start lg:gap-12 lg:pb-12"
+            className="grid gap-8 pt-6 pb-8 sm:pt-7 sm:pb-10 lg:hidden"
           >
-            <div className="grid grid-cols-3 gap-4 lg:col-span-5 lg:gap-6">
+            <div className="grid grid-cols-3 gap-4">
               {heroFacts.map((fact) => (
                 <div key={fact.value} className="border-l border-line pl-3.5 first:border-l-0 first:pl-0">
                   <p className="font-display text-lg font-bold tracking-[0.04em] text-ink uppercase tabular-nums sm:text-xl">
@@ -420,20 +399,20 @@ export function AtelierClient() {
               ))}
             </div>
 
-            <p className="text-base leading-relaxed text-ink/82 sm:text-lg lg:col-span-7 lg:text-[1.2rem] lg:leading-[1.6]">
+            <p className="text-base leading-relaxed text-ink/82 sm:text-lg">
               {t("home.atelierBody")}
             </p>
           </motion.div>
         </div>
 
-        {/* Full-Bleed Auto-Advancing Atelier Reel */}
+        {/* Full-Bleed Auto-Advancing Atelier Reel (desktop fits 100svh with manifesto overlaid cleanly on top scrim) */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.75, delay: 0.16, ease: LUXURY_EASE }}
           onMouseEnter={() => setIsCarouselPaused(true)}
           onMouseLeave={() => setIsCarouselPaused(false)}
-          className="relative aspect-[16/10] w-full overflow-hidden rounded-none bg-ink sm:aspect-[16/9] lg:aspect-auto lg:h-[70vh] lg:min-h-[520px] lg:max-h-[760px]"
+          className="relative aspect-[16/10] w-full overflow-hidden rounded-none bg-ink sm:aspect-[16/9] lg:aspect-auto lg:h-[calc(100svh-182px)] lg:min-h-[460px] lg:max-h-[760px]"
           aria-roledescription="carousel"
           aria-label={
             lang === "uk"
@@ -457,12 +436,44 @@ export function AtelierClient() {
             />
           </AnimatePresence>
 
+          {/* Desktop-only top gradient scrim + crisp pearl-white manifesto overlay */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 z-[5] hidden h-56 bg-gradient-to-b from-ink/75 via-ink/38 to-transparent lg:block"
+          />
+          <motion.div
+            initial={{ clipPath: "inset(0 100% 0 0)", opacity: 0.2 }}
+            animate={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
+            transition={{ duration: 0.9, delay: 0.16, ease: LUXURY_EASE }}
+            className="pointer-events-none absolute inset-x-0 top-0 z-10 mx-auto hidden max-w-[1440px] grid-cols-12 items-start gap-12 px-12 pt-7 text-pearl [text-shadow:0_1px_14px_rgba(14,22,30,0.5)] lg:grid"
+          >
+            <div className="col-span-5 grid grid-cols-3 gap-6">
+              {heroFacts.map((fact) => (
+                <div
+                  key={fact.value}
+                  className="border-l border-pearl/35 pl-4 first:border-l-0 first:pl-0"
+                >
+                  <p className="font-display text-xl font-bold tracking-[0.04em] text-pearl uppercase tabular-nums">
+                    {fact.value}
+                  </p>
+                  <p className="mt-1 text-xs leading-snug text-pearl/88">
+                    {fact.label[lang]}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <p className="col-span-7 text-[1.15rem] leading-[1.55] text-pearl/95">
+              {t("home.atelierBody")}
+            </p>
+          </motion.div>
+
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-ink/80 via-ink/25 to-transparent sm:h-36" />
 
           <div className="absolute inset-x-0 bottom-0 z-10 mx-auto flex max-w-[1440px] flex-col gap-3 px-5 pb-5 sm:flex-row sm:items-end sm:justify-between sm:px-8 sm:pb-7 lg:px-12 lg:pb-8">
             <div className="flex items-center gap-3 text-pearl">
               <span className="h-[1.5px] w-5 bg-[#7CCBE0]" aria-hidden="true" />
-              <span className="text-[11px] font-semibold tracking-[0.18em] text-[#7CCBE0] uppercase tabular-nums">
+              <span className="text-[11px] font-semibold tracking-[0.18em] text-[#7CCBE0] uppercase tabular-nums lg:text-xs">
                 {ATELIER_SLIDES[activeSlide].num} / 0{ATELIER_SLIDES.length}
               </span>
               <span className="text-pearl/35" aria-hidden="true">·</span>
@@ -521,10 +532,10 @@ export function AtelierClient() {
          ================================================================ */}
       <section
         data-header-theme="parchment"
-        className="bg-parchment py-11 sm:py-16 lg:py-32"
+        className="bg-parchment py-11 sm:py-14 lg:pt-12 lg:pb-24"
       >
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-          <div className="mb-10 flex items-center justify-between gap-4 border-b border-line pb-4 sm:mb-12 lg:mb-16">
+          <div className="mb-8 flex items-center justify-between gap-4 border-b border-line pb-4 sm:mb-10 lg:mb-10">
             <p className="eyebrow inline-flex items-center gap-2.5 text-accent">
               <span className="h-[1.5px] w-5 bg-accent" aria-hidden="true" />
               <span>

@@ -12,11 +12,7 @@ import {
   useRef,
   useState,
 } from "react";
-import {
-  CurtainReveal,
-  LUXURY_EASE,
-  MastheadRule,
-} from "@/components/MotionPrimitives";
+import { CurtainReveal, LUXURY_EASE } from "@/components/MotionPrimitives";
 import { ProductCard } from "@/components/ProductCard";
 import { useStore } from "@/context/StoreContext";
 import { BUNDLES, type RitualBundle } from "@/data/bundles";
@@ -456,6 +452,7 @@ export function CatalogClient({
   const [newsletterContext, setNewsletterContext] = useState<string | undefined>(
     undefined
   );
+  const desktopGridRef = useRef<HTMLDivElement | null>(null);
 
   const openReleaseNewsletter = (label: string) => {
     setNewsletterContext(label);
@@ -468,6 +465,22 @@ export function CatalogClient({
 
   const setFilter = (next: FilterKind) => {
     setActiveFilter(next);
+    if (typeof window !== "undefined") {
+      // Sticky sidebar is pinned at top-28 (112px). If the user has already scrolled past
+      // the masthead, lock scroll right to the top of the grid so the sticky menu stays
+      // stationary and Row 1 of the new category appears flush at the top without bringing
+      // the masthead back down.
+      const gridEl = desktopGridRef.current;
+      const gridTop = gridEl
+        ? Math.max(0, gridEl.getBoundingClientRect().top + window.scrollY - 112)
+        : 0;
+      if (gridTop > 0 && window.scrollY > gridTop + 4) {
+        window.scrollTo({
+          top: gridTop,
+          behavior: "instant" as ScrollBehavior,
+        });
+      }
+    }
     const url = next === "all" ? "/catalog" : `/catalog?category=${next}`;
     startTransition(() => {
       router.replace(url, { scroll: false });
@@ -589,34 +602,10 @@ export function CatalogClient({
     );
 
   return (
-    <div data-header-theme="parchment" className="bg-parchment pt-[100px] pb-8 lg:pt-[148px] lg:pb-20">
+    <div data-header-theme="parchment" className="bg-parchment pt-[104px] pb-8 lg:pt-[124px] lg:pb-20">
       <section className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-        {/* Top Editorial Masthead Strip */}
-        <motion.div
-          initial={
-            prefersReducedMotion
-              ? false
-              : { clipPath: "inset(0 100% 0 0)", opacity: 0.2 }
-          }
-          animate={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
-          transition={{ duration: 0.85, ease: LUXURY_EASE }}
-          className="flex items-center justify-between gap-4 pb-2.5 md:pb-4"
-        >
-          <p className="eyebrow inline-flex items-center gap-2.5 text-accent">
-            <span className="h-[1.5px] w-5 bg-accent" aria-hidden="true" />
-            <span>
-              {lang === "uk" ? "Колекція формул" : "Formula Collection"}
-            </span>
-          </p>
-          <span className="hidden text-xs font-medium tracking-[0.18em] text-muted uppercase tabular-nums sm:inline">
-            {String(products.length).padStart(2, "0")}{" "}
-            {lang === "uk" ? "ФОРМУЛ · ЛЬВІВ" : "FORMULAS · LVIV"}
-          </span>
-        </motion.div>
-        <MastheadRule delay={0.04} />
-
         {/* Compact Editorial Headline + Subtitle stacked on left; Quiz CTA flush right on desktop */}
-        <div className="mt-3.5 flex flex-col gap-2.5 pb-3 sm:mt-5 sm:pb-4 md:flex-row md:items-end md:justify-between md:gap-8 md:pb-5">
+        <div className="flex flex-col gap-2.5 pb-3 sm:pb-4 md:flex-row md:items-end md:justify-between md:gap-8 md:pb-5">
           <div className="min-w-0">
             <h1 className="font-display text-3xl leading-[1.04] font-bold tracking-[-0.025em] text-ink uppercase sm:text-5xl lg:whitespace-nowrap lg:text-[3.5rem] xl:text-[4rem]">
               {prefersReducedMotion ? (
@@ -663,17 +652,17 @@ export function CatalogClient({
           </motion.div>
         </div>
 
-        {/* Architectural Underline Category Filter Tabs (borderless; fixed 5-slot centered grid on desktop so UA/EN switch expands/contracts underline in place without shifting tabs) */}
+        {/* Mobile & Tablet (< lg): Horizontal Underline Category Filter Tabs (clean flex gap, zero collision) */}
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.06, ease: LUXURY_EASE }}
-          className="mt-1 md:mt-2"
+          className="mt-1 lg:hidden"
         >
           <div
             role="tablist"
             aria-label={t("catalog.title")}
-            className="no-scrollbar -mx-4 flex items-center gap-5 overflow-x-auto px-4 sm:-mx-8 sm:px-8 md:mx-auto md:grid md:w-full md:max-w-[540px] md:grid-cols-5 md:gap-0 md:overflow-visible md:px-0"
+            className="no-scrollbar -mx-4 flex items-center gap-6 overflow-x-auto px-4 sm:-mx-8 sm:px-8 md:mx-0 md:justify-center md:gap-8 md:px-0"
           >
             {filters.map((f) => {
               const active = f.key === activeFilter;
@@ -684,14 +673,14 @@ export function CatalogClient({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setFilter(f.key)}
-                    className={`relative inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-1.5 text-xs font-bold tracking-[0.14em] uppercase transition-colors md:text-[0.8125rem] xl:text-sm ${
-                      active ? "text-ink" : "text-ink-soft/55 hover:text-ink"
+                    className={`relative inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-1 text-xs font-bold tracking-[0.12em] uppercase transition-colors ${
+                      active ? "text-ink" : "text-ink-soft/60 hover:text-ink"
                     }`}
                   >
                     <span>{f.label}</span>
                     <span
-                      className={`text-[10px] font-semibold transition-colors ${
-                        active ? "text-accent" : "text-muted/70"
+                      className={`text-[11px] font-semibold tabular-nums transition-colors ${
+                        active ? "text-accent" : "text-muted/75"
                       }`}
                     >
                       {f.count}
@@ -812,69 +801,131 @@ export function CatalogClient({
           )}
         </motion.div>
 
-        {/* TABLET & DESKTOP (md+): Unified 2-Col Tablet / 4-Col Desktop Grid across ALL tabs */}
-        <motion.div
-          key={`desktop-${activeFilter}`}
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.12, ease: LUXURY_EASE }}
-          className="hidden md:block"
+        {/* TABLET & DESKTOP (md+): Left Vertical Category Sidebar (lg+) + 3-Col Desktop Product Grid */}
+        <div
+          ref={desktopGridRef}
+          className="hidden md:mt-6 md:block lg:mt-6 lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start lg:gap-10 xl:grid-cols-[240px_minmax(0,1fr)] xl:gap-12"
         >
-          {activeFilter === "sets" ? (
-            <div className="mt-7 grid grid-cols-2 gap-5 lg:mt-9 lg:grid-cols-4 lg:gap-5 xl:gap-6">
-              {BUNDLES.map((bundle) => (
-                <EditorialBundleCard
-                  key={bundle.id}
-                  bundle={bundle}
+          {/* Desktop Left Sticky Category Column (lightweight borderless underline style) */}
+          <aside
+            aria-label={t("catalog.title")}
+            className="hidden lg:sticky lg:top-28 lg:block"
+          >
+            <nav role="tablist" aria-orientation="vertical" className="flex flex-col gap-1.5">
+              {filters.map((f) => {
+                const active = f.key === activeFilter;
+                return (
+                  <button
+                    key={f.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setFilter(f.key)}
+                    className={`group/cat relative flex items-center justify-between py-2.5 text-left transition-colors duration-200 ${
+                      active
+                        ? "text-ink"
+                        : "text-ink-soft/55 hover:text-ink"
+                    }`}
+                  >
+                    <span className="text-sm font-bold tracking-[0.12em] uppercase">
+                      {f.label}
+                    </span>
+                    <span
+                      className={`text-xs font-semibold tabular-nums transition-colors ${
+                        active
+                          ? "text-accent"
+                          : "text-muted/70 group-hover/cat:text-ink/70"
+                      }`}
+                    >
+                      {f.count}
+                    </span>
+
+                    {/* Subtle hover underline for inactive tabs */}
+                    {!active && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] origin-left scale-x-0 bg-ink/25 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/cat:scale-x-100"
+                      />
+                    )}
+
+                    {/* Spring-animated active bottom underline */}
+                    {active && (
+                      <motion.span
+                        layoutId="catalog-sidebar-underline"
+                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                        className="absolute inset-x-0 bottom-0 h-[2px] rounded-none bg-accent"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+          </aside>
+
+          {/* Right Product Grid (2-Col Tablet / 3-Col Desktop) */}
+          <motion.div
+            key={`desktop-${activeFilter}`}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.08, ease: LUXURY_EASE }}
+            className="min-w-0"
+          >
+            {activeFilter === "sets" ? (
+              <div className="grid grid-cols-2 gap-5 lg:grid-cols-3 lg:gap-5 xl:gap-6">
+                {BUNDLES.map((bundle) => (
+                  <EditorialBundleCard
+                    key={bundle.id}
+                    bundle={bundle}
+                    lang={lang}
+                    addLabel={t("common.addToCart")}
+                    onAdd={() => {
+                      addBundleToCart(bundle.id);
+                      openOverlay("cart");
+                    }}
+                  />
+                ))}
+
+                {/* Editorial Slot: Build Your Ritual -> /quiz */}
+                <ComingSoonTile lang={lang} variant="sets" />
+              </div>
+            ) : filteredProducts.length === 0 ? (
+              <div className="rounded-none border border-line bg-surface p-10 text-center sm:p-14">
+                <p className="font-display text-2xl font-bold text-ink">
+                  {t("catalog.empty")}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setFilter("all")}
+                  className="btn-tactile mt-5 inline-flex min-h-[46px] items-center justify-center rounded-none bg-ink px-7 py-3 text-xs font-bold tracking-[0.16em] text-surface uppercase hover:bg-accent hover:text-ink"
+                >
+                  {t("catalog.reset")}
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-5 lg:grid-cols-3 lg:gap-5 xl:gap-6">
+                {filteredProducts.map((product, idx) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    layout="editorial"
+                    density="compact"
+                    showTypeAtRest
+                    wholeCardLink
+                    heightClassName="aspect-[3/4]"
+                    index={idx}
+                  />
+                ))}
+
+                {/* Editorial Slot: Coming Soon tile completing the 3-col grid */}
+                <ComingSoonTile
                   lang={lang}
-                  addLabel={t("common.addToCart")}
-                  onAdd={() => {
-                    addBundleToCart(bundle.id);
-                    openOverlay("cart");
-                  }}
+                  variant={activeFilter}
+                  onFollowRelease={openReleaseNewsletter}
                 />
-              ))}
-
-              {/* 4th Editorial Slot: Build Your Ritual -> /quiz (matches mobile & keeps identical 4-col card size) */}
-              <ComingSoonTile lang={lang} variant="sets" />
-            </div>
-          ) : filteredProducts.length === 0 ? (
-            <div className="mt-12 rounded-none border border-line bg-surface p-10 text-center sm:p-14">
-              <p className="font-display text-2xl font-bold text-ink">
-                {t("catalog.empty")}
-              </p>
-              <button
-                type="button"
-                onClick={() => setFilter("all")}
-                className="btn-tactile mt-5 inline-flex min-h-[46px] items-center justify-center rounded-none bg-ink px-7 py-3 text-xs font-bold tracking-[0.16em] text-surface uppercase hover:bg-accent hover:text-ink"
-              >
-                {t("catalog.reset")}
-              </button>
-            </div>
-          ) : (
-            <div className="mt-7 grid grid-cols-2 gap-5 lg:mt-9 lg:grid-cols-4 lg:gap-5 xl:gap-6">
-              {filteredProducts.map((product, idx) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  layout="editorial"
-                  density="compact"
-                  showTypeAtRest
-                  wholeCardLink
-                  heightClassName="aspect-[3/4]"
-                  index={idx}
-                />
-              ))}
-
-              {/* Editorial Slot: Coming Soon tile completing the grid */}
-              <ComingSoonTile
-                lang={lang}
-                variant={activeFilter}
-                onFollowRelease={openReleaseNewsletter}
-              />
-            </div>
-          )}
-        </motion.div>
+              </div>
+            )}
+          </motion.div>
+        </div>
       </section>
 
       <ReleaseNewsletterSheet

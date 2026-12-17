@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { ContactsClient } from "@/components/ContactsClient";
 
 export const metadata: Metadata = {
-  title: "Контакти та доставка",
+  title: "Доставка, оплата та повернення",
   description:
-    "Зв'язатися з Sophie Bilynska Cosmetics у Львові: +380 (63) 179-06-42, sb.cosm@gmail.com, доставка Новою Поштою.",
+    "Умови доставки Новою Поштою по Україні, способи онлайн-оплати та післяплати, правила повернення косметики відповідно до законодавства України.",
 };
 
 export default function ContactsPage() {
