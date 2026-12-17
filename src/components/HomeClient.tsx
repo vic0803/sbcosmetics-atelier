@@ -764,10 +764,10 @@ export function HomeClient({
           {/* Single responsive Sculptural -> Living Portrait (isolated in z-0 so WebGL canvas stays strictly behind veil & copy) */}
           <div className="pointer-events-auto absolute inset-0 z-0 overflow-hidden">
             <SilkVeilHero
-              src={assetPath("/assets/hero/hero-sculpture.jpg")}
-              desktopSrc={assetPath("/assets/hero/hero-sculpture-wide.jpg")}
-              livingSrc={assetPath("/assets/hero/hero-living.jpg")}
-              desktopLivingSrc={assetPath("/assets/hero/hero-living-wide.jpg")}
+              src={assetPath("/assets/hero/hero-sculpture.jpg?v=2")}
+              desktopSrc={assetPath("/assets/hero/hero-sculpture-wide.jpg?v=2")}
+              livingSrc={assetPath("/assets/hero/hero-living.jpg?v=2")}
+              desktopLivingSrc={assetPath("/assets/hero/hero-living-wide.jpg?v=2")}
               alt={
                 lang === "uk"
                   ? "Порцелянова гладкість і сяйво шкіри Sophie Bilynska Cosmetics"
