@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
-  ChevronDown,
   Instagram,
   Plus,
   ShoppingBag,
@@ -48,9 +47,11 @@ type ShowcaseTab = "hits" | "face" | "body-hair" | "sets";
 interface ActiveAccordionItem {
   num: string;
   key: string;
+  shortLabel: LocalizedText;
   name: LocalizedText;
   role: LocalizedText;
   desc: LocalizedText;
+  image?: string;
   productIds: string[];
 }
 
@@ -58,6 +59,7 @@ const INCI_ACCORDION: ActiveAccordionItem[] = [
   {
     num: "01",
     key: "hyaluronic",
+    shortLabel: { uk: "Гіалуронова", en: "Hyaluronic" },
     name: { uk: "Гіалуронова кислота", en: "Hyaluronic Acid" },
     role: { uk: "Глибоке зволоження", en: "Deep Hydration" },
     desc: {
@@ -69,17 +71,19 @@ const INCI_ACCORDION: ActiveAccordionItem[] = [
   {
     num: "02",
     key: "aloe-co2",
+    shortLabel: { uk: "Алое CO₂", en: "Aloe CO₂" },
     name: { uk: "CO₂-екстракт алое вера", en: "CO₂ Aloe Vera Extract" },
     role: { uk: "Чисте заспокоєння", en: "Pure Botanical Calm" },
     desc: {
       uk: "Надкритична екстракція без нагрівання зберігає 100% біоактивних полісахаридів, знімаючи почервоніння та сухість реактивної шкіри.",
       en: "Cold supercritical extraction preserves 100% of active polysaccharides to quiet redness and comfort reactive skin.",
     },
-    productIds: ["serum-gel", "toner-aloe"],
+    productIds: ["toner-aloe", "serum-gel"],
   },
   {
     num: "03",
     key: "caffeine",
+    shortLabel: { uk: "Кофеїн", en: "Caffeine" },
     name: { uk: "Кофеїн", en: "Botanical Caffeine" },
     role: { uk: "Дренаж і свіжий погляд", en: "Depuffing & Energy" },
     desc: {
@@ -91,17 +95,20 @@ const INCI_ACCORDION: ActiveAccordionItem[] = [
   {
     num: "04",
     key: "succinic",
+    shortLabel: { uk: "Янтарна 0,2%", en: "Succinic 0.2%" },
     name: { uk: "Янтарна кислота 0,2%", en: "Succinic Acid 0.2%" },
     role: { uk: "Делікатне оновлення", en: "Gentle Daily Renewal" },
     desc: {
       uk: "М'яко вирівнює тон і текстуру пор без лущення, печіння чи фоточутливості — підходить навіть для щоденного догляду чутливої шкіри.",
       en: "Gently refines tone and pores without peeling or stinging—safe for everyday sensitive-skin glow.",
     },
+    image: "/assets/editorial/journal-actives.jpg",
     productIds: ["toner-aloe"],
   },
   {
     num: "05",
     key: "panthenol",
+    shortLabel: { uk: "D-пантенол", en: "D-Panthenol" },
     name: { uk: "D-пантенол & Рослинні олії", en: "D-Panthenol & Plant Lipids" },
     role: { uk: "Захист бар'єру", en: "Lipid Barrier Seal" },
     desc: {
@@ -470,14 +477,16 @@ export function HomeClient({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const [isDesktop, setIsDesktop] = useState(false);
+  const [viewportMode, setViewportMode] = useState<"unknown" | "mobile" | "desktop">("unknown");
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
-    setIsDesktop(mq.matches);
-    const handler = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    setViewportMode(mq.matches ? "desktop" : "mobile");
+    const handler = (e: MediaQueryListEvent) =>
+      setViewportMode(e.matches ? "desktop" : "mobile");
     mq.addEventListener("change", handler);
     return () => mq.removeEventListener("change", handler);
   }, []);
+  const isDesktop = viewportMode === "desktop";
 
   const toBlurFilter = (v: number) => (v <= 0.15 ? "none" : `blur(${v.toFixed(1)}px)`);
 
@@ -511,30 +520,34 @@ export function HomeClient({
   const heroProofOpacity = useTransform(heroExit, [0, 0.20], [1, 0]);
   const heroVeilOpacity = useTransform(heroExit, [0.25, 1], [0, 0.22]);
 
-  // Combined styles conditionally bound to viewport mode
-  const heroEyebrowStyle = prefersReducedMotion
-    ? undefined
-    : isDesktop
-      ? { filter: desktopTextFilter, opacity: desktopTextOpacity, y: desktopTextY }
-      : { filter: mobileEyebrowFilter, opacity: mobileEyebrowOpacity, y: mobileEyebrowY };
+  // Combined styles conditionally bound to viewport mode (stay undefined before mount so desktop never flashes mobile MotionValues on refresh)
+  const heroEyebrowStyle =
+    prefersReducedMotion || viewportMode === "unknown"
+      ? undefined
+      : isDesktop
+        ? { filter: desktopTextFilter, opacity: desktopTextOpacity, y: desktopTextY }
+        : { filter: mobileEyebrowFilter, opacity: mobileEyebrowOpacity, y: mobileEyebrowY };
 
-  const heroTitleStyle = prefersReducedMotion
-    ? undefined
-    : isDesktop
-      ? { filter: desktopTextFilter, opacity: desktopTextOpacity, y: desktopTextY }
-      : { filter: mobileTitleFilter, opacity: mobileTitleOpacity, y: mobileScrollLift };
+  const heroTitleStyle =
+    prefersReducedMotion || viewportMode === "unknown"
+      ? undefined
+      : isDesktop
+        ? { filter: desktopTextFilter, opacity: desktopTextOpacity, y: desktopTextY }
+        : { filter: mobileTitleFilter, opacity: mobileTitleOpacity, y: mobileScrollLift };
 
-  const heroCtaStyle = prefersReducedMotion
-    ? undefined
-    : isDesktop
-      ? { filter: desktopCtaFilter, opacity: desktopCtaOpacity, y: desktopCtaY }
-      : { filter: mobileCtaFilter, opacity: mobileCtaOpacity, y: mobileScrollLift };
+  const heroCtaStyle =
+    prefersReducedMotion || viewportMode === "unknown"
+      ? undefined
+      : isDesktop
+        ? { filter: desktopCtaFilter, opacity: desktopCtaOpacity, y: desktopCtaY }
+        : { filter: mobileCtaFilter, opacity: mobileCtaOpacity, y: mobileScrollLift };
 
-  const heroProofStyle = prefersReducedMotion
-    ? undefined
-    : isDesktop
-      ? { opacity: heroProofOpacity, y: desktopTextY }
-      : { opacity: heroProofOpacity, y: mobileScrollLift };
+  const heroProofStyle =
+    prefersReducedMotion || viewportMode === "unknown"
+      ? undefined
+      : isDesktop
+        ? { opacity: heroProofOpacity, y: desktopTextY }
+        : { opacity: heroProofOpacity, y: mobileScrollLift };
   // Act 2: Inline category showcase tab
   const [showcaseTab, setShowcaseTab] = useState<ShowcaseTab>("hits");
   // Act 5: INCI accordion open key
@@ -859,7 +872,9 @@ export function HomeClient({
                       return prefersReducedMotion ? (
                         content
                       ) : (
-                        <CurtainReveal delay={0.08}>{content}</CurtainReveal>
+                        <CurtainReveal delay={0.14} duration={0.88}>
+                          {content}
+                        </CurtainReveal>
                       );
                     })()}
                   </h1>
@@ -939,9 +954,9 @@ export function HomeClient({
       <section
         id="signature-formulas"
         data-header-theme="navy"
-        className="relative flex min-h-[100dvh] flex-col overflow-hidden border-t border-accent/20 bg-ink pt-[26px] pb-[calc(76px+env(safe-area-inset-bottom,0px))] text-pearl shadow-[0_-24px_48px_-12px_rgba(14,22,30,0.22)] lg:block lg:h-auto lg:min-h-0 lg:py-20"
+        className="relative overflow-hidden border-t border-accent/20 bg-ink pt-8 pb-10 text-pearl shadow-[0_-24px_48px_-12px_rgba(14,22,30,0.22)] sm:py-12 lg:py-20"
       >
-        <div className="relative mx-auto flex min-h-0 w-full max-w-[1440px] flex-1 flex-col lg:block lg:px-12">
+        <div className="relative mx-auto w-full max-w-[1440px] lg:px-12">
           {/* DESKTOP TOP BAR: "ОБРАНО ВАМИ" (2x larger, left 1/3) aligned with Underline Filter Tabs (right 2/3) */}
           <div className="hidden lg:mb-6 lg:grid lg:grid-cols-12 lg:items-center lg:gap-10 xl:gap-12">
             <div className="lg:col-span-4">
@@ -1015,7 +1030,7 @@ export function HomeClient({
               {t("home.bestsellersTitle")}
             </h2>
 
-            <div className="mt-3 flex w-full items-center justify-between gap-0.5 rounded-none border border-pearl/12 bg-espresso/90 p-1">
+            <div className="mt-4 flex w-full items-center justify-between gap-2">
               {tabs.map((tab) => {
                 const active = showcaseTab === tab.key;
                 return (
@@ -1023,26 +1038,26 @@ export function HomeClient({
                     key={tab.key}
                     type="button"
                     onClick={() => setShowcaseTab(tab.key)}
-                    className={`relative flex min-h-[44px] flex-auto items-center justify-center whitespace-nowrap rounded-none px-2 py-2.5 text-center text-[10px] leading-none font-bold tracking-[0.04em] uppercase transition-colors sm:px-4 sm:text-xs ${
-                      active ? "text-ink" : "text-pearl/65 hover:text-pearl"
+                    className={`relative pb-2.5 text-center text-[11px] leading-none font-bold tracking-[0.1em] uppercase whitespace-nowrap transition-colors focus:outline-none sm:text-xs ${
+                      active ? "text-pearl" : "text-pearl/55 hover:text-pearl"
                     }`}
                   >
+                    <span>{tab.label[lang]}</span>
                     {active && (
                       <motion.span
                         layoutId="home-showcase-tab-mobile"
                         transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                        className="absolute inset-0 rounded-none bg-pearl"
+                        className="absolute inset-x-0 bottom-0 h-[2px] rounded-none bg-accent"
                       />
                     )}
-                    <span className="relative z-10">{tab.label[lang]}</span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* MAIN 2-COLUMN BODY (Desktop: Left 1/3 flush-top with Right 2/3 cards | Mobile: Full-height swipe card) */}
-          <div className="mt-4 flex min-h-0 flex-1 flex-col lg:mt-0 lg:grid lg:grid-cols-12 lg:items-start lg:gap-10 xl:gap-12">
+          {/* MAIN 2-COLUMN BODY (Desktop: Left 1/3 flush-top with Right 2/3 cards | Mobile: Editorial swipe card) */}
+          <div className="mt-5 lg:mt-0 lg:grid lg:grid-cols-12 lg:items-start lg:gap-10 xl:gap-12">
             {/* DESKTOP LEFT COLUMN (1/3): Monumental Title (+10%), 2x Larger Slogan, Bottom "Увесь каталог" (2x) + Side Nav Arrows & Progress */}
             <div className="hidden lg:col-span-4 lg:flex lg:h-[520px] lg:flex-col lg:justify-between xl:h-[560px]">
               <div>
@@ -1132,13 +1147,19 @@ export function HomeClient({
                     onAnimationComplete={syncDesktopCarouselControls}
                     className="flex min-h-0 flex-1 flex-col lg:block"
                   >
-                    {/* Mobile: Full-screen single-card horizontal swipe deck */}
+                    {/* Mobile: Single-card horizontal swipe deck */}
                     <MobileSwipeDeck
                       items={BUNDLES}
                       getKey={(b) => b.id}
                       resetKey={`sets-${lang}`}
                       renderItem={(bundle) => (
-                        <article className="group relative flex h-full min-h-[340px] w-full flex-col justify-between overflow-hidden rounded-none border-0 bg-espresso">
+                        <article className="group relative flex aspect-[4/4.4] w-full flex-col justify-between overflow-hidden rounded-none border-0 bg-espresso">
+                          <Link
+                            href="/catalog?category=sets"
+                            aria-label={bundle.name[lang]}
+                            draggable={false}
+                            className="absolute inset-0 z-10"
+                          />
                           <img
                             loading="lazy"
                             decoding="async"
@@ -1149,13 +1170,13 @@ export function HomeClient({
                           <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-ink/50 via-ink/18 to-transparent" />
                           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[66%] bg-gradient-to-t from-ink/96 via-ink/68 to-transparent" />
 
-                          <div className="relative z-10 flex items-start justify-between p-4">
+                          <div className="pointer-events-none relative z-20 flex items-start justify-between p-4">
                             <span className="rounded-none border border-pearl/15 bg-ink/75 px-3 py-1 text-[10px] font-bold tracking-[0.14em] text-accent uppercase backdrop-blur-md">
                               {bundle.badge[lang]}
                             </span>
                           </div>
 
-                          <div className="relative z-10 mt-auto p-5">
+                          <div className="pointer-events-none relative z-20 mt-auto p-5">
                             <h3 className="font-display text-2xl leading-tight font-bold text-pearl">
                               {bundle.name[lang]}
                             </h3>
@@ -1179,7 +1200,7 @@ export function HomeClient({
                                   addBundleToCart(bundle.id);
                                   openOverlay("cart");
                                 }}
-                                className="btn-tactile inline-flex items-center gap-1.5 rounded-none bg-surface px-4 py-2.5 text-[11px] font-bold tracking-[0.12em] text-ink uppercase shadow-md hover:bg-accent"
+                                className="btn-tactile pointer-events-auto inline-flex items-center gap-1.5 rounded-none bg-surface px-4 py-2.5 text-[11px] font-bold tracking-[0.12em] text-ink uppercase shadow-md hover:bg-accent"
                               >
                                 <Plus className="h-3.5 w-3.5" strokeWidth={2.4} />
                                 <span>{t("common.quickAdd")}</span>
@@ -1215,6 +1236,12 @@ export function HomeClient({
                           }`}
                         >
                           <article className="group relative flex h-full w-full flex-col justify-between overflow-hidden rounded-none border-0 bg-espresso">
+                            <Link
+                              href="/catalog?category=sets"
+                              aria-label={bundle.name[lang]}
+                              draggable={false}
+                              className="absolute inset-0 z-10"
+                            />
                             <img
                               loading="lazy"
                               decoding="async"
@@ -1228,14 +1255,14 @@ export function HomeClient({
                             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-ink/96 via-ink/72 to-transparent opacity-0 transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-100" />
 
                             {/* Top badge glides down on hover (dark navy high-contrast tag) */}
-                            <div className="relative z-10 flex -translate-y-3 items-center justify-between p-6 opacity-0 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0 group-hover:opacity-100">
+                            <div className="pointer-events-none relative z-20 flex -translate-y-3 items-center justify-between p-6 opacity-0 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0 group-hover:opacity-100">
                               <span className="border-l-2 border-accent bg-ink/95 px-3.5 py-1.5 text-[13px] leading-none font-bold tracking-[0.18em] text-accent uppercase">
                                 {bundle.badge[lang]}
                               </span>
                             </div>
 
                             {/* Bottom zone: White Name + Aqua Price (turns white on hover); Description lifts generously on hover */}
-                            <div className="relative z-10 mt-auto p-6">
+                            <div className="pointer-events-none relative z-20 mt-auto p-6">
                               <h3 className="line-clamp-2 font-display text-[32px] leading-[1.08] font-semibold text-pearl">
                                 {bundle.name[lang]}
                               </h3>
@@ -1260,12 +1287,13 @@ export function HomeClient({
 
                                 <button
                                   type="button"
-                                  onClick={() => {
+                                  onClick={(e) => {
+                                    e.stopPropagation();
                                     addBundleToCart(bundle.id);
                                     openOverlay("cart");
                                   }}
                                   aria-label={t("common.quickAdd")}
-                                  className="btn-tactile absolute right-6 bottom-6 flex h-10 w-10 shrink-0 translate-y-3 items-center justify-center rounded-none bg-surface text-ink opacity-0 transition-all duration-400 delay-75 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-accent group-hover:translate-y-0 group-hover:opacity-100"
+                                  className="btn-tactile pointer-events-auto absolute right-6 bottom-6 flex h-11 w-11 shrink-0 translate-y-3 items-center justify-center rounded-none bg-surface text-ink opacity-0 transition-all duration-400 delay-75 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-accent group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100"
                                 >
                                   <Plus className="h-[18px] w-[18px]" strokeWidth={1.9} />
                                 </button>
@@ -1286,7 +1314,7 @@ export function HomeClient({
                     onAnimationComplete={syncDesktopCarouselControls}
                     className="flex min-h-0 flex-1 flex-col lg:block"
                   >
-                    {/* Mobile: Full-screen single-card horizontal swipe deck */}
+                    {/* Mobile: Single-card horizontal swipe deck */}
                     <MobileSwipeDeck
                       items={showcaseProducts}
                       getKey={(p) => p.id}
@@ -1296,8 +1324,8 @@ export function HomeClient({
                           product={product}
                           variant="dark"
                           layout="editorial"
-                          heightClassName="h-full min-h-[340px]"
-                          fillHeight
+                          wholeCardLink
+                          heightClassName="aspect-[4/4.4]"
                           index={idx}
                         />
                       )}
@@ -1333,6 +1361,7 @@ export function HomeClient({
                             product={product}
                             variant="dark"
                             layout="editorial"
+                            wholeCardLink
                             heightClassName="h-full"
                             index={idx}
                           />
@@ -1493,7 +1522,7 @@ export function HomeClient({
       {/* ==================== ACT 3 (V2): DARK SAPPHIRE CINEMA SPOTLIGHT — ICE-BLOOM.MP4 ==================== */}
       <section
         data-header-theme="sapphire"
-        className="relative overflow-hidden border-t border-pearl/10 bg-espresso py-16 text-pearl lg:py-24"
+        className="relative overflow-hidden border-t border-pearl/10 bg-espresso py-16 text-pearl [contain:layout_paint] lg:py-24"
       >
         <div className="relative mx-auto grid w-full max-w-[1440px] items-center gap-10 px-4 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-12">
           {/* Left: Portrait Video Canvas (zero borders/shadows, pure 90° cinema frame) */}
@@ -1615,145 +1644,257 @@ export function HomeClient({
         </div>
       </section>
 
-      {/* ==================== ACT 4: PERSONAL CONSULTATION INVITATION + CURATED SETS (−10%) ==================== */}
+      {/* ==================== ACT 4: ASYMMETRIC EDITORIAL RITUAL + CURATED SETS BENTO ==================== */}
       <section
         id="ritual-finder"
         data-header-theme="parchment"
         className="relative z-10 border-t border-line bg-parchment shadow-[0_24px_48px_-12px_rgba(14,22,30,0.18)]"
       >
         <div className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 lg:px-12 lg:py-20">
-          {/* Top Editorial Invitation to /quiz */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-3.5">
-            <p className="eyebrow inline-flex items-center gap-2.5 text-accent">
-              <span className="h-[1.5px] w-5 bg-accent" aria-hidden="true" />
-              <span>
-                {lang === "uk"
-                  ? "Персональний підбір · Готові набори −10%"
-                  : "Personal Consultation · Curated Sets −10%"}
-              </span>
-            </p>
-            <Link
-              href="/catalog?category=sets"
-              className="group hidden items-center gap-1.5 text-xs font-bold tracking-[0.14em] text-ink uppercase transition-colors hover:text-accent sm:inline-flex"
-            >
-              <span>{lang === "uk" ? "Усі набори" : "All Sets"}</span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-accent transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </Link>
-          </div>
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch lg:gap-10 xl:gap-12">
+            {/* LEFT EDITORIAL COLUMN (4 cols): Pure copy + CTA, zero inner-page masthead bar */}
+            <div className="flex flex-col justify-between lg:col-span-4 lg:py-2">
+              <div>
+                <p className="eyebrow inline-flex items-center gap-2.5 text-accent">
+                  <span className="h-[1.5px] w-5 bg-accent" aria-hidden="true" />
+                  <span>
+                    {lang === "uk" ? "Персональний догляд" : "Personal Care"}
+                  </span>
+                </p>
 
-          <div className="mt-6 flex flex-col gap-6 lg:mt-8 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
-            <div className="max-w-2xl">
-              <h2 className="font-display text-3xl leading-[1.04] font-bold tracking-[-0.02em] text-ink uppercase sm:text-4xl lg:text-5xl">
-                {lang === "uk"
-                  ? "Не знаєте, з чого почати?"
-                  : "Unsure Where to Begin?"}
-              </h2>
-              <p className="mt-2.5 text-sm leading-relaxed text-ink-soft/85 sm:text-base">
-                {lang === "uk"
-                  ? "Пройдіть 4-кроковий підбір догляду за 30 секунд — або оберіть готовий збалансований набір зі знижкою −10%."
-                  : "Take our 30-second 4-step consultation — or choose a ready-made balanced ritual set with −10% off."}
-              </p>
-            </div>
+                <h2 className="mt-4 font-display text-3xl leading-[1.02] font-bold tracking-[-0.02em] text-ink uppercase sm:text-4xl lg:text-[2.75rem] xl:text-[3.1rem]">
+                  {lang === "uk"
+                    ? "Не знаєте, з чого почати?"
+                    : "Unsure Where to Begin?"}
+                </h2>
 
-            <div className="flex flex-col items-start gap-3 lg:items-end">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold tracking-[0.12em] text-muted uppercase">
-                <span>
-                  <span className="text-accent tabular-nums">01</span>{" "}
-                  {lang === "uk" ? "Тип" : "Type"}
-                </span>
-                <span className="text-line-strong">·</span>
-                <span>
-                  <span className="text-accent tabular-nums">02</span>{" "}
-                  {lang === "uk" ? "Задача" : "Goal"}
-                </span>
-                <span className="text-line-strong">·</span>
-                <span>
-                  <span className="text-accent tabular-nums">03</span>{" "}
-                  {lang === "uk" ? "Текстура" : "Texture"}
-                </span>
-                <span className="text-line-strong">·</span>
-                <span>
-                  <span className="text-accent tabular-nums">04</span>{" "}
-                  {lang === "uk" ? "Протокол −10%" : "Protocol −10%"}
-                </span>
+                <p className="mt-4 text-sm leading-relaxed text-ink-soft/85 sm:text-base">
+                  {lang === "uk"
+                    ? "Пройдіть 4-кроковий підбір догляду за 30 секунд — або оберіть готовий збалансований набір зі знижкою −10%."
+                    : "Take our 30-second 4-step consultation — or choose a ready-made balanced ritual set with −10% off."}
+                </p>
               </div>
 
-              <Link
-                href="/quiz"
-                className="btn-tactile inline-flex min-h-[50px] w-full items-center justify-center gap-3 rounded-none bg-ink px-7 py-3.5 text-xs font-bold tracking-[0.14em] text-pearl uppercase transition-colors hover:bg-[#7CCBE0] hover:text-ink sm:w-auto lg:text-sm"
-              >
-                <Sparkles className="h-4 w-4 text-[#7CCBE0]" strokeWidth={1.8} />
-                <span>
-                  {lang === "uk"
-                    ? "Пройти підбір за 30 с"
-                    : "Start 30-Sec Ritual Finder"}
-                </span>
-                <ArrowRight className="h-4 w-4" strokeWidth={2} />
-              </Link>
-            </div>
-          </div>
-
-          {/* Curated Ready-Made Sets: Swipe Carousel on Mobile (< md), 3-Col Architectural Grid on Desktop (md+) */}
-          <div className="no-scrollbar -mx-5 mt-8 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-5 scroll-pl-5 sm:-mx-8 sm:px-8 sm:scroll-pl-8 md:mx-0 md:mt-10 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0">
-            {BUNDLES.map((bundle) => (
-              <article
-                key={bundle.id}
-                className="group relative flex aspect-[4/5] w-[82%] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-none bg-espresso sm:w-[62%] md:w-auto"
-              >
-                <img
-                  src={bundle.image}
-                  alt={bundle.name[lang]}
-                  loading="lazy"
-                  decoding="async"
-                  draggable={false}
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] lg:group-hover:scale-[1.04]"
-                />
-                <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-ink/50 via-ink/15 to-transparent" />
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-ink/95 via-ink/70 to-transparent" />
-
-                <div className="relative z-10 flex items-center justify-between p-4 sm:p-5">
-                  <span className="border-l-2 border-[#7CCBE0] bg-ink/95 px-3 py-1.5 text-xs leading-none font-bold tracking-[0.16em] text-[#7CCBE0] uppercase">
-                    {bundle.badge[lang]}
+              <div className="mt-7 flex flex-col items-start gap-4 lg:mt-10">
+                <Link
+                  href="/quiz"
+                  className="btn-tactile inline-flex min-h-[54px] w-full items-center justify-center gap-3 rounded-none bg-ink px-7 py-3.5 text-xs font-bold tracking-[0.14em] text-pearl uppercase transition-colors hover:bg-[#7CCBE0] hover:text-ink sm:w-auto lg:w-full lg:text-sm"
+                >
+                  <Sparkles className="h-4 w-4 text-[#7CCBE0]" strokeWidth={1.8} />
+                  <span>
+                    {lang === "uk"
+                      ? "Пройти підбір за 30 с"
+                      : "Start 30-Sec Ritual Finder"}
                   </span>
-                </div>
+                  <ArrowRight className="h-4 w-4" strokeWidth={2} />
+                </Link>
 
-                <div className="relative z-10 mt-auto p-4 sm:p-5 lg:p-6">
-                  <p className="text-xs font-semibold tracking-[0.16em] text-[#7CCBE0] uppercase">
-                    {lang === "uk" ? "Готовий набір" : "Curated Set"}
-                  </p>
-                  <h3 className="mt-1 font-display text-xl leading-[1.1] font-bold text-pearl sm:text-2xl">
-                    {bundle.name[lang]}
-                  </h3>
-                  <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-pearl/80">
-                    {bundle.subtitle[lang]}
-                  </p>
+                <Link
+                  href="/catalog?category=sets"
+                  className="group inline-flex items-center gap-1.5 py-1 text-xs font-bold tracking-[0.14em] text-ink uppercase transition-colors hover:text-accent"
+                >
+                  <span className="border-b border-ink/35 pb-0.5 transition-colors group-hover:border-accent">
+                    {lang === "uk" ? "Усі набори" : "Explore All Sets"}
+                  </span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-accent transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </Link>
+              </div>
+            </div>
 
-                  <div className="mt-4 flex items-center justify-between gap-3 border-t border-pearl/15 pt-3.5">
-                    <div className="flex items-baseline gap-2.5 leading-none">
-                      <span className="font-display text-xl font-bold text-pearl tabular-nums">
-                        <Price value={bundle.bundlePrice} lang={lang} />
-                      </span>
-                      <span className="text-xs text-pearl/50 line-through tabular-nums">
-                        <Price value={bundle.originalPrice} lang={lang} />
+            {/* RIGHT ASYMMETRIC BENTO GRID (8 cols on desktop; horizontal swipe carousel on mobile) */}
+            <div className="lg:col-span-8">
+              {/* Mobile Swipe Carousel (< md) */}
+              <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-5 scroll-pl-5 sm:-mx-8 sm:px-8 sm:scroll-pl-8 md:hidden">
+                {BUNDLES.map((bundle) => (
+                  <article
+                    key={bundle.id}
+                    className="group relative flex aspect-[4/5] w-[82%] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-none bg-espresso sm:w-[62%]"
+                  >
+                    <Link
+                      href="/catalog?category=sets"
+                      aria-label={bundle.name[lang]}
+                      draggable={false}
+                      className="absolute inset-0 z-10"
+                    />
+                    <img
+                      src={bundle.image}
+                      alt={bundle.name[lang]}
+                      loading="lazy"
+                      decoding="async"
+                      draggable={false}
+                      className="absolute inset-0 h-full w-full object-cover"
+                    />
+                    <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-ink/50 to-transparent" />
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-ink/95 via-ink/70 to-transparent" />
+
+                    <div className="pointer-events-none relative z-20 p-4">
+                      <span className="border-l-2 border-[#7CCBE0] bg-ink/95 px-2.5 py-1.5 text-[11px] leading-none font-bold tracking-[0.15em] text-[#7CCBE0] uppercase">
+                        {bundle.badge[lang]}
                       </span>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        addBundleToCart(bundle.id);
-                        openOverlay("cart");
-                      }}
-                      aria-label={`${t("common.addToCart")}: ${bundle.name[lang]}`}
-                      className="btn-tactile inline-flex h-10 items-center justify-center gap-2 rounded-none bg-[#7CCBE0] px-4 text-xs font-bold tracking-[0.12em] text-ink uppercase transition-colors hover:bg-pearl"
-                    >
-                      <ShoppingBag className="h-3.5 w-3.5" strokeWidth={1.9} />
-                      <span>{lang === "uk" ? "У кошик" : "Add"}</span>
-                    </button>
-                  </div>
-                </div>
-              </article>
-            ))}
+                    <div className="pointer-events-none relative z-20 mt-auto p-4">
+                      <h3 className="font-display text-xl leading-[1.1] font-bold text-pearl">
+                        {bundle.name[lang]}
+                      </h3>
+                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-pearl/80">
+                        {bundle.subtitle[lang]}
+                      </p>
+                      <div className="mt-3.5 flex items-center justify-between gap-3 border-t border-pearl/15 pt-3">
+                        <div className="flex items-baseline gap-2 leading-none">
+                          <span className="font-display text-xl font-bold text-pearl tabular-nums">
+                            <Price value={bundle.bundlePrice} lang={lang} />
+                          </span>
+                          <span className="text-xs text-pearl/50 line-through tabular-nums">
+                            <Price value={bundle.originalPrice} lang={lang} />
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            addBundleToCart(bundle.id);
+                            openOverlay("cart");
+                          }}
+                          aria-label={`${t("common.addToCart")}: ${bundle.name[lang]}`}
+                          className="btn-tactile pointer-events-auto inline-flex h-10 items-center justify-center gap-1.5 rounded-none bg-[#7CCBE0] px-3.5 text-xs font-bold tracking-[0.12em] text-ink uppercase hover:bg-pearl"
+                        >
+                          <ShoppingBag className="h-3.5 w-3.5" strokeWidth={1.9} />
+                          <span>{lang === "uk" ? "У кошик" : "Add"}</span>
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+
+              {/* Desktop Asymmetric Magazine Bento (md+): 1 Tall Hero Feature (7 cols) + 2 Stacked Editorial Cards (5 cols) */}
+              <div className="hidden md:grid md:grid-cols-12 md:gap-4 lg:gap-5">
+                {BUNDLES[0] && (
+                  <article className="group relative flex min-h-[520px] flex-col justify-between overflow-hidden rounded-none bg-espresso md:col-span-7 md:row-span-2 lg:min-h-[560px]">
+                    <Link
+                      href="/catalog?category=sets"
+                      aria-label={BUNDLES[0].name[lang]}
+                      draggable={false}
+                      className="absolute inset-0 z-10"
+                    />
+                    <img
+                      src={BUNDLES[0].image}
+                      alt={BUNDLES[0].name[lang]}
+                      loading="lazy"
+                      decoding="async"
+                      draggable={false}
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                    />
+                    <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-ink/50 via-ink/15 to-transparent" />
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[54%] bg-gradient-to-t from-ink/95 via-ink/68 to-transparent" />
+
+                    <div className="pointer-events-none relative z-20 p-5 lg:p-6">
+                      <span className="border-l-2 border-[#7CCBE0] bg-ink/95 px-3 py-1.5 text-xs leading-none font-bold tracking-[0.16em] text-[#7CCBE0] uppercase">
+                        {BUNDLES[0].badge[lang]}
+                      </span>
+                    </div>
+
+                    <div className="pointer-events-none relative z-20 mt-auto p-5 lg:p-6">
+                      <p className="text-xs font-semibold tracking-[0.16em] text-[#7CCBE0] uppercase">
+                        {lang === "uk" ? "Готовий набір" : "Curated Set"}
+                      </p>
+                      <h3 className="mt-1 font-display text-2xl leading-[1.08] font-bold text-pearl lg:text-[1.7rem]">
+                        {BUNDLES[0].name[lang]}
+                      </h3>
+                      <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-pearl/80">
+                        {BUNDLES[0].subtitle[lang]}
+                      </p>
+
+                      <div className="mt-4 flex items-center justify-between gap-3 border-t border-pearl/15 pt-4">
+                        <div className="flex items-baseline gap-2.5 leading-none">
+                          <span className="font-display text-2xl font-bold text-pearl tabular-nums">
+                            <Price value={BUNDLES[0].bundlePrice} lang={lang} />
+                          </span>
+                          <span className="text-xs text-pearl/50 line-through tabular-nums">
+                            <Price value={BUNDLES[0].originalPrice} lang={lang} />
+                          </span>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            addBundleToCart(BUNDLES[0].id);
+                            openOverlay("cart");
+                          }}
+                          aria-label={`${t("common.addToCart")}: ${BUNDLES[0].name[lang]}`}
+                          className="btn-tactile pointer-events-auto inline-flex h-10 items-center justify-center gap-2 rounded-none bg-[#7CCBE0] px-4 text-xs font-bold tracking-[0.12em] text-ink uppercase transition-colors hover:bg-pearl"
+                        >
+                          <ShoppingBag className="h-3.5 w-3.5" strokeWidth={1.9} />
+                          <span>{lang === "uk" ? "У кошик" : "Add"}</span>
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                )}
+
+                {BUNDLES.slice(1, 3).map((bundle) => (
+                  <article
+                    key={bundle.id}
+                    className="group relative flex min-h-[250px] flex-col justify-between overflow-hidden rounded-none bg-espresso md:col-span-5 lg:min-h-[270px]"
+                  >
+                    <Link
+                      href="/catalog?category=sets"
+                      aria-label={bundle.name[lang]}
+                      draggable={false}
+                      className="absolute inset-0 z-10"
+                    />
+                    <img
+                      src={bundle.image}
+                      alt={bundle.name[lang]}
+                      loading="lazy"
+                      decoding="async"
+                      draggable={false}
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                    />
+                    <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-ink/50 to-transparent" />
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[72%] bg-gradient-to-t from-ink/95 via-ink/72 to-transparent" />
+
+                    <div className="pointer-events-none relative z-20 p-4">
+                      <span className="border-l-2 border-[#7CCBE0] bg-ink/95 px-2.5 py-1 text-[11px] leading-none font-bold tracking-[0.15em] text-[#7CCBE0] uppercase">
+                        {bundle.badge[lang]}
+                      </span>
+                    </div>
+
+                    <div className="pointer-events-none relative z-20 mt-auto p-4 lg:p-5">
+                      <h3 className="font-display text-lg leading-[1.12] font-bold text-pearl xl:text-xl">
+                        {bundle.name[lang]}
+                      </h3>
+                      <p className="mt-1 line-clamp-1 text-xs text-pearl/78">
+                        {bundle.subtitle[lang]}
+                      </p>
+
+                      <div className="mt-3 flex items-center justify-between gap-2 border-t border-pearl/15 pt-3">
+                        <div className="flex items-baseline gap-2 leading-none">
+                          <span className="font-display text-lg font-bold text-pearl tabular-nums">
+                            <Price value={bundle.bundlePrice} lang={lang} />
+                          </span>
+                          <span className="text-[11px] text-pearl/50 line-through tabular-nums">
+                            <Price value={bundle.originalPrice} lang={lang} />
+                          </span>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            addBundleToCart(bundle.id);
+                            openOverlay("cart");
+                          }}
+                          aria-label={`${t("common.addToCart")}: ${bundle.name[lang]}`}
+                          className="btn-tactile pointer-events-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-none bg-[#7CCBE0] text-ink transition-colors hover:bg-pearl"
+                        >
+                          <Plus className="h-4 w-4" strokeWidth={2} />
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -1767,114 +1908,198 @@ export function HomeClient({
         className="relative z-10 border-t border-line bg-surface py-16 shadow-[0_-24px_48px_-12px_rgba(14,22,30,0.22)] lg:py-24"
       >
         <div className="mx-auto max-w-[1440px] space-y-20 px-4 sm:px-8 lg:space-y-24 lg:px-12">
-          {/* 5B: Honest INCI Accordion */}
-          <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-14">
-            <div className="lg:sticky lg:top-28 lg:col-span-5">
-              <p className="eyebrow text-accent">{t("home.activesEyebrow")}</p>
-              <h2 className="mt-1.5 font-display text-3xl leading-[1.04] font-bold uppercase text-ink sm:text-4xl lg:text-5xl">
-                {lang === "uk" ? "Анатомія формул: прозорий INCI" : "Formula Anatomy: Honest INCI"}
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-muted">
-                {lang === "uk"
-                  ? "Жодних порожніх обіцянок — лише робочі концентрації чистих активів, відібраних сертифікованим технологом."
-                  : "Zero filler claims—only effective concentrations of clean botanical actives chosen by a certified technologist."}
-              </p>
+          {/* 5B: Interactive Laboratory Editorial Showcase (borderless tabs + live photo dossier) */}
+          {(() => {
+            const activeItem =
+              INCI_ACCORDION.find((item) => item.key === openActiveKey) ?? INCI_ACCORDION[0];
+            const linkedProducts = activeItem.productIds
+              .map(getProductById)
+              .filter((p): p is NonNullable<typeof p> => Boolean(p));
+            const visualSrc = activeItem.image
+              ? assetPath(activeItem.image)
+              : (linkedProducts[0]?.image ?? assetPath("/assets/editorial/journal-actives.jpg"));
 
-              <div className="relative mt-5 overflow-hidden rounded-none lg:mt-6">
-                <img
-                  loading="lazy"
-                  decoding="async"
-                  src={assetPath("/assets/editorial/journal-actives.jpg")}
-                  alt="Botanical laboratory actives"
-                  className="aspect-[16/10] w-full object-cover"
-                />
-                <span className="absolute bottom-3 left-3 border-l-2 border-accent bg-ink/95 px-3 py-1.5 text-[10px] font-bold tracking-[0.16em] text-accent uppercase">
-                  {lang === "uk" ? "Сертифікований технолог · Львів" : "Certified Technologist · Lviv"}
-                </span>
-              </div>
-            </div>
+            return (
+              <div>
+                {/* Editorial Header Row */}
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+                  <div className="max-w-2xl">
+                    <p className="eyebrow inline-flex items-center gap-2.5 text-accent">
+                      <span className="h-[1.5px] w-5 bg-accent" aria-hidden="true" />
+                      <span>{t("home.activesEyebrow")}</span>
+                    </p>
+                    <h2 className="mt-3 font-display text-3xl leading-[1.02] font-bold tracking-[-0.02em] text-ink uppercase sm:text-4xl lg:text-[2.75rem]">
+                      {lang === "uk"
+                        ? "Анатомія формул: прозорий INCI"
+                        : "Formula Anatomy: Honest INCI"}
+                    </h2>
+                  </div>
 
-            <div className="divide-y divide-line border-y border-line lg:col-span-7">
-              {INCI_ACCORDION.map((item) => {
-                const isOpen = openActiveKey === item.key;
-                const linked = item.productIds
-                  .map(getProductById)
-                  .filter((p): p is NonNullable<typeof p> => Boolean(p));
+                  <p className="max-w-md text-sm leading-relaxed text-ink-soft/85 lg:pb-1 lg:text-right">
+                    {lang === "uk"
+                      ? "Жодних порожніх обіцянок — лише робочі концентрації чистих активів, відібраних сертифікованим технологом."
+                      : "Zero filler claims—only effective concentrations of clean botanical actives chosen by a certified technologist."}
+                  </p>
+                </div>
 
-                return (
-                  <div key={item.key} className="py-0.5 lg:py-1">
-                    <button
-                      type="button"
-                      onClick={() => setOpenActiveKey(isOpen ? "" : item.key)}
-                      aria-expanded={isOpen}
-                      className="flex w-full items-center justify-between gap-4 py-3.5 text-left lg:py-5"
-                    >
-                      <div className="flex items-baseline gap-3 lg:gap-4">
-                        <span className="text-[11px] font-bold tracking-[0.16em] text-accent lg:text-xs">
-                          {item.num}
-                        </span>
-                        <div>
-                          <span className="font-display text-base font-semibold text-ink sm:text-xl lg:text-2xl">
-                            {item.name[lang]}
-                          </span>
-                          <span className="ml-3 hidden text-xs font-semibold tracking-[0.12em] text-muted uppercase sm:inline">
-                            {item.role[lang]}
-                          </span>
-                        </div>
-                      </div>
-                      <ChevronDown
-                        className={`h-4 w-4 shrink-0 text-muted transition-transform duration-300 lg:h-5 lg:w-5 ${
-                          isOpen ? "rotate-180 text-accent" : ""
+                {/* Borderless Horizontal Active Tabs (matching Catalog & Journal rhythm) */}
+                <div
+                  role="tablist"
+                  aria-label={t("home.activesEyebrow")}
+                  className="no-scrollbar -mx-4 mt-8 flex items-center gap-6 overflow-x-auto px-4 sm:mx-0 sm:gap-8 sm:px-0 lg:mt-10 lg:gap-11"
+                >
+                  {INCI_ACCORDION.map((item) => {
+                    const isSelected = item.key === activeItem.key;
+                    return (
+                      <button
+                        key={item.key}
+                        type="button"
+                        role="tab"
+                        aria-selected={isSelected}
+                        onClick={() => setOpenActiveKey(item.key)}
+                        className={`relative shrink-0 pb-3 text-left transition-colors focus:outline-none focus-visible:text-accent ${
+                          isSelected ? "text-ink" : "text-muted hover:text-ink"
                         }`}
-                      />
-                    </button>
+                      >
+                        <span className="inline-flex items-baseline gap-2">
+                          <span
+                            className={`text-xs font-bold tracking-[0.14em] tabular-nums transition-colors ${
+                              isSelected ? "text-accent" : "text-muted/65"
+                            }`}
+                          >
+                            {item.num}
+                          </span>
+                          <span className="text-xs font-bold tracking-[0.13em] uppercase sm:text-[13px]">
+                            {item.shortLabel[lang]}
+                          </span>
+                        </span>
+                        {isSelected && (
+                          <motion.span
+                            layoutId="home-inci-active-tab"
+                            transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                            className="absolute inset-x-0 bottom-0 h-[2px] bg-accent"
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
 
-                    <AnimatePresence initial={false}>
-                      {isOpen && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: "auto", opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.28, ease: LUXURY_EASE }}
-                          className="overflow-hidden"
-                        >
-                          <div className="pb-4 pl-7 pr-2 lg:pb-6 lg:pl-9">
-                            <p className="text-xs leading-relaxed text-ink-soft lg:text-sm">
-                              {item.desc[lang]}
-                            </p>
-                            <div className="mt-3 flex flex-wrap gap-2 lg:mt-4">
-                              {linked.map((p) => (
-                                <div
-                                  key={p.id}
-                                  className="inline-flex items-center gap-2 rounded-none border border-line bg-paper/60 py-1 pl-3 pr-1"
+                {/* Live Editorial Spread: Left Photography + Right Laboratory Dossier */}
+                <div className="mt-6 grid grid-cols-1 items-stretch gap-5 lg:mt-8 lg:grid-cols-12 lg:gap-6">
+                  {/* Left: Crossfading Active / Formula Visual */}
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-none bg-espresso sm:aspect-[16/10] lg:col-span-5 lg:aspect-auto lg:min-h-[430px]">
+                    <AnimatePresence mode="wait">
+                      <motion.img
+                        key={activeItem.key}
+                        src={visualSrc}
+                        alt={activeItem.name[lang]}
+                        initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.03 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+                        transition={{ duration: 0.42, ease: LUXURY_EASE }}
+                        className="absolute inset-0 h-full w-full object-cover"
+                      />
+                    </AnimatePresence>
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-ink/75 via-ink/25 to-transparent" />
+                    <div className="absolute bottom-4 left-4 z-10 flex items-center gap-2.5 border-l-2 border-[#7CCBE0] bg-ink/90 px-3 py-1.5 backdrop-blur-xs">
+                      <span className="text-xs font-bold tracking-[0.15em] text-[#7CCBE0] tabular-nums">
+                        {activeItem.num}
+                      </span>
+                      <span className="text-xs font-semibold tracking-[0.12em] text-pearl uppercase">
+                        {activeItem.role[lang]}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Right: Tactile Parchment Dossier + Photo-First Product Cards */}
+                  <div className="flex flex-col justify-between bg-parchment/70 p-6 sm:p-8 lg:col-span-7 lg:p-10 xl:p-12">
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={activeItem.key}
+                        initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
+                        transition={{ duration: 0.3, ease: LUXURY_EASE }}
+                        className="flex h-full flex-col justify-between"
+                      >
+                        <div>
+                          <div className="flex items-center justify-between gap-4">
+                            <span className="text-xs font-bold tracking-[0.16em] text-accent uppercase">
+                              {activeItem.role[lang]}
+                            </span>
+                            <span className="font-display text-3xl leading-none font-light text-ink/20 tabular-nums lg:text-4xl">
+                              {activeItem.num}
+                            </span>
+                          </div>
+
+                          <h3 className="mt-3 font-display text-2xl leading-[1.08] font-bold text-ink sm:text-3xl lg:text-[2.1rem]">
+                            {activeItem.name[lang]}
+                          </h3>
+
+                          <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink-soft sm:text-base">
+                            {activeItem.desc[lang]}
+                          </p>
+                        </div>
+
+                        <div className="mt-8 pt-6 border-t border-line/80">
+                          <p className="text-xs font-bold tracking-[0.16em] text-muted uppercase">
+                            {lang === "uk" ? "У складі формул" : "Featured in Formulas"}
+                          </p>
+
+                          <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            {linkedProducts.map((p) => (
+                              <div
+                                key={p.id}
+                                className="group flex items-center gap-3.5 rounded-none bg-surface p-2.5 pr-3.5 transition-colors hover:bg-paper"
+                              >
+                                <Link
+                                  href={`/product/${p.id}`}
+                                  className="relative h-16 w-16 shrink-0 overflow-hidden bg-espresso"
                                 >
+                                  <img
+                                    loading="lazy"
+                                    decoding="async"
+                                    src={p.image}
+                                    alt={p.name[lang]}
+                                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                  />
+                                </Link>
+
+                                <div className="min-w-0 flex-1">
                                   <Link
                                     href={`/product/${p.id}`}
-                                    className="text-[11px] font-semibold text-ink hover:text-accent lg:text-xs"
+                                    className="block truncate font-display text-sm font-semibold text-ink transition-colors hover:text-accent"
                                   >
-                                    {p.line ? p.line[lang] : p.name[lang]} ·{" "}
-                                    <Price value={p.price} lang={lang} />
+                                    {p.line ? p.line[lang] : p.name[lang]}
                                   </Link>
-                                  <button
-                                    type="button"
-                                    onClick={() => addProductToCart(p.id, 1, 0)}
-                                    aria-label={t("common.addToCart")}
-                                    className="btn-tactile flex h-7 w-7 items-center justify-center rounded-none bg-ink text-surface hover:bg-accent hover:text-ink"
-                                  >
-                                    <Plus className="h-3.5 w-3.5" strokeWidth={2} />
-                                  </button>
+                                  <p className="mt-0.5 text-xs font-medium text-muted tabular-nums">
+                                    <Price value={p.price} lang={lang} />
+                                  </p>
                                 </div>
-                              ))}
-                            </div>
+
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    addProductToCart(p.id, 1, 0);
+                                    openOverlay("cart");
+                                  }}
+                                  aria-label={`${t("common.addToCart")}: ${p.name[lang]}`}
+                                  className="btn-tactile flex h-9 w-9 shrink-0 items-center justify-center rounded-none bg-ink text-pearl transition-colors hover:bg-[#7CCBE0] hover:text-ink"
+                                >
+                                  <Plus className="h-4 w-4" strokeWidth={2} />
+                                </button>
+                              </div>
+                            ))}
                           </div>
-                        </motion.div>
-                      )}
+                        </div>
+                      </motion.div>
                     </AnimatePresence>
                   </div>
-                );
-              })}
-            </div>
-          </div>
+                </div>
+              </div>
+            );
+          })()}
 
           {/* 5C: Visual-Forward Community Reviews (with real product photography) */}
           <div className="border-t border-line pt-16 lg:pt-20">

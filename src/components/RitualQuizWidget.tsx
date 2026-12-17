@@ -1074,6 +1074,7 @@ export function RitualQuizWidget() {
                                     layout="editorial"
                                     density="compact"
                                     showTypeAtRest
+                                    wholeCardLink
                                     heightClassName="aspect-[10/11] md:aspect-[4/4.4]"
                                   />
                                 </motion.div>

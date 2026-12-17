@@ -962,6 +962,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   layout="editorial"
                   density="compact"
                   showTypeAtRest
+                  wholeCardLink
                   heightClassName="aspect-[4/5]"
                   index={idx}
                 />
@@ -976,6 +977,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 product={p}
                 layout="editorial"
                 showTypeAtRest
+                wholeCardLink
                 heightClassName="aspect-[4/5]"
                 index={idx}
               />

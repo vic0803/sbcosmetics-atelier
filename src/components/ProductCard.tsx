@@ -53,11 +53,12 @@ export function ProductCard({
           wholeCardLink ? "cursor-pointer" : ""
         } ${resolvedHeightClass}`}
       >
-        {/* Full-card stretched link for static desktop catalog grids (disabled in carousels so swipe/drag stays safe) */}
+        {/* Full-card stretched link (draggable=false keeps desktop mouse-drag carousels & mobile touch-swipe smooth) */}
         {wholeCardLink && (
           <Link
             href={`/product/${product.id}`}
             aria-label={product.name[lang]}
+            draggable={false}
             className="absolute inset-0 z-10"
           />
         )}
@@ -147,19 +148,34 @@ export function ProductCard({
             </div>
           </div>
 
-          {/* Product Name (always crisp white, semibold) */}
-          <Link
-            href={`/product/${product.id}`}
-            className={`pointer-events-auto block line-clamp-2 font-display leading-[1.08] font-semibold text-pearl transition-colors ${
-              compact
-                ? "text-2xl sm:text-[22px] lg:text-[24px] xl:text-[26px]"
-                : fillHeight
-                  ? "text-2xl sm:text-2xl lg:text-[32px]"
-                  : "text-xl sm:text-2xl lg:text-[32px]"
-            }`}
-          >
-            {product.line ? product.line[lang] : product.name[lang]}
-          </Link>
+          {/* Product Name (plain heading when wholeCardLink covers the card to avoid duplicate <Link> & drag conflicts) */}
+          {wholeCardLink ? (
+            <h3
+              className={`block line-clamp-2 font-display leading-[1.08] font-semibold text-pearl transition-colors ${
+                compact
+                  ? "text-2xl sm:text-[22px] lg:text-[24px] xl:text-[26px]"
+                  : fillHeight
+                    ? "text-2xl sm:text-2xl lg:text-[32px]"
+                    : "text-xl sm:text-2xl lg:text-[32px]"
+              }`}
+            >
+              {product.line ? product.line[lang] : product.name[lang]}
+            </h3>
+          ) : (
+            <Link
+              href={`/product/${product.id}`}
+              draggable={false}
+              className={`pointer-events-auto block line-clamp-2 font-display leading-[1.08] font-semibold text-pearl transition-colors ${
+                compact
+                  ? "text-2xl sm:text-[22px] lg:text-[24px] xl:text-[26px]"
+                  : fillHeight
+                    ? "text-2xl sm:text-2xl lg:text-[32px]"
+                    : "text-xl sm:text-2xl lg:text-[32px]"
+              }`}
+            >
+              {product.line ? product.line[lang] : product.name[lang]}
+            </Link>
+          )}
 
           {/* Product Type & Volume (always visible at rest in catalog for instant comparison) */}
           {showTypeAtRest && (

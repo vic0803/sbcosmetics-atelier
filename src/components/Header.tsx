@@ -16,11 +16,11 @@ type HeaderTheme = "hero" | "paper" | "parchment" | "surface" | "navy" | "sapphi
 
 const THEME_BAR_CLASS: Record<HeaderTheme, string> = {
   hero: "bg-transparent text-ink",
-  paper: "bg-paper/72 text-ink backdrop-blur-md",
-  parchment: "bg-parchment/88 text-ink backdrop-blur-md",
-  surface: "bg-surface/72 text-ink backdrop-blur-md",
-  navy: "bg-ink/72 text-pearl backdrop-blur-md",
-  sapphire: "bg-espresso/72 text-pearl backdrop-blur-md",
+  paper: "bg-paper/96 text-ink",
+  parchment: "bg-parchment/96 text-ink",
+  surface: "bg-surface/96 text-ink",
+  navy: "bg-ink/96 text-pearl",
+  sapphire: "bg-espresso/96 text-pearl",
 };
 
 export function Header({
@@ -143,7 +143,7 @@ export function Header({
 
   const restTheme: HeaderTheme = isParchmentRoute ? "parchment" : "paper";
   const effectiveTheme: HeaderTheme = isHome
-    ? sectionTheme === "parchment"
+    ? sectionTheme === "parchment" && !scrolled
       ? "hero"
       : sectionTheme
     : sectionTheme === "hero"
@@ -164,10 +164,10 @@ export function Header({
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      className={`fixed inset-x-0 top-0 z-50 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         hideOnMobile
           ? "-translate-y-full opacity-0 pointer-events-none lg:translate-y-0 lg:opacity-100 lg:pointer-events-auto"
-          : "translate-y-0 opacity-100"
+          : "opacity-100"
       }`}
     >
       {/* Act 0A: Ultra-slim Seamless Marquee Announcement Bar (32px, editable in /admin/seo) */}
@@ -179,7 +179,7 @@ export function Header({
             : announcement?.textEn?.trim() ||
               "Complimentary Nova Poshta delivery from 2,000\u202F₴ · Code SOPHIE10 for −10%";
         if (!promoText) return null;
-        const safeHref = sanitizeSafeHref(announcement?.href);
+        const safeHref = sanitizeSafeHref(announcement?.href) ?? "/catalog";
 
         const renderTrack = (ariaHidden?: boolean) => (
           <div
@@ -205,7 +205,7 @@ export function Header({
         );
 
         return (
-          <div className="announcement-marquee-wrap flex h-8 w-full items-center overflow-hidden bg-ink text-[10px] font-medium tracking-[0.12em] text-pearl/92 uppercase sm:text-[11px] sm:tracking-[0.14em]">
+          <div className="announcement-marquee-wrap isolate flex h-8 w-full items-center overflow-hidden bg-ink text-[10px] font-medium tracking-[0.12em] text-pearl/92 uppercase [contain:layout_paint] sm:text-[11px] sm:tracking-[0.14em]">
             {safeHref ? (
               <Link
                 href={safeHref}
@@ -221,13 +221,14 @@ export function Header({
         );
       })()}
 
-      {/* Act 0B: Translucent Section-Adaptive Navigation Bar (zero bottom border line) */}
-      <div className={`transition-colors duration-300 ${navBarClass}`}>
+      {/* Act 0B: Translucent Section-Adaptive Navigation Bar (isolated compositor layer to prevent backdrop-filter flicker under marquee) */}
+      <div className={`isolate ${scrolled ? "transition-colors duration-300 " : ""}${navBarClass}`}>
         <div className="grid h-[64px] w-full grid-cols-3 items-center px-4 sm:px-6 lg:h-[68px] lg:grid-cols-[1fr_auto_1fr] lg:px-8 xl:px-10">
           {/* Left: Desktop Monogram + Wordmark (spacer on mobile to keep wordmark centered) */}
           <div className="flex items-center gap-2.5">
             <Link
               href="/"
+              prefetch={true}
               aria-label="Sophie Bilynska Atelier"
               className="group hidden items-center lg:flex"
             >
@@ -258,6 +259,7 @@ export function Header({
           <div className="flex justify-center">
             <Link
               href="/"
+              prefetch={true}
               aria-label="Sophie Bilynska Atelier"
               className="flex min-h-[44px] items-center lg:hidden"
             >

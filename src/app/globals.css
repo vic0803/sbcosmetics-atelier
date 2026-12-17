@@ -182,12 +182,6 @@
     scrollbar-width: none;
   }
 
-  /* Defer offscreen layout/paint for long below-the-fold sections */
-  .cv-auto {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 720px;
-  }
-
   /* Safe area padding for mobile bottom bar */
   .pb-safe-nav {
     padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));

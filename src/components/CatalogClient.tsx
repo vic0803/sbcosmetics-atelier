@@ -567,6 +567,7 @@ export function CatalogClient({
         layout="editorial"
         density="compact"
         showTypeAtRest
+        wholeCardLink
         heightClassName="aspect-[4/5]"
         index={idx}
       />

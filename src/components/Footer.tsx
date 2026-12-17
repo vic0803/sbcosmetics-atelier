@@ -12,7 +12,7 @@ export function Footer() {
     <footer
       data-header-theme="navy"
       data-hide-mobile-header="true"
-      className="cv-auto flex min-h-[100svh] flex-col border-t border-pearl/10 bg-ink pb-[calc(56px+env(safe-area-inset-bottom,0px))] text-pearl lg:block lg:min-h-0 lg:pb-0"
+      className="flex min-h-[100svh] flex-col border-t border-pearl/10 bg-ink pb-[calc(56px+env(safe-area-inset-bottom,0px))] text-pearl lg:block lg:min-h-0 lg:pb-0"
     >
       <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between px-8 pt-8 pb-7 sm:px-10 lg:block lg:px-12 lg:pt-16 lg:pb-12">
         <div>
