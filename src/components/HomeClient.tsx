@@ -784,6 +784,12 @@ export function HomeClient({
             />
           </div>
 
+        {/* Mobile-only feather-soft bottom scrim strictly over wrists/lower third (face stays 100% untouched; z-[4] sits cleanly above z-0 WebGL) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[4] h-[44%] bg-gradient-to-t from-ink/62 via-ink/24 to-transparent lg:hidden"
+        />
+
         {/* Soft ink veil deepens the portrait as the next section slides over the sticky hero */}
         <motion.div
           aria-hidden="true"
@@ -839,15 +845,20 @@ export function HomeClient({
                   </motion.p>
                 </motion.div>
 
-                {/* Main Headline & Subtitle: same clean unified left-to-right CurtainReveal as Catalog / Atelier / Journal */}
+                {/* Main Headline & Subtitle: compact 2-line centered poster lockup above CTA on mobile (face 100% open), 5-line editorial stack on desktop */}
                 <motion.div style={heroTitleStyle}>
                   <h1
-                    className={`font-display text-[2.55rem] leading-[1.06] font-bold uppercase lg:mt-4 lg:text-[clamp(3.4rem,min(6.8vw,9.4svh),9rem)] lg:leading-[0.96] ${
-                      lang === "uk" ? "tracking-[-0.005em]" : "tracking-[-0.015em]"
+                    className={`font-display text-center text-[clamp(1.6rem,7vw,2.35rem)] leading-[1.08] font-bold uppercase lg:mt-4 lg:text-left lg:text-[clamp(3.4rem,min(6.8vw,9.4svh),9rem)] lg:leading-[0.96] ${
+                      lang === "uk" ? "tracking-[0.02em] lg:tracking-[-0.005em]" : "tracking-[0.025em] lg:tracking-[-0.015em]"
                     }`}
                   >
                     {(() => {
-                      const lines =
+                      const mobileLines =
+                        lang === "uk"
+                          ? ["Ніжність природи", "у кожному дотику"]
+                          : ["Nature in every", "gentle touch"];
+
+                      const desktopLines =
                         lang === "uk"
                           ? [
                               { text: "Ніжність", outline: false, tracking: "" },
@@ -864,18 +875,37 @@ export function HomeClient({
                               { text: "touch", outline: true, tracking: "tracking-[0.03em]" },
                             ];
 
-                      const content = lines.map((line) => (
-                        <span
-                          key={`${lang}-${line.text}`}
-                          className={`block ${
-                            line.outline
-                              ? `text-outline-ink mt-[0.06em] px-[2px] -mx-[2px] py-[0.02em] ${line.tracking}`
-                              : "text-ink"
-                          }`}
-                        >
-                          {line.text}
-                        </span>
-                      ));
+                      const content = (
+                        <>
+                          {/* Mobile: Compact 2-line pearl-white centered lockup right above CTA (keeps face, eyes & lips 100% unobstructed) */}
+                          <span className="block text-pearl [text-shadow:0_2px_16px_rgba(14,22,30,0.38)] lg:hidden">
+                            {mobileLines.map((text) => (
+                              <span
+                                key={`m-${lang}-${text}`}
+                                className="block whitespace-nowrap"
+                              >
+                                {text}
+                              </span>
+                            ))}
+                          </span>
+
+                          {/* Desktop: Classic 5-line architectural stack */}
+                          <span className="hidden lg:block">
+                            {desktopLines.map((line) => (
+                              <span
+                                key={`d-${lang}-${line.text}`}
+                                className={`block ${
+                                  line.outline
+                                    ? `text-outline-ink mt-[0.06em] px-[2px] -mx-[2px] py-[0.02em] ${line.tracking}`
+                                    : "text-ink"
+                                }`}
+                              >
+                                {line.text}
+                              </span>
+                            ))}
+                          </span>
+                        </>
+                      );
 
                       return prefersReducedMotion ? (
                         content
@@ -907,7 +937,7 @@ export function HomeClient({
               <div>
                 <motion.div
                   style={heroCtaStyle}
-                  className="mt-6 flex flex-col items-center gap-3.5 lg:mt-0 lg:flex-row lg:items-center lg:gap-6 lg:pb-4 xl:gap-8 2xl:pb-5"
+                  className="mt-4 flex flex-col items-center gap-3 lg:mt-0 lg:flex-row lg:items-center lg:gap-6 lg:pb-4 xl:gap-8 2xl:pb-5"
                 >
                   <div className="flex w-full justify-center lg:w-auto">
                     <Link
@@ -922,10 +952,10 @@ export function HomeClient({
                   <div className="flex justify-center">
                     <a
                       href="#ritual-finder"
-                      className="group inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap py-1 text-[13.2px] font-bold tracking-[0.14em] text-ink uppercase transition-colors hover:text-accent lg:py-2 lg:text-[15.5px]"
+                      className="group inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap py-1 text-[13.2px] font-bold tracking-[0.14em] text-pearl uppercase transition-colors hover:text-[#7CCBE0] lg:py-2 lg:text-[15.5px] lg:text-ink lg:hover:text-accent"
                     >
-                      <Sparkles className="h-4 w-4 text-accent lg:h-[18px] lg:w-[18px]" strokeWidth={2} />
-                      <span className="border-b border-ink/40 pb-0.5 group-hover:border-accent">
+                      <Sparkles className="h-4 w-4 text-[#7CCBE0] lg:h-[18px] lg:w-[18px] lg:text-accent" strokeWidth={2} />
+                      <span className="border-b border-pearl/55 pb-0.5 group-hover:border-[#7CCBE0] lg:border-ink/40 lg:group-hover:border-accent">
                         {lang === "uk" ? "Пройти підбір за 30 с" : "30-Sec Ritual Finder"}
                       </span>
                       <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 lg:h-[18px] lg:w-[18px]" />
