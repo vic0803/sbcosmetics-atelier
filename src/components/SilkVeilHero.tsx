@@ -204,12 +204,7 @@ void main() {
   float t = u_animTime;
   float imgAspect = u_imgRes.x / max(u_imgRes.y, 1.0);
 
-  vec3 stoneCol = texture2D(u_tex, texUv).rgb;
-  vec3 livingCol = texture2D(u_livingTex, texUv).rgb;
-  float stoneLum = dot(stoneCol, vec3(0.299, 0.587, 0.114));
-  float livingLum = dot(livingCol, vec3(0.299, 0.587, 0.114));
-
-  // Aspect-corrected organic noise for soft, blush-like irregular reveal frontier
+  // Aspect-corrected organic noise for soft, liquid-silk reveal frontier & UV melt
   vec2 pAspect = vec2(texUv.x * imgAspect, texUv.y);
   float organic = (fbm(pAspect * 5.2 + vec2(0.0, -t * 0.06)) - 0.5) * 0.12;
   float fineOrg = (noise(pAspect * 14.0) - 0.5) * 0.035;
@@ -217,12 +212,12 @@ void main() {
 
   // Automatically select anatomical anchor coordinates for wide (16:9 desktop) vs portrait (mobile)
   bool isPortrait = imgAspect < 1.0;
-  vec2 wristStart  = isPortrait ? vec2(0.28, 0.08)  : vec2(0.625, 0.04);
-  vec2 wristEnd    = isPortrait ? vec2(0.14, 0.50)  : vec2(0.568, 0.46);
-  vec2 leftFinger  = isPortrait ? vec2(0.14, 0.50)  : vec2(0.575, 0.44);
-  vec2 rightFinger = isPortrait ? vec2(0.92, 0.48)  : vec2(0.935, 0.35);
-  vec2 templePos   = isPortrait ? vec2(0.92, 0.84)  : vec2(0.955, 0.865);
-  float maxReach   = isPortrait ? 1.05              : 1.18;
+  vec2 wristStart  = isPortrait ? vec2(0.32, 0.08)  : vec2(0.71, 0.06);
+  vec2 wristEnd    = isPortrait ? vec2(0.12, 0.54)  : vec2(0.64, 0.52);
+  vec2 leftFinger  = isPortrait ? vec2(0.12, 0.54)  : vec2(0.64, 0.52);
+  vec2 rightFinger = isPortrait ? vec2(0.94, 0.48)  : vec2(0.96, 0.48);
+  vec2 templePos   = isPortrait ? vec2(0.84, 0.86)  : vec2(0.92, 0.86);
+  float maxReach   = isPortrait ? 1.08              : 1.18;
 
   // --- BEAT 1 (0.15s -> 1.0s): Warm golden glint glides up left wrist to fingertips ---
   float glintT = clamp((t - 0.15) / 0.85, 0.0, 1.0);
@@ -230,7 +225,6 @@ void main() {
   vec2 wristPos = mix(wristStart, wristEnd, smoothstep(0.0, 1.0, glintT));
   wristPos.x -= sin(glintT * 3.14159) * (isPortrait ? 0.035 : 0.022);
   vec2 dWrist = (texUv - wristPos) * vec2(imgAspect, 1.0);
-  float wristGlint = exp(-dot(dWrist, dWrist) * 68.0) * glintActive * smoothstep(0.45, 0.88, stoneLum);
 
   // --- BEAT 2 (0.85s -> 3.4s): Warmth blooms asymmetrically from fingertips ---
   // Origin 1: Left fingertips touching left cheek (starts at 0.85s)
@@ -245,26 +239,35 @@ void main() {
   float rRight = pRight * (maxReach * 0.88);
   float maskRight = 1.0 - smoothstep(rRight - 0.17, rRight + 0.03, dRight);
 
-  // --- BEAT 3 (2.6s -> 4.35s): Lips & center settle, upper-right temple gold vein melts LAST ---
+  // --- BEAT 3 (2.6s -> 4.35s): Lips & center settle, upper-right kintsugi gold vein melts LAST ---
   float dTemple = length((texUv - templePos) * vec2(imgAspect, 1.0)) + organic * 0.5;
-  // Local holdback zone right around the blue stone & gold vein at upper-right temple
   float templeZone = 1.0 - smoothstep(0.08, 0.30, dTemple);
   float templeRelease = smoothstep(3.45, 4.32, t);
 
   float combined = max(maskLeft, maskRight);
-  // Hold back the temple vein until 3.45s -> 4.32s so it is literally the last to melt
   float reveal = mix(combined, combined * templeRelease, templeZone * (1.0 - templeRelease));
 
   // Gentle completion sweep so far background corners reach 1.0 cleanly by 4.35s
   float fullSettle = smoothstep(3.75, 4.40, t);
   reveal = clamp(max(reveal, fullSettle * (1.0 - templeZone * (1.0 - templeRelease))), 0.0, 1.0);
 
-  // Soft warm subsurface blush along the moving stone->skin boundary
+  // Frontier peaks at 1.0 right along the moving porcelain -> skin boundary, 0.0 at rest and completion
   float frontier = reveal * (1.0 - reveal) * 4.0;
   float faceWeight = isPortrait ? 1.0 : smoothstep(0.45, 0.56, texUv.x);
-  vec3 warmBlushEdge = vec3(1.00, 0.84, 0.66) * frontier * 0.11 * faceWeight;
 
-  // Final delicate golden catch-light on the temple vein right as it dissolves (3.4s -> 4.35s)
+  // Subtle liquid-porcelain UV displacement strictly along the moving frontier (0px distortion at rest & completion)
+  vec2 meltDisp = vec2(organic * 0.11 + fineOrg * 0.18, organic * 0.09 - fineOrg * 0.14) * frontier * faceWeight;
+  vec3 stoneCol = texture2D(u_tex, clamp(texUv + meltDisp * reveal, 0.001, 0.999)).rgb;
+  vec3 livingCol = texture2D(u_livingTex, clamp(texUv - meltDisp * (1.0 - reveal), 0.001, 0.999)).rgb;
+  float stoneLum = dot(stoneCol, vec3(0.299, 0.587, 0.114));
+  float livingLum = dot(livingCol, vec3(0.299, 0.587, 0.114));
+
+  float wristGlint = exp(-dot(dWrist, dWrist) * 68.0) * glintActive * smoothstep(0.45, 0.88, stoneLum);
+
+  // Warm kintsugi gold seam glow along the moving porcelain -> skin boundary
+  vec3 kintsugiGoldGlow = vec3(0.96, 0.78, 0.42) * frontier * 0.24 * faceWeight;
+
+  // Final delicate golden catch-light on the upper-right temple vein right as it dissolves (3.4s -> 4.35s)
   float templeMeltGlow =
     templeZone *
     smoothstep(3.35, 3.85, t) *
@@ -278,8 +281,8 @@ void main() {
   float dewyHighlights = smoothstep(0.56, 0.88, livingLum) * faceWeight;
   vec3 breathGlow = vec3(1.00, 0.94, 0.86) * breath * dewyHighlights * 0.055;
 
-  // Compose living color over stone base (output straight premultiplied alpha over base <img>)
-  vec3 glowAdd = warmBlushEdge + vec3(1.0, 0.87, 0.62) * (wristGlint * 0.38 + templeMeltGlow) + breathGlow;
+  // Compose living color over porcelain base with kintsugi gold melt glow
+  vec3 glowAdd = kintsugiGoldGlow + vec3(1.0, 0.87, 0.62) * (wristGlint * 0.38 + templeMeltGlow) + breathGlow;
 
   if (u_enableShimmer > 0.5) {
     vec4 shim = computeLegacyShimmer(uv, texUv);
@@ -598,7 +601,7 @@ export function SilkVeilHero({
         } else {
           const diff = revealTargetRef.current - revealCurrRef.current;
           revealCurrRef.current =
-            Math.abs(diff) < 0.0008 ? revealTargetRef.current : revealCurrRef.current + diff * 0.16;
+            Math.abs(diff) < 0.0008 ? revealTargetRef.current : revealCurrRef.current + diff * 0.105;
         }
       }
 

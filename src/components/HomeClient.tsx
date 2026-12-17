@@ -775,12 +775,12 @@ export function HomeClient({
               }
               revealProgress={heroReveal}
               scrollProgress={heroExit}
-              objectPosition={[0.22, 0.42]}
+              objectPosition={[0.5, 0.42]}
               desktopObjectPosition={[1, 0.5]}
               desktopShimmerMinX={0.44}
               enableShimmer={false}
               className="h-full w-full"
-              imgClassName="object-cover object-[22%_42%] lg:object-right"
+              imgClassName="object-cover object-[50%_42%] lg:object-right"
             />
           </div>
 
