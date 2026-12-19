@@ -121,7 +121,6 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
     let isDesktop = window.innerWidth >= 1024;
     let stickyOffset = isDesktop ? 100 : 0;
     let scrollSpan = 1;
-    let videoH = 680;
     let chapterMetrics: { top: number; height: number }[] = [];
 
     let targetTime = 0;
@@ -149,7 +148,6 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
       isDesktop = window.innerWidth >= 1024;
       stickyOffset = isDesktop ? 100 : 0;
       scrollSpan = Math.max(1, section.offsetHeight - sticky.offsetHeight);
-      videoH = video.clientHeight || 680;
 
       if (isDesktop) {
         chapterMetrics = CHAPTERS.map((_, i) => {
@@ -196,9 +194,8 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
     const tick = () => {
       rafId = 0;
 
-      // 1. ALL DOM READS FIRST (prevents forced synchronous layout / thrashing on 4K & mobile)
+      // 1. SINGLE DOM READ FIRST (prevents forced synchronous layout / thrashing on 4K & mobile)
       const sectionTop = section.getBoundingClientRect().top;
-      const stickyTop = isDesktop ? sticky.getBoundingClientRect().top : 0;
 
       const p = prefersReducedMotion
         ? 1
@@ -226,17 +223,14 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
       }
 
       // Finale text choreography:
-      // - Desktop (lg+): fades in at top-[15%], stays still during scrub, then counter-translates 1:1
-      //   downward on exit so it stays pinned beneath the top menu until the rising jar catches it.
+      // - Desktop (lg+): pure opacity fade-in at top-[15%] with ZERO JS counter-translation so it exits
+      //   at native compositor 120Hz with zero jitter/jumping on 4K displays.
       // - Mobile (< 1024px): fades in vertically (+16px -> 0) and enables CTA button clicks once visible.
       if (finaleBlockRef.current) {
         if (isDesktop) {
           const fadeIn = easeOutCubic(clamp01((p - 0.74) / 0.18));
-          const exitPx = Math.max(0, 100 - stickyTop);
-          const maxCatchPx = Math.round(videoH * 0.27);
-          const stickOffsetPx = Math.min(exitPx, maxCatchPx);
           finaleBlockRef.current.style.opacity = String(fadeIn);
-          finaleBlockRef.current.style.transform = `translate3d(0, ${stickOffsetPx.toFixed(1)}px, 0)`;
+          finaleBlockRef.current.style.transform = "translate3d(0, 0, 0)";
         } else {
           const ft = easeOutCubic(clamp01((p - 0.64) / 0.16));
           finaleBlockRef.current.style.opacity = String(ft);
@@ -370,12 +364,14 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
         id="formula-alchemy"
         data-header-theme="paper"
         className={`relative bg-[#F5F2EB] text-[#16212C] ${
-          prefersReducedMotion ? "h-auto" : "h-[210svh] lg:h-[225svh]"
+          prefersReducedMotion
+            ? "h-auto"
+            : "h-[210svh] lg:h-[225svh] screen-4k:h-[calc(100svh+1000px)]"
         }`}
       >
         <div
           ref={stickyRef}
-          className="sticky top-0 flex h-[100dvh] w-full items-end overflow-hidden bg-[#F5F2EB] pt-[108px] pb-[84px] lg:top-[100px] lg:h-[calc(100svh-100px)] lg:items-center lg:pt-3 lg:pb-2.5"
+          className="sticky top-0 flex h-[100dvh] w-full items-end overflow-clip bg-[#F5F2EB] pt-[108px] pb-[84px] lg:top-[100px] lg:h-[calc(100svh-100px)] lg:items-center lg:pt-3 lg:pb-2.5"
         >
         <div className="relative z-10 mx-auto grid h-full min-h-0 w-full max-w-[1440px] grid-cols-1 lg:grid-cols-12 lg:items-start lg:gap-6 lg:px-12 screen-4k:max-w-[min(94vw,1920px)] screen-4k:gap-10">
           {/* LEFT COLUMN (Desktop): Borderless Editorial Storytelling, Buttons Level with Travertine Base */}
@@ -467,7 +463,7 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
 
           {/* RIGHT COLUMN (Desktop: Exact 3:4 Video Directly Below 100px Header, Tight Bottom Margin) & UNCROPPED BOTTOM-ANCHORED 3:4 (Mobile) */}
           <div className="relative flex h-full min-h-0 w-full items-end justify-center lg:col-span-6 lg:items-start lg:justify-end screen-4k:col-span-7">
-            <div className="relative aspect-[3/4] max-h-full w-full max-w-[460px] bg-[#F5F2EB] lg:h-[calc(100svh-122px)] lg:max-h-[860px] lg:max-w-full lg:w-auto lg:overflow-hidden screen-4k:max-h-none">
+            <div className="relative aspect-[3/4] max-h-full w-full max-w-[460px] bg-[#F5F2EB] lg:h-[calc(100svh-122px)] lg:max-h-[860px] lg:max-w-full lg:w-auto lg:overflow-clip screen-4k:max-h-none">
               <video
                 ref={videoRef}
                 src={
@@ -538,53 +534,57 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
                 </p>
               </div>
 
-              {/* 2. Finale reveal — on desktop aligns with left headline (top-[15%]); on mobile fades in calmly vertically with airy typography & stacked CTA buttons */}
-              <div
-                ref={finaleBlockRef}
-                style={{ opacity: prefersReducedMotion ? 1 : 0 }}
-                className="pointer-events-none absolute inset-x-0 -top-[2%] z-20 flex flex-col items-center px-5 text-center will-change-transform lg:top-[15%] lg:px-6 screen-4k:top-[14%] screen-4k:px-10"
-              >
-                <span className="text-xs font-bold tracking-[0.22em] text-accent uppercase screen-4k:text-[1.15rem]">
-                  {lang === "uk" ? "Формула готова" : "Signature Formula"}
-                </span>
-                <p className="mt-3 font-display text-[1.45rem] leading-[1.3] font-bold tracking-[0.03em] text-[#16212C] uppercase sm:text-[1.75rem] lg:mt-2 lg:text-[2.05rem] lg:leading-[1.08] screen-4k:mt-3 screen-4k:text-[3.2rem] screen-4k:leading-[1.05]">
-                  {lang === "uk"
-                    ? "Щоденний зволожувальний крем"
-                    : "Daily Hydrating Cream"}
-                </p>
-                <p className="mt-2.5 text-xs font-semibold tracking-[0.16em] text-[#243445] uppercase sm:text-sm lg:mt-2 screen-4k:mt-3.5 screen-4k:text-[1.3rem]">
-                  {lang === "uk" ? "Оксамитовий фініш" : "Velvet Satin Finish"}
-                </p>
+              {/* 2. Finale reveal:
+                  - Desktop (lg+): pure CSS position:sticky inside the upper-sky track above the jar rim (overflow-clip allows native 120Hz GPU sticking with ZERO JS jitter on 4K!)
+                  - Mobile (< 1024px): absolute positioned calmly above the jar with stacked CTA buttons */}
+              <div className="pointer-events-none absolute inset-x-0 -top-[2%] z-20 lg:top-0 lg:h-[52%] lg:pt-[15%] screen-4k:h-[50%] screen-4k:pt-[14%]">
+                <div
+                  ref={finaleBlockRef}
+                  style={{ opacity: prefersReducedMotion ? 1 : 0 }}
+                  className="pointer-events-none flex flex-col items-center px-5 text-center will-change-[opacity,transform] lg:sticky lg:top-[128px] lg:px-6 screen-4k:top-[136px] screen-4k:px-10"
+                >
+                  <span className="text-xs font-bold tracking-[0.22em] text-accent uppercase screen-4k:text-[1.15rem]">
+                    {lang === "uk" ? "Формула готова" : "Signature Formula"}
+                  </span>
+                  <p className="mt-3 font-display text-[1.45rem] leading-[1.3] font-bold tracking-[0.03em] text-[#16212C] uppercase sm:text-[1.75rem] lg:mt-2 lg:text-[2.05rem] lg:leading-[1.08] screen-4k:mt-3 screen-4k:text-[3.2rem] screen-4k:leading-[1.05]">
+                    {lang === "uk"
+                      ? "Щоденний зволожувальний крем"
+                      : "Daily Hydrating Cream"}
+                  </p>
+                  <p className="mt-2.5 text-xs font-semibold tracking-[0.16em] text-[#243445] uppercase sm:text-sm lg:mt-2 screen-4k:mt-3.5 screen-4k:text-[1.3rem]">
+                    {lang === "uk" ? "Оксамитовий фініш" : "Velvet Satin Finish"}
+                  </p>
 
-                {/* Mobile-only stacked larger CTA buttons revealed right after the video animation */}
-                <div className="mt-10 flex w-full max-w-[272px] flex-col gap-5 lg:hidden">
-                  <Link
-                    href={`/product/${creamId}`}
-                    className="btn-tactile inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap bg-[#16212C] px-5 py-3 text-xs font-bold tracking-[0.14em] text-pearl uppercase transition-colors hover:bg-accent hover:text-[#16212C]"
-                  >
-                    <span>
-                      {lang === "uk" ? "Переглянути крем" : "Explore Cream"}
-                    </span>
-                    <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={2} />
-                  </Link>
+                  {/* Mobile-only stacked larger CTA buttons revealed right after the video animation */}
+                  <div className="mt-10 flex w-full max-w-[272px] flex-col gap-5 lg:hidden">
+                    <Link
+                      href={`/product/${creamId}`}
+                      className="btn-tactile inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap bg-[#16212C] px-5 py-3 text-xs font-bold tracking-[0.14em] text-pearl uppercase transition-colors hover:bg-accent hover:text-[#16212C]"
+                    >
+                      <span>
+                        {lang === "uk" ? "Переглянути крем" : "Explore Cream"}
+                      </span>
+                      <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={2} />
+                    </Link>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      addProductToCart(creamId);
-                      openOverlay("cart");
-                    }}
-                    className="btn-tactile inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap border border-[#16212C]/35 bg-[#F5F2EB]/95 px-5 py-3 text-xs font-bold tracking-[0.14em] text-[#16212C] uppercase transition-colors hover:border-[#16212C] hover:bg-[#16212C] hover:text-pearl"
-                  >
-                    <ShoppingBag
-                      className="h-4 w-4 shrink-0"
-                      strokeWidth={1.8}
-                    />
-                    <span>
-                      {lang === "uk" ? "У кошик · " : "Add · "}
-                      <Price value={creamPrice} lang={lang} />
-                    </span>
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        addProductToCart(creamId);
+                        openOverlay("cart");
+                      }}
+                      className="btn-tactile inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap border border-[#16212C]/35 bg-[#F5F2EB]/95 px-5 py-3 text-xs font-bold tracking-[0.14em] text-[#16212C] uppercase transition-colors hover:border-[#16212C] hover:bg-[#16212C] hover:text-pearl"
+                    >
+                      <ShoppingBag
+                        className="h-4 w-4 shrink-0"
+                        strokeWidth={1.8}
+                      />
+                      <span>
+                        {lang === "uk" ? "У кошик · " : "Add · "}
+                        <Price value={creamPrice} lang={lang} />
+                      </span>
+                    </button>
+                  </div>
                 </div>
               </div>
 
