@@ -465,9 +465,12 @@ export function HomeClient({
   };
   const syncHeroScroll = (y: number) => {
     const vh = getStableVh();
+    const isMobile = (window.innerWidth || 0) < 1024;
     const runwayPx = heroRunwayRef.current?.offsetHeight || vh * HERO_RUNWAY_RATIO;
-    const revealSpan = Math.max(1, runwayPx - 10);
-    heroReveal.set(Math.min(1, Math.max(0, (y - 10) / revealSpan)));
+    // On mobile, give a brief 76px lead-in so the browser bottom bar hides and the CTA glides down smoothly before the face transition starts
+    const revealStartPx = isMobile ? 76 : 10;
+    const revealSpan = Math.max(1, runwayPx - revealStartPx);
+    heroReveal.set(Math.min(1, Math.max(0, (y - revealStartPx) / revealSpan)));
 
     const exitY = Math.max(0, y - runwayPx);
     heroExit.set(Math.min(1, Math.max(0, exitY / vh)));
@@ -798,7 +801,7 @@ export function HomeClient({
           className="pointer-events-none absolute inset-0 z-[5] bg-ink"
         />
 
-        <div className="pointer-events-none relative z-10 flex h-[100dvh] w-full flex-col lg:grid lg:h-full lg:grid-cols-12">
+        <div className="pointer-events-none relative z-10 flex h-[100dvh] w-full flex-col transition-[height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:grid lg:h-full lg:grid-cols-12 lg:transition-none">
           {/* Copy Column: Mobile = centered eyebrow + left-edge title + centered CTAs; Desktop = flush-aligned to the "S" of SOPHIE BILYNSKA (lg: 32+32+10=74px, xl: 40+32+10=82px) */}
           <div className="pointer-events-auto relative z-10 flex h-full min-h-0 flex-col justify-between px-5 pb-[calc(74px+env(safe-area-inset-bottom,0px))] pt-[calc(100px+env(safe-area-inset-top,0px))] text-ink sm:px-8 lg:col-span-6 lg:items-start lg:pb-6 lg:pl-[74px] lg:pr-4 lg:pt-[112px] xl:pl-[82px] 2xl:pb-10 2xl:pt-[136px]">
             {/* Mobile-only top masthead eyebrow centered cleanly beneath the header */}
