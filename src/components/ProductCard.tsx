@@ -55,7 +55,7 @@ export function ProductCard({
     return (
       <article
         className={`group relative flex w-full flex-col justify-between overflow-hidden rounded-none border-0 bg-ink ${
-          seamlessDark ? "lg:h-full" : resolvedHeightClass
+          seamlessDark ? "aspect-[3/4] lg:aspect-auto lg:h-full" : resolvedHeightClass
         } ${wholeCardLink ? "cursor-pointer" : ""}`}
       >
         {/* Full-card stretched link (draggable=false keeps desktop mouse-drag carousels & mobile touch-swipe smooth) */}
@@ -68,14 +68,8 @@ export function ProductCard({
           />
         )}
 
-        {/* Full-bleed photo backdrop: on mobile seamlessDark uses clean aspect-[4/4.05] above the text block so text NEVER overlaps ANY bottle or photo edge; on desktop stays full-card */}
-        <div
-          className={`z-0 block overflow-hidden ${
-            seamlessDark
-              ? "relative aspect-[4/4.05] w-full lg:absolute lg:-inset-px lg:aspect-auto lg:h-full"
-              : "absolute -inset-px"
-          }`}
-        >
+        {/* Full-bleed photo backdrop: transparent seamless overlay on BOTH mobile and desktop (zero hard horizontal cut) */}
+        <div className="absolute -inset-px z-0 block overflow-hidden">
           <img
             src={displayImage}
             alt={product.name[lang]}
@@ -117,9 +111,9 @@ export function ProductCard({
 
         {/* TOP ZONE: High-contrast Dark Navy Editorial Badge (+ stacked 3-line ritual meta on seamlessDark) + Bare Heart */}
         <div
-          className={`pointer-events-none z-20 flex items-start justify-between gap-2 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:-translate-y-3 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100 ${
-            seamlessDark ? "absolute inset-x-0 top-0 lg:relative" : "relative"
-          } ${compact ? "p-4 sm:p-5" : "p-4 sm:p-5 lg:p-6"}`}
+          className={`pointer-events-none relative z-20 flex items-start justify-between gap-2 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:-translate-y-3 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100 ${
+            compact ? "p-4 sm:p-5" : "p-4 sm:p-5 lg:p-6"
+          }`}
         >
           <div className="flex flex-col items-start">
             {product.badge ? (
@@ -148,28 +142,21 @@ export function ProductCard({
               </span>
             ) : null}
 
-            {/* Seamless dark carousel: 3-line editorial stack directly under the badge in the empty top-left navy zone */}
+            {/* Seamless dark carousel: word-by-word vertical editorial stack directly under the badge */}
             {seamlessDark && (
               <div
-                className={`${product.badge ? "mt-3" : ""} flex flex-col gap-0.5 pl-0.5 text-xs leading-[1.3] font-semibold tracking-[0.16em] text-pearl uppercase lg:text-[11px] lg:tracking-[0.18em]`}
+                className={`${product.badge ? "mt-3" : ""} flex flex-col gap-0.5 pl-0.5 text-xs leading-[1.3] font-semibold tracking-[0.16em] text-pearl uppercase [text-shadow:0_1px_6px_rgba(15,25,34,0.95),0_0_2px_rgba(15,25,34,0.85)] lg:text-[11px] lg:tracking-[0.18em]`}
               >
-                {(() => {
-                  const words =
-                    CATEGORY_RITUAL_LABEL[product.category][lang].split(" ");
-                  const line1 = words[0] ?? "";
-                  const line2 = words.slice(1).join(" ");
-                  return (
-                    <>
-                      <span>{line1}</span>
-                      {line2 ? <span>{line2}</span> : null}
-                      {product.variants[0] ? (
-                        <span className="mt-0.5 text-accent">
-                          {product.variants[0].label[lang]}
-                        </span>
-                      ) : null}
-                    </>
-                  );
-                })()}
+                {CATEGORY_RITUAL_LABEL[product.category][lang]
+                  .split(" ")
+                  .map((word, wordIdx) => (
+                    <span key={`${word}-${wordIdx}`}>{word}</span>
+                  ))}
+                {product.variants[0] ? (
+                  <span className="mt-0.5 text-accent">
+                    {product.variants[0].label[lang]}
+                  </span>
+                ) : null}
               </div>
             )}
           </div>
@@ -184,14 +171,14 @@ export function ProductCard({
           />
         </div>
 
-        {/* BOTTOM ZONE: On mobile seamlessDark sits cleanly BELOW the photo on #131F2A with uniform height across all slides; on desktop stays overlaid */}
+        {/* BOTTOM ZONE: Transparent floating text over the dark reflection zone on BOTH mobile and desktop */}
         <div
-          className={`pointer-events-none relative z-20 ${
+          className={`pointer-events-none relative z-20 mt-auto ${
             seamlessDark
-              ? "px-4 pt-3 pb-1 sm:px-5 lg:mt-auto lg:p-6"
+              ? "px-4 pt-3 pb-3 [text-shadow:0_1px_8px_rgba(15,25,34,0.92),0_0_2px_rgba(15,25,34,0.8)] sm:px-5 lg:p-6"
               : compact
-                ? "mt-auto p-4 sm:p-5"
-                : "mt-auto p-4 sm:p-5 lg:p-6"
+                ? "p-4 sm:p-5"
+                : "p-4 sm:p-5 lg:p-6"
           }`}
         >
           {/* Category / Step Eyebrow (omitted on seamlessDark since it lives cleanly in the top-left 3-line stack under the badge) */}
@@ -249,13 +236,17 @@ export function ProductCard({
             </p>
           )}
 
-          {/* Short Tagline (uniform 2-line min-height on mobile seamlessDark so price & cart stay pixel-aligned on every slide) */}
-          <div className="grid grid-rows-[1fr] transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:grid-rows-[0fr] lg:opacity-0 lg:delay-75 lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100 lg:group-focus-within:grid-rows-[1fr] lg:group-focus-within:opacity-100">
+          {/* Short Tagline (on seamlessDark hidden on mobile so transparent title+price sit cleanly over reflection without covering the bottle; expands on desktop hover) */}
+          <div
+            className={`${
+              seamlessDark ? "hidden lg:grid" : "grid"
+            } grid-rows-[1fr] transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:grid-rows-[0fr] lg:opacity-0 lg:delay-75 lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100 lg:group-focus-within:grid-rows-[1fr] lg:group-focus-within:opacity-100`}
+          >
             <div className="overflow-hidden">
               <p
                 className={`mt-1 mb-1 line-clamp-2 text-sm leading-snug text-pearl/85 lg:mt-1.5 lg:min-h-0 lg:leading-relaxed ${
-                  seamlessDark ? "min-h-[2.6rem]" : ""
-                } ${compact ? "lg:mb-6" : "lg:mb-7"}`}
+                  compact ? "lg:mb-6" : "lg:mb-7"
+                }`}
               >
                 {product.shortTagline[lang]}
               </p>

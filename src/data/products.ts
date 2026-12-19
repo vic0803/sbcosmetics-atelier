@@ -846,7 +846,7 @@ const RAW_PRODUCTS: Product[] = [
     category: "hair",
     ritualStep: "hair",
     stepNumber: "06",
-    badge: null,
+    badge: "bestseller",
     rating: 4.8,
     reviews: 58,
     image: "/assets/products/shampoo.jpg",
