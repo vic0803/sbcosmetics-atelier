@@ -179,14 +179,14 @@ const RAW_PRODUCTS: Product[] = [
       "/assets/products/eye-cream.jpg",
       "/assets/editorial/campaign-giftset.jpg",
     ],
-    line: { uk: "Крем для очей та обличчя 2в1", en: "2-in-1 Eye & Face Cream" },
+    line: { uk: "Крем для очей та обличчя", en: "Eye & Face Cream" },
     productType: {
       uk: "Зволожувальний догляд для делікатної зони навколо очей",
       en: "Hydrating care for delicate eye contour & face",
     },
     name: {
-      uk: "Зволожувальний крем для шкіри навколо очей та обличчя 2в1",
-      en: "Hydrating 2-in-1 Eye Contour & Face Cream",
+      uk: "Зволожувальний крем для шкіри навколо очей та обличчя",
+      en: "Hydrating Eye Contour & Face Cream",
     },
     shortTagline: {
       uk: "Кофеїн і гіалуронова кислота проти набряків і втоми",

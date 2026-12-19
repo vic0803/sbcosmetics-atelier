@@ -52,7 +52,7 @@ export const CLIENT_REVIEWS: ClientReview[] = [
     author: { uk: "Ірина Д.", en: "Iryna D." },
     city: { uk: "Одеса", en: "Odesa" },
     productId: "eye-cream",
-    productName: { uk: "Крем 2в1 для очей та обличчя", en: "2-in-1 Eye & Face Cream" },
+    productName: { uk: "Крем для очей та обличчя", en: "Eye & Face Cream" },
     rating: 5,
     text: {
       uk: "Брала Набір №1 на подарунок мамі і собі. Легка текстура, делікатний дозатор, а ефект зволоження тримається до самого вечора.",

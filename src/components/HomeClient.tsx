@@ -45,6 +45,13 @@ import { Price } from "./Price";
 
 type ShowcaseTab = "hits" | "face" | "body-hair" | "sets";
 
+// Dark-navy floating packshots used ONLY inside the homepage "#signature-formulas" dark carousel
+// (catalog and PDP keep their warm light-parchment studio galleries untouched)
+const HOME_SHOWCASE_DARK_IMAGES: Record<string, string> = {
+  "serum-gel": "/assets/products/serum-gel-dark.jpg",
+  "eye-cream": "/assets/products/eye-cream-dark.jpg",
+};
+
 interface ActiveAccordionItem {
   num: string;
   key: string;
@@ -1001,7 +1008,7 @@ export function HomeClient({
       <section
         id="signature-formulas"
         data-header-theme="navy"
-        className="relative overflow-hidden border-t border-accent/20 bg-ink pt-8 pb-10 text-pearl shadow-[0_-24px_48px_-12px_rgba(14,22,30,0.22)] sm:py-12 lg:py-20"
+        className="relative overflow-hidden border-t border-accent/20 bg-[#131F2A] pt-8 pb-10 text-pearl shadow-[0_-24px_48px_-12px_rgba(14,22,30,0.22)] sm:py-12 lg:py-20"
       >
         <div className="relative mx-auto w-full max-w-[1440px] lg:px-12">
           {/* DESKTOP TOP BAR: "ОБРАНО ВАМИ" (2x larger, left 1/3) aligned with Underline Filter Tabs (right 2/3) */}
@@ -1340,9 +1347,9 @@ export function HomeClient({
                                     openOverlay("cart");
                                   }}
                                   aria-label={t("common.quickAdd")}
-                                  className="btn-tactile pointer-events-auto absolute right-6 bottom-6 flex h-11 w-11 shrink-0 translate-y-3 items-center justify-center rounded-none bg-surface text-ink opacity-0 transition-all duration-400 delay-75 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-accent group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100"
+                                  className="btn-tactile pointer-events-auto absolute right-6 bottom-6 flex h-11 w-11 shrink-0 translate-y-3 items-center justify-center text-accent opacity-0 drop-shadow-[0_1px_4px_rgba(14,22,30,0.55)] transition-all duration-400 delay-75 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-pearl group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100"
                                 >
-                                  <Plus className="h-[18px] w-[18px]" strokeWidth={1.9} />
+                                  <ShoppingBag className="h-6 w-6" strokeWidth={1.75} />
                                 </button>
                               </div>
                             </div>
@@ -1372,7 +1379,13 @@ export function HomeClient({
                           variant="dark"
                           layout="editorial"
                           wholeCardLink
+                          seamlessDark
                           heightClassName="aspect-[4/4.4]"
+                          imageOverride={
+                            HOME_SHOWCASE_DARK_IMAGES[product.id]
+                              ? assetPath(HOME_SHOWCASE_DARK_IMAGES[product.id])
+                              : undefined
+                          }
                           index={idx}
                         />
                       )}
@@ -1409,7 +1422,13 @@ export function HomeClient({
                             variant="dark"
                             layout="editorial"
                             wholeCardLink
+                            seamlessDark
                             heightClassName="h-full"
+                            imageOverride={
+                              HOME_SHOWCASE_DARK_IMAGES[product.id]
+                                ? assetPath(HOME_SHOWCASE_DARK_IMAGES[product.id])
+                                : undefined
+                            }
                             index={idx}
                           />
                         </div>
