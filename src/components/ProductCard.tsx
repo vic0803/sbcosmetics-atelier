@@ -55,8 +55,8 @@ export function ProductCard({
     return (
       <article
         className={`group relative flex w-full flex-col justify-between overflow-hidden rounded-none border-0 ${
-          seamlessDark ? "bg-[#131F2A]" : "bg-ink"
-        } ${wholeCardLink ? "cursor-pointer" : ""} ${resolvedHeightClass}`}
+          seamlessDark ? "bg-[#131F2A] lg:h-full" : `bg-ink ${resolvedHeightClass}`
+        } ${wholeCardLink ? "cursor-pointer" : ""}`}
       >
         {/* Full-card stretched link (draggable=false keeps desktop mouse-drag carousels & mobile touch-swipe smooth) */}
         {wholeCardLink && (
@@ -68,15 +68,23 @@ export function ProductCard({
           />
         )}
 
-        {/* Full-bleed photo backdrop: non-link so pressing/swiping in carousels never triggers accidental navigation */}
-        <div className="absolute -inset-px z-0 block overflow-hidden">
+        {/* Full-bleed photo backdrop: on mobile seamlessDark uses clean aspect-[4/4.05] above the text block so text NEVER overlaps ANY bottle or photo edge; on desktop stays full-card */}
+        <div
+          className={`z-0 block overflow-hidden ${
+            seamlessDark
+              ? "relative aspect-[4/4.05] w-full lg:absolute lg:-inset-px lg:aspect-auto lg:h-full"
+              : "absolute -inset-px"
+          }`}
+        >
           <img
             src={displayImage}
             alt={product.name[lang]}
             loading="lazy"
             decoding="async"
             draggable={false}
-            className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] lg:group-hover:scale-[1.04]"
+            className={`h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] lg:object-center lg:group-hover:scale-[1.04] ${
+              seamlessDark ? "object-top" : ""
+            }`}
           />
 
           {/* Top subtle vignette (hidden at rest on seamlessDark; fades in on hover/focus) */}
@@ -109,9 +117,9 @@ export function ProductCard({
 
         {/* TOP ZONE: High-contrast Dark Navy Editorial Badge (+ stacked 3-line ritual meta on seamlessDark) + Bare Heart */}
         <div
-          className={`pointer-events-none relative z-20 flex items-start justify-between gap-2 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:-translate-y-3 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100 ${
-            compact ? "p-4 sm:p-5" : "p-4 sm:p-5 lg:p-6"
-          }`}
+          className={`pointer-events-none z-20 flex items-start justify-between gap-2 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:-translate-y-3 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100 ${
+            seamlessDark ? "absolute inset-x-0 top-0 lg:relative" : "relative"
+          } ${compact ? "p-4 sm:p-5" : "p-4 sm:p-5 lg:p-6"}`}
         >
           <div className="flex flex-col items-start">
             {product.badge ? (
@@ -143,7 +151,7 @@ export function ProductCard({
             {/* Seamless dark carousel: 3-line editorial stack directly under the badge in the empty top-left navy zone */}
             {seamlessDark && (
               <div
-                className={`${product.badge ? "mt-3" : ""} flex flex-col gap-0.5 pl-0.5 text-[11px] leading-[1.3] font-semibold tracking-[0.18em] text-pearl uppercase`}
+                className={`${product.badge ? "mt-3" : ""} flex flex-col gap-0.5 pl-0.5 text-xs leading-[1.3] font-semibold tracking-[0.16em] text-pearl uppercase lg:text-[11px] lg:tracking-[0.18em]`}
               >
                 {(() => {
                   const words =
@@ -176,10 +184,14 @@ export function ProductCard({
           />
         </div>
 
-        {/* BOTTOM ZONE: White Name + Aqua Price (turns white on desktop hover); Step & Tagline lift cleanly higher on hover */}
+        {/* BOTTOM ZONE: On mobile seamlessDark sits cleanly BELOW the photo on #131F2A with uniform height across all slides; on desktop stays overlaid */}
         <div
-          className={`pointer-events-none relative z-20 mt-auto ${
-            compact ? "p-4 sm:p-5" : "p-4 sm:p-5 lg:p-6"
+          className={`pointer-events-none relative z-20 ${
+            seamlessDark
+              ? "px-4 pt-3 pb-1 sm:px-5 lg:mt-auto lg:p-6"
+              : compact
+                ? "mt-auto p-4 sm:p-5"
+                : "mt-auto p-4 sm:p-5 lg:p-6"
           }`}
         >
           {/* Category / Step Eyebrow (omitted on seamlessDark since it lives cleanly in the top-left 3-line stack under the badge) */}
@@ -199,12 +211,14 @@ export function ProductCard({
           {/* Product Name (plain heading when wholeCardLink covers the card to avoid duplicate <Link> & drag conflicts) */}
           {wholeCardLink ? (
             <h3
-              className={`block line-clamp-2 font-display leading-[1.08] font-semibold text-pearl transition-colors ${
+              className={`block font-display leading-[1.08] font-semibold text-pearl transition-colors ${
+                seamlessDark ? "line-clamp-1 lg:line-clamp-2" : "line-clamp-2"
+              } ${
                 compact
                   ? "text-2xl sm:text-[22px] lg:text-[24px] xl:text-[26px]"
                   : fillHeight
                     ? "text-2xl sm:text-2xl lg:text-[32px]"
-                    : "text-xl sm:text-2xl lg:text-[32px]"
+                    : "text-[1.45rem] sm:text-[1.65rem] lg:text-[32px]"
               }`}
             >
               {product.line ? product.line[lang] : product.name[lang]}
@@ -213,12 +227,14 @@ export function ProductCard({
             <Link
               href={`/product/${product.id}`}
               draggable={false}
-              className={`pointer-events-auto block line-clamp-2 font-display leading-[1.08] font-semibold text-pearl transition-colors ${
+              className={`pointer-events-auto block font-display leading-[1.08] font-semibold text-pearl transition-colors ${
+                seamlessDark ? "line-clamp-1 lg:line-clamp-2" : "line-clamp-2"
+              } ${
                 compact
                   ? "text-2xl sm:text-[22px] lg:text-[24px] xl:text-[26px]"
                   : fillHeight
                     ? "text-2xl sm:text-2xl lg:text-[32px]"
-                    : "text-xl sm:text-2xl lg:text-[32px]"
+                    : "text-[1.45rem] sm:text-[1.65rem] lg:text-[32px]"
               }`}
             >
               {product.line ? product.line[lang] : product.name[lang]}
@@ -233,24 +249,24 @@ export function ProductCard({
             </p>
           )}
 
-          {/* Short Tagline (expands smoothly below title and lifts text block generously above price on desktop hover/focus) */}
+          {/* Short Tagline (uniform 2-line min-height on mobile seamlessDark so price & cart stay pixel-aligned on every slide) */}
           <div className="grid grid-rows-[1fr] transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:grid-rows-[0fr] lg:opacity-0 lg:delay-75 lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100 lg:group-focus-within:grid-rows-[1fr] lg:group-focus-within:opacity-100">
             <div className="overflow-hidden">
               <p
-                className={`mt-1.5 mb-2 line-clamp-2 text-[0.8125rem] leading-relaxed text-pearl/85 lg:text-sm ${
-                  compact ? "lg:mb-6" : "lg:mb-7"
-                }`}
+                className={`mt-1 mb-1 line-clamp-2 text-sm leading-snug text-pearl/85 lg:mt-1.5 lg:min-h-0 lg:leading-relaxed ${
+                  seamlessDark ? "min-h-[2.6rem]" : ""
+                } ${compact ? "lg:mb-6" : "lg:mb-7"}`}
               >
                 {product.shortTagline[lang]}
               </p>
             </div>
           </div>
 
-          {/* Price (aqua at rest, transitions to white on desktop hover) + Two Equal 40x40 Square Buttons */}
-          <div className="mt-1.5 flex items-end justify-between gap-3">
+          {/* Price (aqua at rest, transitions to white on desktop hover) + Shopping Bag */}
+          <div className="mt-1 flex items-center justify-between gap-3 lg:mt-1.5">
             <span
               className={`leading-none font-semibold tracking-wide text-accent transition-colors duration-300 lg:group-hover:text-pearl ${
-                compact ? "text-lg lg:text-[19px]" : "text-lg lg:text-xl"
+                compact ? "text-lg lg:text-[19px]" : "text-xl lg:text-xl"
               }`}
             >
               <Price value={product.price} lang={lang} />
@@ -268,7 +284,7 @@ export function ProductCard({
                   addProductToCart(product.id, 1, 0);
                 }}
                 aria-label={t("common.addToCart")}
-                className="btn-tactile flex h-11 w-11 shrink-0 items-center justify-center text-accent drop-shadow-[0_1px_4px_rgba(14,22,30,0.55)] transition-colors hover:text-pearl"
+                className="btn-tactile flex h-9 w-9 shrink-0 items-center justify-center text-accent drop-shadow-[0_1px_4px_rgba(14,22,30,0.55)] transition-colors hover:text-pearl lg:h-11 lg:w-11"
               >
                 <ShoppingBag className="h-6 w-6" strokeWidth={1.75} />
               </button>

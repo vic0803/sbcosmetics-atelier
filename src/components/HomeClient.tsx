@@ -43,7 +43,15 @@ import { assetPath } from "@/lib/assets";
 import { formatPrice } from "@/lib/format";
 import { Price } from "./Price";
 
-type ShowcaseTab = "hits" | "face" | "body-hair" | "sets";
+// Curated 6 flagship products for homepage "#signature-formulas" carousel (day-cream has its own video section below)
+const HOME_SHOWCASE_PRODUCT_IDS = [
+  "serum-gel",
+  "eye-cream",
+  "shampoo",
+  "gel-mask",
+  "toner-aloe",
+  "face-foam",
+] as const;
 
 // Dark-navy floating packshots used ONLY inside the homepage "#signature-formulas" dark carousel
 // (catalog and PDP keep their warm light-parchment studio galleries untouched)
@@ -207,7 +215,7 @@ function MobileSwipeDeck<T>({
       <div
         ref={scrollerRef}
         onScroll={syncIndexFromScroll}
-        className="no-scrollbar flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto scroll-smooth"
+        className="no-scrollbar flex min-h-0 flex-1 snap-x snap-mandatory items-start overflow-x-auto scroll-smooth"
       >
         {items.map((item, idx) => (
           <div
@@ -216,17 +224,17 @@ function MobileSwipeDeck<T>({
               slideRefs.current[idx] = node;
             }}
             data-slide-idx={idx}
-            className="h-full w-full shrink-0 snap-center px-4 sm:px-8"
+            className="w-full shrink-0 snap-center px-4 sm:px-8"
           >
             {renderItem(item, idx)}
           </div>
         ))}
       </div>
 
-      {/* Minimalist swipe progress bar (expanding bronze line + subtle dots) */}
+      {/* Minimalist swipe progress bar (expanding aqua line + subtle dots) */}
       {items.length > 1 && (
         <div
-          className="mt-4 flex shrink-0 items-center justify-center gap-1 px-4"
+          className="mt-0.5 flex shrink-0 items-center justify-center gap-1 px-4"
           aria-label="Swipe progress"
         >
           {items.map((item, idx) => {
@@ -238,7 +246,7 @@ function MobileSwipeDeck<T>({
                 onClick={() => scrollToSlide(idx)}
                 aria-label={`Slide ${idx + 1} of ${items.length}`}
                 aria-current={isActive ? "true" : undefined}
-                className="flex h-6 min-w-[22px] items-center justify-center px-1"
+                className="flex h-4 min-w-[22px] items-center justify-center px-1"
               >
                 <span
                   className={`block h-[3px] rounded-none transition-all duration-300 ${
@@ -573,95 +581,172 @@ export function HomeClient({
       : isDesktop
         ? { opacity: heroProofOpacity, y: desktopTextY }
         : { opacity: heroProofOpacity, y: mobileScrollLift };
-  // Act 2: Inline category showcase tab
-  const [showcaseTab, setShowcaseTab] = useState<ShowcaseTab>("hits");
   // Act 5: INCI accordion open key
   const [openActiveKey, setOpenActiveKey] = useState<string>("hyaluronic");
 
-  const showcaseProducts = (() => {
-    if (showcaseTab === "face") {
-      return products.filter((p) => p.category === "face").slice(0, 5);
-    }
-    if (showcaseTab === "body-hair") {
-      return products.filter((p) => p.category === "body" || p.category === "hair").slice(0, 5);
-    }
-    return products.filter((p) => p.badge === "bestseller").slice(0, 5);
-  })();
+  const showcaseProducts = HOME_SHOWCASE_PRODUCT_IDS.map((id) =>
+    products.find((p) => p.id === id)
+  ).filter((p): p is Product => Boolean(p));
 
-  // Desktop carousel scroll state for Act 2 (1 card = 100%, 2 cards = 2 equal, 3-5 cards = 2 visible + scroll)
+  // Desktop circular GPU carousel for Act 2 (zero React re-renders during animation, clean rapid-click stacking, drag snap)
   const desktopCarouselRef = useRef<HTMLDivElement | null>(null);
+  const desktopTrackRef = useRef<HTMLDivElement | null>(null);
+  const carouselOffsetRef = useRef(0);
+  const carouselTargetRef = useRef(0);
+  const carouselAnimRafRef = useRef(0);
   const desktopDragRef = useRef({
     active: false,
     startX: 0,
-    startScrollLeft: 0,
+    startOffset: 0,
     moved: false,
   });
   const [isDesktopDragging, setIsDesktopDragging] = useState(false);
-  const [canScrollPrev, setCanScrollPrev] = useState(false);
-  const [canScrollNext, setCanScrollNext] = useState(false);
   const [desktopSlideIdx, setDesktopSlideIdx] = useState(0);
 
-  const activeDesktopCount = showcaseTab === "sets" ? BUNDLES.length : showcaseProducts.length;
-  const desktopStepsCount = Math.max(1, activeDesktopCount - 1);
+  const activeDesktopCount = showcaseProducts.length;
   const showDesktopControls = activeDesktopCount > 2;
+  const loopedShowcaseProducts = showDesktopControls
+    ? [
+        ...showcaseProducts.map((p) => ({ product: p, copy: 0 })),
+        ...showcaseProducts.map((p) => ({ product: p, copy: 1 })),
+        ...showcaseProducts.map((p) => ({ product: p, copy: 2 })),
+      ]
+    : showcaseProducts.map((p) => ({ product: p, copy: 0 }));
 
-  const syncDesktopCarouselControls = () => {
-    const el = desktopCarouselRef.current;
-    if (!el) return;
-    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
-    setCanScrollPrev(el.scrollLeft > 4);
-    setCanScrollNext(el.scrollLeft < maxScroll - 4);
-    if (maxScroll > 0 && desktopStepsCount > 1) {
-      const progress = el.scrollLeft / maxScroll;
-      const idx = Math.round(progress * (desktopStepsCount - 1));
-      const clamped = Math.max(0, Math.min(desktopStepsCount - 1, idx));
-      setDesktopSlideIdx((prev) => (prev === clamped ? prev : clamped));
-    } else {
-      setDesktopSlideIdx(0);
+  const cancelCarouselAnim = () => {
+    if (carouselAnimRafRef.current) {
+      window.cancelAnimationFrame(carouselAnimRafRef.current);
+      carouselAnimRafRef.current = 0;
     }
   };
 
-  useEffect(() => {
-    const el = desktopCarouselRef.current;
-    setDesktopSlideIdx(0);
-    if (!el) return;
-    el.scrollTo({ left: 0, behavior: "instant" as ScrollBehavior });
-    const raf = window.requestAnimationFrame(syncDesktopCarouselControls);
-    const onResize = () => syncDesktopCarouselControls();
-    window.addEventListener("resize", onResize, { passive: true });
-    return () => {
-      window.cancelAnimationFrame(raf);
-      window.removeEventListener("resize", onResize);
+  const getDesktopCardStep = () => {
+    const track = desktopTrackRef.current;
+    if (!track) return 440;
+    const firstSlide = track.firstElementChild as HTMLElement | null;
+    return firstSlide ? firstSlide.offsetWidth : 440;
+  };
+
+  const normalizeOffset = (rawOffset: number, step: number) => {
+    const loopWidth = activeDesktopCount * step;
+    if (loopWidth <= 0) return rawOffset;
+    let offset = rawOffset;
+    // Keep strictly inside the middle copy [-2 * loopWidth, -loopWidth) so 3+ cards exist on BOTH sides
+    while (offset > -loopWidth) offset -= loopWidth;
+    while (offset <= -loopWidth * 2) offset += loopWidth;
+    return offset;
+  };
+
+  const paintTrack = (offset: number) => {
+    carouselOffsetRef.current = offset;
+    if (desktopTrackRef.current) {
+      desktopTrackRef.current.style.transform = `translate3d(${offset.toFixed(2)}px, 0, 0)`;
+    }
+  };
+
+  const syncSlideIdxFromOffset = (offset: number, step: number) => {
+    const loopWidth = activeDesktopCount * step;
+    if (loopWidth <= 0) return;
+    const normalized = ((-offset % loopWidth) + loopWidth) % loopWidth;
+    const idx = Math.round(normalized / step) % activeDesktopCount;
+    setDesktopSlideIdx((prev) => (prev === idx ? prev : idx));
+  };
+
+  const animateTrackTo = (targetOffset: number, durationMs = 500) => {
+    if (!showDesktopControls) return;
+    const step = getDesktopCardStep();
+    if (step <= 0) return;
+    cancelCarouselAnim();
+
+    carouselTargetRef.current = targetOffset;
+    // Update progress indicator ONCE up-front (zero React re-renders during the 60/120fps rAF slide!)
+    syncSlideIdxFromOffset(targetOffset, step);
+
+    const startOffset = carouselOffsetRef.current;
+    const delta = targetOffset - startOffset;
+    if (Math.abs(delta) < 0.5) {
+      const settled = normalizeOffset(targetOffset, step);
+      carouselTargetRef.current = settled;
+      paintTrack(settled);
+      return;
+    }
+
+    const startTime = performance.now();
+    const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
+
+    const frame = (now: number) => {
+      const t = Math.min(1, (now - startTime) / durationMs);
+      paintTrack(startOffset + delta * easeOutCubic(t));
+      if (t < 1) {
+        carouselAnimRafRef.current = window.requestAnimationFrame(frame);
+      } else {
+        carouselAnimRafRef.current = 0;
+        const settled = normalizeOffset(targetOffset, step);
+        carouselTargetRef.current = settled;
+        paintTrack(settled);
+      }
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showcaseTab, lang, activeDesktopCount]);
+    carouselAnimRafRef.current = window.requestAnimationFrame(frame);
+  };
 
   const scrollDesktopByOneCard = (direction: -1 | 1) => {
-    const el = desktopCarouselRef.current;
-    if (!el) return;
-    const firstSlide = el.firstElementChild as HTMLElement | null;
-    const gapPx = 24; // gap-6
-    const step = firstSlide ? firstSlide.offsetWidth + gapPx : (el.clientWidth + gapPx) / 2;
-    el.scrollBy({ left: direction * step, behavior: "smooth" });
+    if (!showDesktopControls) return;
+    const step = getDesktopCardStep();
+    if (step <= 0) return;
+    // Stack rapid clicks cleanly from the current snapped target (never freezes half-way between cards)
+    const base = carouselAnimRafRef.current
+      ? carouselTargetRef.current
+      : Math.round(carouselOffsetRef.current / step) * step;
+    const normalizedBase = normalizeOffset(base, step);
+    if (!carouselAnimRafRef.current) {
+      paintTrack(normalizedBase);
+    }
+    animateTrackTo(normalizedBase - direction * step, 480);
   };
 
   const scrollDesktopToStep = (stepIdx: number) => {
-    const el = desktopCarouselRef.current;
-    if (!el) return;
-    const firstSlide = el.firstElementChild as HTMLElement | null;
-    const gapPx = 24;
-    const step = firstSlide ? firstSlide.offsetWidth + gapPx : (el.clientWidth + gapPx) / 2;
-    el.scrollTo({ left: stepIdx * step, behavior: "smooth" });
+    if (!showDesktopControls) return;
+    const step = getDesktopCardStep();
+    const loopWidth = activeDesktopCount * step;
+    if (loopWidth <= 0) return;
+    const base = normalizeOffset(carouselOffsetRef.current, step);
+    paintTrack(base);
+    const currentNormalized = ((-base % loopWidth) + loopWidth) % loopWidth;
+    const desired = stepIdx * step;
+    let delta = desired - currentNormalized;
+    if (delta > loopWidth / 2) delta -= loopWidth;
+    if (delta < -loopWidth / 2) delta += loopWidth;
+    animateTrackTo(base - delta, 520);
   };
+
+  useEffect(() => {
+    if (!showDesktopControls) return;
+    const init = () => {
+      const step = getDesktopCardStep();
+      if (step > 0) {
+        const start = -(activeDesktopCount * step);
+        carouselTargetRef.current = start;
+        paintTrack(start);
+        setDesktopSlideIdx(0);
+      }
+    };
+    const raf = window.requestAnimationFrame(init);
+    return () => {
+      cancelCarouselAnim();
+      window.cancelAnimationFrame(raf);
+    };
+  }, [showDesktopControls, activeDesktopCount, lang]);
 
   const handleDesktopMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     if (e.button !== 0 || !showDesktopControls) return;
-    const el = desktopCarouselRef.current;
-    if (!el) return;
+    cancelCarouselAnim();
+    const step = getDesktopCardStep();
+    const normalized = normalizeOffset(carouselOffsetRef.current, step);
+    paintTrack(normalized);
     desktopDragRef.current = {
       active: true,
       startX: e.pageX,
-      startScrollLeft: el.scrollLeft,
+      startOffset: normalized,
       moved: false,
     };
     setIsDesktopDragging(true);
@@ -670,23 +755,29 @@ export function HomeClient({
   const handleDesktopMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const drag = desktopDragRef.current;
     if (!drag.active) return;
-    const el = desktopCarouselRef.current;
-    if (!el) return;
     const dx = e.pageX - drag.startX;
     if (Math.abs(dx) > 6) {
       drag.moved = true;
     }
     if (drag.moved) {
       e.preventDefault();
-      el.scrollLeft = drag.startScrollLeft - dx * 1.15;
+      const step = getDesktopCardStep();
+      paintTrack(normalizeOffset(drag.startOffset + dx, step));
     }
   };
 
   const endDesktopMouseDrag = () => {
     if (!desktopDragRef.current.active) return;
+    const wasMoved = desktopDragRef.current.moved;
     desktopDragRef.current.active = false;
     setIsDesktopDragging(false);
-    syncDesktopCarouselControls();
+    if (wasMoved) {
+      const step = getDesktopCardStep();
+      if (step > 0) {
+        const snapped = Math.round(carouselOffsetRef.current / step) * step;
+        animateTrackTo(snapped, 340);
+      }
+    }
     window.setTimeout(() => {
       desktopDragRef.current.moved = false;
     }, 60);
@@ -698,13 +789,6 @@ export function HomeClient({
       e.stopPropagation();
     }
   };
-
-  const tabs: { key: ShowcaseTab; label: LocalizedText }[] = [
-    { key: "hits", label: { uk: "Усі хіти", en: "Top Hits" } },
-    { key: "face", label: { uk: "Обличчя", en: "Face" } },
-    { key: "body-hair", label: { uk: "Тіло та волосся", en: "Body & Hair" } },
-    { key: "sets", label: { uk: "Набори", en: "Sets" } },
-  ];
 
   const faceCount = products.filter((p) => p.category === "face").length;
   const bodyCount = products.filter((p) => p.category === "body").length;
@@ -1008,46 +1092,10 @@ export function HomeClient({
       <section
         id="signature-formulas"
         data-header-theme="navy"
-        className="relative overflow-hidden border-t border-accent/20 bg-[#131F2A] pt-8 pb-10 text-pearl shadow-[0_-24px_48px_-12px_rgba(14,22,30,0.22)] sm:py-12 lg:py-20"
+        className="relative overflow-hidden border-t border-accent/20 bg-[#131F2A] pt-6 pb-8 text-pearl shadow-[0_-24px_48px_-12px_rgba(14,22,30,0.22)] sm:py-10 lg:py-16"
       >
-        <div className="relative mx-auto w-full max-w-[1440px] lg:px-12">
-          {/* DESKTOP TOP BAR: "ОБРАНО ВАМИ" (2x larger, left 1/3) aligned with Underline Filter Tabs (right 2/3) */}
-          <div className="hidden lg:mb-6 lg:grid lg:grid-cols-12 lg:items-center lg:gap-10 xl:gap-12">
-            <div className="lg:col-span-4">
-              <p className="text-xl font-bold tracking-[0.14em] text-accent uppercase xl:text-2xl">
-                {lang === "uk" ? "Обрано вами" : "Chosen by You"}
-              </p>
-            </div>
-
-            <div className="lg:col-span-8">
-              <div className="flex items-center gap-8">
-                {tabs.map((tab) => {
-                  const active = showcaseTab === tab.key;
-                  return (
-                    <button
-                      key={tab.key}
-                      type="button"
-                      onClick={() => setShowcaseTab(tab.key)}
-                      className={`relative pb-2 text-sm font-bold tracking-[0.15em] uppercase transition-colors xl:text-[15px] ${
-                        active ? "text-pearl" : "text-pearl/55 hover:text-pearl"
-                      }`}
-                    >
-                      <span>{tab.label[lang]}</span>
-                      {active && (
-                        <motion.span
-                          layoutId="home-showcase-tab-desktop"
-                          transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                          className="absolute inset-x-0 bottom-0 h-[2px] rounded-none bg-accent"
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* MOBILE HEADER: 2-line justified slogan tucked into the top scroll-in zone + "ОБРАНО ВАМИ" flush over "КУЛЬТОВІ" + Edge-to-Edge Title */}
+        <div className="relative mx-auto w-full max-w-[1880px] lg:pl-0 lg:pr-8 xl:pr-10 screen-4k:px-12">
+          {/* MOBILE HEADER: 2-line justified slogan + "ОБРАНО ВАМИ" flush over "КУЛЬТОВІ" + Edge-to-Edge Title */}
           <div className="shrink-0 px-4 sm:px-8 lg:hidden">
             <p className="w-full text-[clamp(0.95rem,4.13vw,2.04rem)] leading-[1.3] font-normal tracking-[-0.015em] text-pearl/80">
               {lang === "uk" ? (
@@ -1071,7 +1119,7 @@ export function HomeClient({
               )}
             </p>
 
-            <p className="mt-[30px] w-fit whitespace-nowrap text-[clamp(1.05rem,4.7vw,1.45rem)] leading-none font-bold tracking-[0.12em] text-accent uppercase">
+            <p className="mt-4 w-fit whitespace-nowrap text-[clamp(1.05rem,4.7vw,1.45rem)] leading-none font-bold tracking-[0.12em] text-accent uppercase">
               {lang === "uk" ? "Обрано вами" : "Chosen by You"}
             </p>
             <h2
@@ -1083,39 +1131,17 @@ export function HomeClient({
             >
               {t("home.bestsellersTitle")}
             </h2>
-
-            <div className="mt-4 flex w-full items-center justify-between gap-2">
-              {tabs.map((tab) => {
-                const active = showcaseTab === tab.key;
-                return (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    onClick={() => setShowcaseTab(tab.key)}
-                    className={`relative pb-2.5 text-center text-[11px] leading-none font-bold tracking-[0.1em] uppercase whitespace-nowrap transition-colors focus:outline-none sm:text-xs ${
-                      active ? "text-pearl" : "text-pearl/55 hover:text-pearl"
-                    }`}
-                  >
-                    <span>{tab.label[lang]}</span>
-                    {active && (
-                      <motion.span
-                        layoutId="home-showcase-tab-mobile"
-                        transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                        className="absolute inset-x-0 bottom-0 h-[2px] rounded-none bg-accent"
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
           </div>
 
-          {/* MAIN 2-COLUMN BODY (Desktop: Left 1/3 flush-top with Right 2/3 cards | Mobile: Editorial swipe card) */}
-          <div className="mt-5 lg:mt-0 lg:grid lg:grid-cols-12 lg:items-start lg:gap-10 xl:gap-12">
-            {/* DESKTOP LEFT COLUMN (1/3): Monumental Title (+10%), 2x Larger Slogan, Bottom "Увесь каталог" (2x) + Side Nav Arrows & Progress */}
-            <div className="hidden lg:col-span-4 lg:flex lg:h-[520px] lg:flex-col lg:justify-between xl:h-[560px]">
+          {/* MAIN BODY (Desktop: Exact 3-card-wide Carousel on LEFT, Editorial Text cleanly beside it on RIGHT) */}
+          <div className="mt-2 lg:mt-0 lg:flex lg:flex-row-reverse lg:items-start lg:gap-8 xl:gap-10 screen-4k:gap-12">
+            {/* DESKTOP RIGHT TEXT COLUMN: "ОБРАНО ВАМИ" Flush-Top with Carousel Photos + Monumental Title + Slogan + Bottom Nav */}
+            <div className="hidden lg:flex lg:h-[520px] lg:min-w-[360px] lg:flex-1 lg:flex-col lg:justify-between xl:h-[560px] xl:min-w-[405px] screen-4k:w-[416px] screen-4k:flex-none">
               <div>
-                <h2 className="-mt-[0.08em] font-display text-[3.85rem] leading-[0.92] font-bold tracking-[-0.015em] uppercase text-pearl xl:text-[4.65rem]">
+                <p className="text-xl leading-none font-bold tracking-[0.14em] text-accent uppercase xl:text-2xl">
+                  {lang === "uk" ? "Обрано вами" : "Chosen by You"}
+                </p>
+                <h2 className="mt-3.5 font-display text-[3.85rem] leading-[0.92] font-bold tracking-[-0.015em] uppercase text-pearl xl:text-[4.65rem]">
                   {t("home.bestsellersTitle")}
                 </h2>
                 <p className="mt-5 max-w-[380px] text-[22px] leading-[1.35] font-normal text-pearl/78 xl:mt-6 xl:text-[25px]">
@@ -1140,9 +1166,8 @@ export function HomeClient({
                     <button
                       type="button"
                       onClick={() => scrollDesktopByOneCard(-1)}
-                      disabled={!canScrollPrev}
                       aria-label={lang === "uk" ? "Попередня картка" : "Previous card"}
-                      className="flex h-8 w-8 items-center justify-center text-pearl/75 transition-colors hover:text-accent disabled:cursor-not-allowed disabled:opacity-20 disabled:hover:text-pearl/75"
+                      className="flex h-8 w-8 items-center justify-center text-pearl/75 transition-colors hover:text-accent focus:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                     >
                       <ArrowLeft className="h-5 w-5" strokeWidth={1.75} />
                     </button>
@@ -1151,22 +1176,22 @@ export function HomeClient({
                       className="flex items-center gap-2"
                       aria-label="Carousel progress"
                     >
-                      {Array.from({ length: desktopStepsCount }).map((_, idx) => {
+                      {Array.from({ length: activeDesktopCount }).map((_, idx) => {
                         const isActive = idx === desktopSlideIdx;
                         return (
                           <button
                             key={idx}
                             type="button"
                             onClick={() => scrollDesktopToStep(idx)}
-                            aria-label={`Position ${idx + 1} of ${desktopStepsCount}`}
+                            aria-label={`Position ${idx + 1} of ${activeDesktopCount}`}
                             aria-current={isActive ? "true" : undefined}
-                            className="flex h-6 items-center justify-center px-0.5"
+                            className="flex h-6 items-center justify-center px-0.5 focus:outline-none"
                           >
                             <span
                               className={`block h-[2.5px] rounded-none transition-all duration-300 ${
                                 isActive
-                                  ? "w-10 bg-accent"
-                                  : "w-5 bg-pearl/25 hover:bg-pearl/50"
+                                  ? "w-8 bg-accent"
+                                  : "w-4 bg-pearl/25 hover:bg-pearl/50"
                               }`}
                             />
                           </button>
@@ -1177,9 +1202,8 @@ export function HomeClient({
                     <button
                       type="button"
                       onClick={() => scrollDesktopByOneCard(1)}
-                      disabled={!canScrollNext}
                       aria-label={lang === "uk" ? "Наступна картка" : "Next card"}
-                      className="flex h-8 w-8 items-center justify-center text-pearl/75 transition-colors hover:text-accent disabled:cursor-not-allowed disabled:opacity-20 disabled:hover:text-pearl/75"
+                      className="flex h-8 w-8 items-center justify-center text-pearl/75 transition-colors hover:text-accent focus:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                     >
                       <ArrowRight className="h-5 w-5" strokeWidth={1.75} />
                     </button>
@@ -1188,199 +1212,21 @@ export function HomeClient({
               </div>
             </div>
 
-            {/* RIGHT COLUMN (2/3 on desktop, swipe deck on mobile): Constant-height single-row carousel with mouse drag + trackpad scroll */}
-            <div className="flex min-h-0 flex-1 flex-col lg:col-span-8 lg:block">
-              <AnimatePresence mode="wait" initial={false}>
-                {showcaseTab === "sets" ? (
-                  <motion.div
-                    key="sets"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.2 }}
-                    onAnimationComplete={syncDesktopCarouselControls}
-                    className="flex min-h-0 flex-1 flex-col lg:block"
-                  >
-                    {/* Mobile: Single-card horizontal swipe deck */}
-                    <MobileSwipeDeck
-                      items={BUNDLES}
-                      getKey={(b) => b.id}
-                      resetKey={`sets-${lang}`}
-                      renderItem={(bundle) => (
-                        <article className="group relative flex aspect-[4/4.4] w-full flex-col justify-between overflow-hidden rounded-none border-0 bg-espresso">
-                          <Link
-                            href="/catalog?category=sets"
-                            aria-label={bundle.name[lang]}
-                            draggable={false}
-                            className="absolute inset-0 z-10"
-                          />
-                          <img
-                            loading="lazy"
-                            decoding="async"
-                            src={bundle.image}
-                            alt={bundle.name[lang]}
-                            className="absolute inset-0 h-full w-full object-cover"
-                          />
-                          <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-ink/50 via-ink/18 to-transparent" />
-                          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[66%] bg-gradient-to-t from-ink/96 via-ink/68 to-transparent" />
-
-                          <div className="pointer-events-none relative z-20 flex items-start justify-between p-4">
-                            <span className="rounded-none border border-pearl/15 bg-ink/75 px-3 py-1 text-[10px] font-bold tracking-[0.14em] text-accent uppercase backdrop-blur-md">
-                              {bundle.badge[lang]}
-                            </span>
-                          </div>
-
-                          <div className="pointer-events-none relative z-20 mt-auto p-5">
-                            <h3 className="font-display text-2xl leading-tight font-bold text-pearl">
-                              {bundle.name[lang]}
-                            </h3>
-                            <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-pearl/80">
-                              {bundle.subtitle[lang]}
-                            </p>
-
-                            <div className="mt-4 flex items-center justify-between gap-3">
-                              <div className="flex items-baseline gap-2">
-                                <span className="text-lg font-bold text-pearl">
-                                  <Price value={bundle.bundlePrice} lang={lang} />
-                                </span>
-                                <span className="text-xs text-pearl/50 line-through">
-                                  <Price value={bundle.originalPrice} lang={lang} />
-                                </span>
-                              </div>
-
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  addBundleToCart(bundle.id);
-                                  openOverlay("cart");
-                                }}
-                                className="btn-tactile pointer-events-auto inline-flex items-center gap-1.5 rounded-none bg-surface px-4 py-2.5 text-[11px] font-bold tracking-[0.12em] text-ink uppercase shadow-md hover:bg-accent"
-                              >
-                                <Plus className="h-3.5 w-3.5" strokeWidth={2.4} />
-                                <span>{t("common.quickAdd")}</span>
-                              </button>
-                            </div>
-                          </div>
-                        </article>
-                      )}
-                    />
-
-                    {/* Desktop: Fixed-height single-row horizontal carousel with mouse drag + trackpad */}
-                    <div
-                      ref={desktopCarouselRef}
-                      onScroll={syncDesktopCarouselControls}
-                      onMouseDown={handleDesktopMouseDown}
-                      onMouseMove={handleDesktopMouseMove}
-                      onMouseUp={endDesktopMouseDrag}
-                      onMouseLeave={endDesktopMouseDrag}
-                      onClickCapture={handleDesktopClickCapture}
-                      className={`no-scrollbar hidden select-none lg:flex lg:h-[520px] lg:flex-nowrap lg:gap-6 lg:overflow-x-auto xl:h-[560px] ${
-                        showDesktopControls
-                          ? isDesktopDragging
-                            ? "cursor-grabbing"
-                            : "cursor-grab lg:scroll-smooth lg:snap-x lg:snap-mandatory"
-                          : ""
-                      }`}
-                    >
-                      {BUNDLES.map((bundle) => (
-                        <div
-                          key={bundle.id}
-                          className={`h-full shrink-0 snap-start ${
-                            BUNDLES.length === 1 ? "w-full" : "w-[calc((100%-1.5rem)/2)]"
-                          }`}
-                        >
-                          <article className="group relative flex h-full w-full flex-col justify-between overflow-hidden rounded-none border-0 bg-espresso">
-                            <Link
-                              href="/catalog?category=sets"
-                              aria-label={bundle.name[lang]}
-                              draggable={false}
-                              className="absolute inset-0 z-10"
-                            />
-                            <img
-                              loading="lazy"
-                              decoding="async"
-                              draggable={false}
-                              src={bundle.image}
-                              alt={bundle.name[lang]}
-                              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
-                            />
-                            <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-ink/45 via-ink/15 to-transparent opacity-0 transition-opacity duration-400 group-hover:opacity-100" />
-                            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[36%] bg-gradient-to-t from-ink/90 via-ink/45 to-transparent" />
-                            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-ink/96 via-ink/72 to-transparent opacity-0 transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-100" />
-
-                            {/* Top badge glides down on hover (dark navy high-contrast tag) */}
-                            <div className="pointer-events-none relative z-20 flex -translate-y-3 items-center justify-between p-6 opacity-0 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0 group-hover:opacity-100">
-                              <span className="border-l-2 border-accent bg-ink/95 px-3.5 py-1.5 text-[13px] leading-none font-bold tracking-[0.18em] text-accent uppercase">
-                                {bundle.badge[lang]}
-                              </span>
-                            </div>
-
-                            {/* Bottom zone: White Name + Aqua Price (turns white on hover); Description lifts generously on hover */}
-                            <div className="pointer-events-none relative z-20 mt-auto p-6">
-                              <h3 className="line-clamp-2 font-display text-[32px] leading-[1.08] font-semibold text-pearl">
-                                {bundle.name[lang]}
-                              </h3>
-
-                              <div className="grid grid-rows-[0fr] opacity-0 transition-all duration-400 delay-75 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:grid-rows-[1fr] group-hover:opacity-100">
-                                <div className="overflow-hidden">
-                                  <p className="mt-1.5 mb-7 line-clamp-2 text-[13px] leading-relaxed text-pearl/82">
-                                    {bundle.subtitle[lang]}
-                                  </p>
-                                </div>
-                              </div>
-
-                              <div className="mt-1.5 flex items-end justify-between gap-3">
-                                <div className="flex items-baseline gap-2 leading-none">
-                                  <span className="text-xl leading-none font-semibold text-accent transition-colors duration-300 group-hover:text-pearl">
-                                    <Price value={bundle.bundlePrice} lang={lang} />
-                                  </span>
-                                  <span className="text-xs leading-none text-pearl/50 line-through">
-                                    <Price value={bundle.originalPrice} lang={lang} />
-                                  </span>
-                                </div>
-
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    addBundleToCart(bundle.id);
-                                    openOverlay("cart");
-                                  }}
-                                  aria-label={t("common.quickAdd")}
-                                  className="btn-tactile pointer-events-auto absolute right-6 bottom-6 flex h-11 w-11 shrink-0 translate-y-3 items-center justify-center text-accent opacity-0 drop-shadow-[0_1px_4px_rgba(14,22,30,0.55)] transition-all duration-400 delay-75 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-pearl group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100"
-                                >
-                                  <ShoppingBag className="h-6 w-6" strokeWidth={1.75} />
-                                </button>
-                              </div>
-                            </div>
-                          </article>
-                        </div>
-                      ))}
-                    </div>
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key={showcaseTab}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.2 }}
-                    onAnimationComplete={syncDesktopCarouselControls}
-                    className="flex min-h-0 flex-1 flex-col lg:block"
-                  >
-                    {/* Mobile: Single-card horizontal swipe deck */}
-                    <MobileSwipeDeck
-                      items={showcaseProducts}
-                      getKey={(p) => p.id}
-                      resetKey={`${showcaseTab}-${lang}`}
-                      renderItem={(product, idx) => (
+            {/* LEFT CAROUSEL COLUMN (Exact 3-card width on desktop so a 4th card sliver can never peek out; swipe deck on mobile) */}
+            <div className="flex min-h-0 flex-1 flex-col lg:block lg:w-[min(1260px,calc(100%-392px))] lg:flex-none xl:w-[min(1278px,calc(100%-445px))] screen-4k:w-[1320px]">
+              {/* Mobile: Single-card horizontal swipe deck */}
+              <MobileSwipeDeck
+                items={showcaseProducts}
+                getKey={(p) => p.id}
+                resetKey={`hits-${lang}`}
+                renderItem={(product, idx) => (
                         <ProductCard
                           product={product}
                           variant="dark"
                           layout="editorial"
                           wholeCardLink
                           seamlessDark
-                          heightClassName="aspect-[4/4.4]"
+                          heightClassName="aspect-[4/4.6]"
                           imageOverride={
                             HOME_SHOWCASE_DARK_IMAGES[product.id]
                               ? assetPath(HOME_SHOWCASE_DARK_IMAGES[product.id])
@@ -1391,57 +1237,54 @@ export function HomeClient({
                       )}
                     />
 
-                    {/* Desktop: Fixed-height single-row horizontal carousel with mouse drag + trackpad */}
+                    {/* Desktop: Circular GPU carousel (manual arrows, dots & drag — no auto-crawl) */}
                     <div
                       ref={desktopCarouselRef}
-                      onScroll={syncDesktopCarouselControls}
                       onMouseDown={handleDesktopMouseDown}
                       onMouseMove={handleDesktopMouseMove}
                       onMouseUp={endDesktopMouseDrag}
                       onMouseLeave={endDesktopMouseDrag}
                       onClickCapture={handleDesktopClickCapture}
-                      className={`no-scrollbar hidden select-none lg:flex lg:h-[520px] lg:flex-nowrap lg:gap-6 lg:overflow-x-auto xl:h-[560px] ${
+                      className={`hidden select-none overflow-hidden lg:block lg:h-[520px] xl:h-[560px] ${
                         showDesktopControls
                           ? isDesktopDragging
                             ? "cursor-grabbing"
-                            : "cursor-grab lg:scroll-smooth lg:snap-x lg:snap-mandatory"
+                            : "cursor-grab"
                           : ""
                       }`}
                     >
-                      {showcaseProducts.map((product, idx) => (
-                        <div
-                          key={product.id}
-                          className={`h-full shrink-0 snap-start ${
-                            showcaseProducts.length === 1
-                              ? "w-full"
-                              : "w-[calc((100%-1.5rem)/2)]"
-                          }`}
-                        >
-                          <ProductCard
-                            product={product}
-                            variant="dark"
-                            layout="editorial"
-                            wholeCardLink
-                            seamlessDark
-                            heightClassName="h-full"
-                            imageOverride={
-                              HOME_SHOWCASE_DARK_IMAGES[product.id]
-                                ? assetPath(HOME_SHOWCASE_DARK_IMAGES[product.id])
-                                : undefined
-                            }
-                            index={idx}
-                          />
-                        </div>
-                      ))}
+                      <div
+                        ref={desktopTrackRef}
+                        className="flex h-full flex-nowrap gap-0 will-change-transform"
+                      >
+                        {loopedShowcaseProducts.map(({ product, copy }, idx) => (
+                          <div
+                            key={`${product.id}-copy-${copy}`}
+                            className="h-full w-[420px] shrink-0 xl:w-[426px] screen-4k:w-[440px]"
+                          >
+                            <ProductCard
+                              product={product}
+                              variant="dark"
+                              layout="editorial"
+                              wholeCardLink
+                              seamlessDark
+                              heightClassName="h-full"
+                              imageOverride={
+                                HOME_SHOWCASE_DARK_IMAGES[product.id]
+                                  ? assetPath(HOME_SHOWCASE_DARK_IMAGES[product.id])
+                                  : undefined
+                              }
+                              index={idx}
+                            />
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          </div>
+                  </div>
+                </div>
 
           {/* Mobile-only bottom link */}
-          <div className="mt-3 flex shrink-0 justify-center px-4 sm:px-8 lg:hidden">
+          <div className="mt-1.5 flex shrink-0 justify-center px-4 sm:px-8 lg:hidden">
             <Link
               href="/catalog"
               className="group inline-flex items-center gap-2 text-sm font-bold tracking-[0.14em] text-pearl/90 uppercase hover:text-accent"
