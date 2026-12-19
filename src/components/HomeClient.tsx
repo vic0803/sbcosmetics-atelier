@@ -58,6 +58,7 @@ const HOME_SHOWCASE_PRODUCT_IDS = [
 const HOME_SHOWCASE_DARK_IMAGES: Record<string, string> = {
   "serum-gel": "/assets/products/serum-gel-dark.jpg",
   "eye-cream": "/assets/products/eye-cream-dark.jpg",
+  shampoo: "/assets/products/shampoo-dark.jpg",
 };
 
 interface ActiveAccordionItem {
@@ -1092,7 +1093,7 @@ export function HomeClient({
       <section
         id="signature-formulas"
         data-header-theme="navy"
-        className="relative overflow-hidden border-t border-accent/20 bg-[#131F2A] pt-6 pb-8 text-pearl shadow-[0_-24px_48px_-12px_rgba(14,22,30,0.22)] sm:py-10 lg:py-16"
+        className="relative overflow-hidden border-t border-accent/20 bg-ink pt-6 pb-8 text-pearl shadow-[0_-24px_48px_-12px_rgba(14,22,30,0.22)] sm:py-10 lg:py-16"
       >
         <div className="relative mx-auto w-full max-w-[1880px] lg:pl-0 lg:pr-8 xl:pr-10 screen-4k:px-12">
           {/* MOBILE HEADER: 2-line justified slogan + "ОБРАНО ВАМИ" flush over "КУЛЬТОВІ" + Edge-to-Edge Title */}

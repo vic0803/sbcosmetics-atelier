@@ -316,7 +316,7 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
       {/* ==================== MOBILE-ONLY TOP EDITORIAL INTRO (BEFORE SCROLL-SCRUBBED VIDEO) ==================== */}
       <div
         data-header-theme="paper"
-        className="bg-[#F5F2EB] px-5 pt-10 pb-2 text-[#16212C] lg:hidden"
+        className="bg-[#F5F2EB] px-5 pt-10 pb-2 text-[#0F1922] lg:hidden"
       >
         <p className="eyebrow inline-flex items-center gap-2.5 text-accent">
           <span className="h-[1.5px] w-6 bg-accent" aria-hidden="true" />
@@ -339,7 +339,7 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
           />
         </div>
 
-        <h2 className="font-display text-[1.75rem] leading-[1.06] font-bold tracking-[-0.02em] text-[#16212C] uppercase">
+        <h2 className="font-display text-[1.75rem] leading-[1.06] font-bold tracking-[-0.02em] text-[#0F1922] uppercase">
           {lang === "uk"
             ? "Від чистих активів до шовковистого крему"
             : "From Pure Actives to Velvety Cream"}
@@ -348,7 +348,7 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
         <div className="mt-5 space-y-3.5">
           {CHAPTERS.map((ch) => (
             <div key={ch.num} className="border-l-2 border-accent pl-3.5">
-              <p className="font-display text-[1rem] leading-snug font-bold tracking-[0.05em] text-[#16212C] uppercase">
+              <p className="font-display text-[1rem] leading-snug font-bold tracking-[0.05em] text-[#0F1922] uppercase">
                 {ch.title[lang]}
               </p>
               <p className="mt-0.5 text-[1.02rem] leading-[1.25] text-[#243445]">
@@ -363,7 +363,7 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
         ref={sectionRef}
         id="formula-alchemy"
         data-header-theme="paper"
-        className={`relative bg-[#F5F2EB] text-[#16212C] ${
+        className={`relative bg-[#F5F2EB] text-[#0F1922] ${
           prefersReducedMotion
             ? "h-auto"
             : "h-[210svh] lg:h-[225svh] screen-4k:h-[calc(100svh+1000px)]"
@@ -399,7 +399,7 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
                 />
               </div>
 
-              <h2 className="font-display text-[1.8rem] leading-[1.03] font-bold tracking-[-0.02em] text-[#16212C] uppercase xl:text-[2.02rem] screen-4k:text-[2.95rem]">
+              <h2 className="font-display text-[1.8rem] leading-[1.03] font-bold tracking-[-0.02em] text-[#0F1922] uppercase xl:text-[2.02rem] screen-4k:text-[2.95rem]">
                 {lang === "uk"
                   ? "Від чистих активів до шовковистого крему"
                   : "From Pure Actives to Velvety Cream"}
@@ -421,7 +421,7 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
                     style={{ opacity: idx === 0 ? 1 : 0.38 }}
                     className="pl-4 transition-opacity duration-300"
                   >
-                    <p className="font-display text-[1.05rem] leading-tight font-bold tracking-[0.06em] text-[#16212C] uppercase screen-4k:text-[1.16rem] screen-4k:leading-snug">
+                    <p className="font-display text-[1.05rem] leading-tight font-bold tracking-[0.06em] text-[#0F1922] uppercase screen-4k:text-[1.16rem] screen-4k:leading-snug">
                       {ch.title[lang]}
                     </p>
                     <p className="mt-0.5 max-w-[590px] text-[1.11rem] leading-[1.15] text-[#243445] screen-4k:text-[1.2rem] screen-4k:leading-[1.35]">
@@ -436,7 +436,7 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
             <div className="flex flex-nowrap items-center gap-3 pt-4">
               <Link
                 href={`/product/${creamId}`}
-                className="btn-tactile inline-flex min-h-[48px] shrink-0 items-center gap-2 whitespace-nowrap bg-[#16212C] px-5 py-3 text-xs font-bold tracking-[0.14em] text-pearl uppercase transition-colors hover:bg-accent hover:text-[#16212C] xl:px-6"
+                className="btn-tactile inline-flex min-h-[48px] shrink-0 items-center gap-2 whitespace-nowrap bg-[#0F1922] px-5 py-3 text-xs font-bold tracking-[0.14em] text-pearl uppercase transition-colors hover:bg-accent hover:text-[#0F1922] xl:px-6"
               >
                 <span>
                   {lang === "uk" ? "Переглянути крем" : "Explore Cream"}
@@ -450,7 +450,7 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
                   addProductToCart(creamId);
                   openOverlay("cart");
                 }}
-                className="btn-tactile inline-flex min-h-[48px] shrink-0 items-center gap-2 whitespace-nowrap border border-[#16212C]/35 px-5 py-3 text-xs font-bold tracking-[0.14em] text-[#16212C] uppercase transition-colors hover:border-[#16212C] hover:bg-[#16212C] hover:text-pearl xl:px-6"
+                className="btn-tactile inline-flex min-h-[48px] shrink-0 items-center gap-2 whitespace-nowrap border border-[#0F1922]/35 px-5 py-3 text-xs font-bold tracking-[0.14em] text-[#0F1922] uppercase transition-colors hover:border-[#0F1922] hover:bg-[#0F1922] hover:text-pearl xl:px-6"
               >
                 <ShoppingBag className="h-4 w-4 shrink-0" strokeWidth={1.8} />
                 <span>
@@ -488,7 +488,7 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
               <div className="pointer-events-none absolute inset-x-0 top-[2%] z-20 flex flex-col items-center px-5 text-center lg:top-[28%] lg:px-6 screen-4k:top-[20%] screen-4k:px-10">
                 <p
                   ref={introLine1Ref}
-                  className="font-display text-[2.1rem] leading-[1.05] font-bold tracking-[0.06em] text-[#16212C] uppercase will-change-transform sm:text-4xl lg:text-[2.1rem] lg:leading-[1.12] screen-4k:text-[4.25rem] screen-4k:leading-[1.02]"
+                  className="font-display text-[2.1rem] leading-[1.05] font-bold tracking-[0.06em] text-[#0F1922] uppercase will-change-transform sm:text-4xl lg:text-[2.1rem] lg:leading-[1.12] screen-4k:text-[4.25rem] screen-4k:leading-[1.02]"
                 >
                   {lang === "uk" ? (
                     <>
@@ -546,7 +546,7 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
                   <span className="text-xs font-bold tracking-[0.22em] text-accent uppercase screen-4k:text-[1.15rem]">
                     {lang === "uk" ? "Формула готова" : "Signature Formula"}
                   </span>
-                  <p className="mt-3 font-display text-[1.45rem] leading-[1.3] font-bold tracking-[0.03em] text-[#16212C] uppercase sm:text-[1.75rem] lg:mt-2 lg:text-[2.05rem] lg:leading-[1.08] screen-4k:mt-3 screen-4k:text-[3.2rem] screen-4k:leading-[1.05]">
+                  <p className="mt-3 font-display text-[1.45rem] leading-[1.3] font-bold tracking-[0.03em] text-[#0F1922] uppercase sm:text-[1.75rem] lg:mt-2 lg:text-[2.05rem] lg:leading-[1.08] screen-4k:mt-3 screen-4k:text-[3.2rem] screen-4k:leading-[1.05]">
                     {lang === "uk"
                       ? "Щоденний зволожувальний крем"
                       : "Daily Hydrating Cream"}
@@ -559,7 +559,7 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
                   <div className="mt-10 flex w-full max-w-[272px] flex-col gap-5 lg:hidden">
                     <Link
                       href={`/product/${creamId}`}
-                      className="btn-tactile inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap bg-[#16212C] px-5 py-3 text-xs font-bold tracking-[0.14em] text-pearl uppercase transition-colors hover:bg-accent hover:text-[#16212C]"
+                      className="btn-tactile inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap bg-[#0F1922] px-5 py-3 text-xs font-bold tracking-[0.14em] text-pearl uppercase transition-colors hover:bg-accent hover:text-[#0F1922]"
                     >
                       <span>
                         {lang === "uk" ? "Переглянути крем" : "Explore Cream"}
@@ -573,7 +573,7 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
                         addProductToCart(creamId);
                         openOverlay("cart");
                       }}
-                      className="btn-tactile inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap border border-[#16212C]/35 bg-[#F5F2EB]/95 px-5 py-3 text-xs font-bold tracking-[0.14em] text-[#16212C] uppercase transition-colors hover:border-[#16212C] hover:bg-[#16212C] hover:text-pearl"
+                      className="btn-tactile inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap border border-[#0F1922]/35 bg-[#F5F2EB]/95 px-5 py-3 text-xs font-bold tracking-[0.14em] text-[#0F1922] uppercase transition-colors hover:border-[#0F1922] hover:bg-[#0F1922] hover:text-pearl"
                     >
                       <ShoppingBag
                         className="h-4 w-4 shrink-0"
@@ -592,7 +592,7 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
               {!prefersReducedMotion && (
                 <span
                   ref={hintRef}
-                  className="pointer-events-none absolute bottom-3 left-1/2 z-20 hidden -translate-x-1/2 text-[11px] font-semibold tracking-[0.22em] text-[#16212C]/70 uppercase lg:block"
+                  className="pointer-events-none absolute bottom-3 left-1/2 z-20 hidden -translate-x-1/2 text-[11px] font-semibold tracking-[0.22em] text-[#0F1922]/70 uppercase lg:block"
                 >
                   {lang === "uk" ? "Гортайте вниз ↓" : "Scroll to explore ↓"}
                 </span>

@@ -54,8 +54,8 @@ export function ProductCard({
 
     return (
       <article
-        className={`group relative flex w-full flex-col justify-between overflow-hidden rounded-none border-0 ${
-          seamlessDark ? "bg-[#131F2A] lg:h-full" : `bg-ink ${resolvedHeightClass}`
+        className={`group relative flex w-full flex-col justify-between overflow-hidden rounded-none border-0 bg-ink ${
+          seamlessDark ? "lg:h-full" : resolvedHeightClass
         } ${wholeCardLink ? "cursor-pointer" : ""}`}
       >
         {/* Full-card stretched link (draggable=false keeps desktop mouse-drag carousels & mobile touch-swipe smooth) */}
@@ -91,7 +91,7 @@ export function ProductCard({
           <div
             className={`pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b ${
               seamlessDark
-                ? "from-[#131F2A]/55 via-[#131F2A]/20 to-transparent opacity-0 transition-opacity duration-400 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100"
+                ? "from-ink/55 via-ink/20 to-transparent opacity-0 transition-opacity duration-400 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100"
                 : "from-ink/45 via-ink/15 to-transparent transition-opacity duration-400 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100"
             }`}
           />
@@ -109,7 +109,7 @@ export function ProductCard({
           <div
             className={`pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               seamlessDark
-                ? "from-[#131F2A]/95 via-[#131F2A]/68 to-transparent opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100"
+                ? "from-ink/95 via-ink/68 to-transparent opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100"
                 : "from-ink/96 via-ink/72 to-transparent lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100"
             }`}
           />
