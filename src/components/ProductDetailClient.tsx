@@ -374,44 +374,80 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 )}
               </div>
 
-              {/* Desktop Gallery (lg+) */}
+              {/* Desktop Gallery (lg+) — always 100% height-aligned flush with main photo (0 empty gap for 2–6 photos; 6-slot flush scroll rail for 7+) */}
               <div className="hidden lg:block">
                 <div className="flex items-stretch gap-3">
                   {galleryCount > 1 && (
                     <div
-                      className={`grid shrink-0 ${
-                        galleryCount > 4
-                          ? "w-[68px] gap-2 xl:w-[74px]"
-                          : "w-[74px] gap-2.5 xl:w-[82px]"
+                      className={`relative shrink-0 ${
+                        galleryCount <= 3
+                          ? "w-[92px] xl:w-[104px]"
+                          : galleryCount <= 5
+                            ? "w-[80px] xl:w-[88px]"
+                            : "w-[74px] xl:w-[82px]"
                       }`}
-                      style={{
-                        gridTemplateRows: `repeat(${galleryCount}, minmax(0, 1fr))`,
-                      }}
                     >
-                      {galleryImages.map((src, idx) => {
-                        const isCurrent = activeImage === idx;
-                        return (
-                          <button
-                            key={`${src}-thumb-${idx}`}
-                            type="button"
-                            onClick={() => selectImage(idx)}
-                            aria-label={`${product.name[lang]} — ${idx + 1}`}
-                            aria-current={isCurrent ? "true" : undefined}
-                            className={`relative h-full w-full overflow-hidden border transition-all duration-300 ${
-                              isCurrent
-                                ? "border-accent ring-1 ring-accent"
-                                : "border-parchment-line opacity-65 hover:border-ink/40 hover:opacity-100"
-                            }`}
-                          >
-                            <img
-                              src={src}
-                              alt=""
-                              draggable={false}
-                              className="h-full w-full object-cover"
-                            />
-                          </button>
-                        );
-                      })}
+                      {galleryCount <= 6 ? (
+                        <div
+                          className="grid h-full w-full gap-2.5"
+                          style={{
+                            gridTemplateRows: `repeat(${galleryCount}, minmax(0, 1fr))`,
+                          }}
+                        >
+                          {galleryImages.map((src, idx) => {
+                            const isCurrent = activeImage === idx;
+                            return (
+                              <button
+                                key={`${src}-thumb-${idx}`}
+                                type="button"
+                                onClick={() => selectImage(idx)}
+                                aria-label={`${product.name[lang]} — ${idx + 1}`}
+                                aria-current={isCurrent ? "true" : undefined}
+                                className={`relative h-full w-full overflow-hidden border transition-all duration-300 ${
+                                  isCurrent
+                                    ? "border-accent ring-1 ring-accent"
+                                    : "border-parchment-line opacity-65 hover:border-ink/40 hover:opacity-100"
+                                }`}
+                              >
+                                <img
+                                  src={src}
+                                  alt=""
+                                  draggable={false}
+                                  className="h-full w-full object-cover"
+                                />
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <div className="no-scrollbar absolute inset-0 flex flex-col gap-2.5 overflow-y-auto">
+                          {galleryImages.map((src, idx) => {
+                            const isCurrent = activeImage === idx;
+                            return (
+                              <button
+                                key={`${src}-thumb-${idx}`}
+                                type="button"
+                                onClick={() => selectImage(idx)}
+                                aria-label={`${product.name[lang]} — ${idx + 1}`}
+                                aria-current={isCurrent ? "true" : undefined}
+                                style={{ height: "calc((100% - 50px) / 6)" }}
+                                className={`relative w-full shrink-0 overflow-hidden border transition-all duration-300 ${
+                                  isCurrent
+                                    ? "border-accent ring-1 ring-accent"
+                                    : "border-parchment-line opacity-65 hover:border-ink/40 hover:opacity-100"
+                                }`}
+                              >
+                                <img
+                                  src={src}
+                                  alt=""
+                                  draggable={false}
+                                  className="h-full w-full object-cover"
+                                />
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
                   )}
 

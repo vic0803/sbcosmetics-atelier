@@ -259,7 +259,10 @@ const RAW_PRODUCTS: Product[] = [
     image: "/assets/products/day-cream.jpg",
     gallery: [
       "/assets/products/day-cream.jpg",
-      "/assets/editorial/campaign-atelier.jpg",
+      "/assets/products/day-cream-5.jpg",
+      "/assets/products/day-cream-2.jpg",
+      "/assets/products/day-cream-3.jpg",
+      "/assets/products/day-cream-4.jpg",
     ],
     line: { uk: "Щоденний зволожувальний крем", en: "Daily Hydrating Cream" },
     productType: {
@@ -271,8 +274,12 @@ const RAW_PRODUCTS: Product[] = [
       en: "Essential Care — Daily Hydrating Face & Neck Cream",
     },
     shortTagline: {
-      uk: "Зміцнення шкірного бар'єру та оксамитовий комфорт",
-      en: "Daily barrier nourishment with a velvety satin finish",
+      uk: "Зміцнення шкірного бар'єру та оксамитовий комфорт на весь день",
+      en: "Daily barrier nourishment with a velvety satin finish all day",
+    },
+    story: {
+      uk: "Щоденний зволожувальний крем створений для відновлення ліпідного бар'єру та м'якого захисту шкіри обличчя, шиї й зони декольте. Холоднопресовані олії солодкого мигдалю та виноградних кісточок у парі з протеїнами пшениці й екстрактами алое та зеленого чаю глибоко живлять, заспокоюють чутливість і дарують оксамитовий фініш без жирного блиску.",
+      en: "Formulated to rebuild the lipid barrier and gently shield face, neck, and décolleté skin. Cold-pressed sweet almond and grapeseed oils paired with wheat proteins, aloe, and green tea extracts deeply nourish, calm sensitivity, and leave a velvety satin finish with zero greasy shine.",
     },
     texture: {
       uk: "Збитий крем-флюїд · оксамитовий фініш без блиску",
@@ -282,6 +289,43 @@ const RAW_PRODUCTS: Product[] = [
     variants: [{ label: { uk: "50 мл", en: "50 ml" }, price: 950 }],
     skinTypes: ["dry", "combo", "sensitive", "all"],
     concerns: ["barrier", "hydration", "calming"],
+    specs: [
+      {
+        label: { uk: "Тип шкіри", en: "Skin Type" },
+        value: {
+          uk: "Суха, нормальна, комбінована та чутлива",
+          en: "Dry, normal, combination & sensitive",
+        },
+      },
+      {
+        label: { uk: "Зона нанесення", en: "Target Area" },
+        value: {
+          uk: "Обличчя, шия та зона декольте · ранок і вечір",
+          en: "Face, neck & décolleté · morning and evening",
+        },
+      },
+      {
+        label: { uk: "Класифікація", en: "Standard" },
+        value: {
+          uk: "Натуральна · Малі партії · База під макіяж",
+          en: "Natural · Small-Batch · Makeup-Friendly Base",
+        },
+      },
+    ],
+    freeFrom: {
+      uk: [
+        "Без важких силіконів",
+        "Без мінеральних олій",
+        "Без парабенів",
+        "Без синтетичних барвників",
+      ],
+      en: [
+        "No heavy silicones",
+        "Mineral-oil free",
+        "Paraben-free",
+        "No synthetic dyes",
+      ],
+    },
     actives: [
       {
         id: "almond-grape",
@@ -327,6 +371,20 @@ const RAW_PRODUCTS: Product[] = [
     usage: {
       uk: "Нанесіть невелику кількість крему після сироватки вранці та ввечері легкими висхідними рухами.",
       en: "Smooth a pearl-sized amount over serum morning and evening using upward strokes.",
+    },
+    usageSteps: {
+      uk: [
+        "Очистіть шкіру та нанесіть тонік і зволожувальну сироватку (наприклад, «Дотик шовку»).",
+        "Візьміть невелику кількість крему розміром із перлину та розігрійте між подушечками пальців.",
+        "Розподіліть легкими висхідними рухами по масажних лініях обличчя, шиї та зони декольте.",
+        "Використовуйте щодня вранці (ідеальна основа під макіяж) та ввечері для запечатування вологи.",
+      ],
+      en: [
+        "Cleanse skin and apply toner followed by your hydrating serum (such as Silk Touch).",
+        "Take a pearl-sized amount of cream and warm it gently between fingertips.",
+        "Smooth across face, neck, and décolleté with light upward massage strokes.",
+        "Use morning (as a velvety makeup base) and evening to seal in lasting hydration.",
+      ],
     },
     amPm: "am-pm",
   },

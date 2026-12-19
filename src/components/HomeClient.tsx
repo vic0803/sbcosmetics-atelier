@@ -27,6 +27,7 @@ import {
   ParallaxMedia,
   Reveal,
 } from "@/components/MotionPrimitives";
+import { CreamAlchemySection } from "@/components/CreamAlchemySection";
 import { ProductCard } from "@/components/ProductCard";
 import { SilkVeilHero } from "@/components/SilkVeilHero";
 import { useStore } from "@/context/StoreContext";
@@ -1429,6 +1430,11 @@ export function HomeClient({
           </div>
         </div>
       </section>
+
+      {/* ==================== ACT 2B: FORMULA ALCHEMY — SCROLL-SCRUBBED CREAM VIDEO ==================== */}
+      <CreamAlchemySection
+        product={products.find((p) => p.id === "day-cream")}
+      />
 
       {/* ==================== V2 TRUST BAR — MOBILE + DESKTOP 4-PILLAR PROOF STRIP ==================== */}
       <section
