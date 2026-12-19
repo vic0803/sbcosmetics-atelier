@@ -231,7 +231,7 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
       // - Mobile (< 1024px): fades in vertically (+16px -> 0) and enables CTA button clicks once visible.
       if (finaleBlockRef.current) {
         if (isDesktop) {
-          const fadeIn = easeOutCubic(clamp01((p - 0.62) / 0.14));
+          const fadeIn = easeOutCubic(clamp01((p - 0.74) / 0.18));
           const exitPx = Math.max(0, 100 - stickyTop);
           const maxCatchPx = Math.round(videoH * 0.27);
           const stickOffsetPx = Math.min(exitPx, maxCatchPx);
@@ -248,13 +248,16 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
 
       // Desktop-only 4-pillar indicator (zero React re-renders)
       if (isDesktop) {
-        const nextChapter = p < 0.2 ? 0 : p < 0.4 ? 1 : p < 0.6 ? 2 : 3;
+        const nextChapter = p < 0.22 ? 0 : p < 0.45 ? 1 : p < 0.68 ? 2 : 3;
         applyChapterVisuals(nextChapter);
       }
 
-      // Smooth damped video scrubbing (finishes cleanly at p = 0.85, self-stops when settled)
+      // Smooth damped video scrubbing:
+      // - Desktop: completes at p = 0.96 (tiny 4% breath after finale text finishes at 0.92, then releases immediately)
+      // - Mobile: unchanged (completes at p = 0.85)
       if (Number.isFinite(video.duration) && video.duration > 0) {
-        const videoP = clamp01(p / 0.85);
+        const videoEndP = isDesktop ? 0.96 : 0.85;
+        const videoP = clamp01(p / videoEndP);
         targetTime = videoP * Math.max(0, video.duration - 0.04);
 
         const diff = targetTime - smoothedTime;
@@ -367,12 +370,12 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
         id="formula-alchemy"
         data-header-theme="paper"
         className={`relative bg-[#F5F2EB] text-[#16212C] ${
-          prefersReducedMotion ? "h-auto" : "h-[210svh] lg:h-[260svh]"
+          prefersReducedMotion ? "h-auto" : "h-[210svh] lg:h-[225svh]"
         }`}
       >
         <div
           ref={stickyRef}
-          className="sticky top-0 flex h-[100svh] w-full items-end overflow-hidden bg-[#F5F2EB] pt-[72px] pb-[78px] lg:top-[100px] lg:h-[calc(100svh-100px)] lg:items-center lg:pt-3 lg:pb-2.5"
+          className="sticky top-0 flex h-[100dvh] w-full items-end overflow-hidden bg-[#F5F2EB] pt-[108px] pb-[84px] lg:top-[100px] lg:h-[calc(100svh-100px)] lg:items-center lg:pt-3 lg:pb-2.5"
         >
         <div className="relative z-10 mx-auto grid h-full min-h-0 w-full max-w-[1440px] grid-cols-1 lg:grid-cols-12 lg:items-start lg:gap-6 lg:px-12 screen-4k:max-w-[min(94vw,1920px)] screen-4k:gap-10">
           {/* LEFT COLUMN (Desktop): Borderless Editorial Storytelling, Buttons Level with Travertine Base */}
@@ -486,7 +489,7 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
 
               {/* ==================== OVER-VIDEO MAGIC TEXT LAYER (CENTERED IN EMPTY UPPER ZONE ABOVE JAR) ==================== */}
               {/* 1. Opening 3 lines — dissolve bottom -> middle -> top as ingredients rise */}
-              <div className="pointer-events-none absolute inset-x-0 -top-[6%] z-20 flex flex-col items-center px-5 text-center lg:top-[28%] lg:px-6 screen-4k:top-[20%] screen-4k:px-10">
+              <div className="pointer-events-none absolute inset-x-0 top-[2%] z-20 flex flex-col items-center px-5 text-center lg:top-[28%] lg:px-6 screen-4k:top-[20%] screen-4k:px-10">
                 <p
                   ref={introLine1Ref}
                   className="font-display text-[2.1rem] leading-[1.05] font-bold tracking-[0.06em] text-[#16212C] uppercase will-change-transform sm:text-4xl lg:text-[2.1rem] lg:leading-[1.12] screen-4k:text-[4.25rem] screen-4k:leading-[1.02]"
@@ -539,7 +542,7 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
               <div
                 ref={finaleBlockRef}
                 style={{ opacity: prefersReducedMotion ? 1 : 0 }}
-                className="pointer-events-none absolute inset-x-0 -top-[10%] z-20 flex flex-col items-center px-5 text-center will-change-transform lg:top-[15%] lg:px-6 screen-4k:top-[14%] screen-4k:px-10"
+                className="pointer-events-none absolute inset-x-0 -top-[2%] z-20 flex flex-col items-center px-5 text-center will-change-transform lg:top-[15%] lg:px-6 screen-4k:top-[14%] screen-4k:px-10"
               >
                 <span className="text-xs font-bold tracking-[0.22em] text-accent uppercase screen-4k:text-[1.15rem]">
                   {lang === "uk" ? "Формула готова" : "Signature Formula"}

@@ -309,7 +309,7 @@ export function HomeV2Client({
       <section
         ref={heroRef}
         data-header-theme="hero"
-        className="relative flex min-h-[96svh] w-full items-end overflow-hidden bg-paper text-ink lg:min-h-[100svh] lg:items-center"
+        className="relative flex min-h-[96dvh] w-full items-end overflow-hidden bg-paper text-ink lg:min-h-[100svh] lg:items-center"
       >
         <motion.div
           style={{ scale: heroImgScale }}

@@ -281,7 +281,7 @@ function LabParallaxStage({
     <section
       ref={stageRef}
       data-header-theme="sapphire"
-      className="relative flex min-h-[100svh] items-center overflow-hidden bg-espresso py-24 text-pearl [clip-path:inset(0)] lg:py-28"
+      className="relative flex min-h-[100dvh] items-center overflow-hidden bg-espresso py-24 text-pearl [clip-path:inset(0)] lg:py-28"
     >
       {/* LAYER 0: Truly viewport-fixed workshop backdrop masked strictly to this section via clip-path */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
@@ -798,9 +798,9 @@ export function HomeClient({
           className="pointer-events-none absolute inset-0 z-[5] bg-ink"
         />
 
-        <div className="pointer-events-none relative z-10 flex h-[100svh] w-full flex-col lg:grid lg:h-full lg:grid-cols-12">
+        <div className="pointer-events-none relative z-10 flex h-[100dvh] w-full flex-col lg:grid lg:h-full lg:grid-cols-12">
           {/* Copy Column: Mobile = centered eyebrow + left-edge title + centered CTAs; Desktop = flush-aligned to the "S" of SOPHIE BILYNSKA (lg: 32+32+10=74px, xl: 40+32+10=82px) */}
-          <div className="pointer-events-auto relative z-10 flex h-full min-h-0 flex-col justify-between px-5 pb-[calc(84px+env(safe-area-inset-bottom,0px))] pt-[calc(100px+env(safe-area-inset-top,0px))] text-ink sm:px-8 lg:col-span-6 lg:items-start lg:pb-6 lg:pl-[74px] lg:pr-4 lg:pt-[112px] xl:pl-[82px] 2xl:pb-10 2xl:pt-[136px]">
+          <div className="pointer-events-auto relative z-10 flex h-full min-h-0 flex-col justify-between px-5 pb-[calc(74px+env(safe-area-inset-bottom,0px))] pt-[calc(100px+env(safe-area-inset-top,0px))] text-ink sm:px-8 lg:col-span-6 lg:items-start lg:pb-6 lg:pl-[74px] lg:pr-4 lg:pt-[112px] xl:pl-[82px] 2xl:pb-10 2xl:pt-[136px]">
             {/* Mobile-only top masthead eyebrow centered cleanly beneath the header */}
             <motion.div style={heroEyebrowStyle} className="flex justify-center lg:hidden">
               <motion.p
