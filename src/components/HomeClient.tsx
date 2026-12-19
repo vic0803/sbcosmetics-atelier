@@ -1123,13 +1123,7 @@ export function HomeClient({
             <p className="mt-4 w-fit whitespace-nowrap text-[clamp(1.05rem,4.7vw,1.45rem)] leading-none font-bold tracking-[0.12em] text-accent uppercase">
               {lang === "uk" ? "Обрано вами" : "Chosen by You"}
             </p>
-            <h2
-              className={`mt-1 w-full whitespace-nowrap font-display leading-[0.96] font-bold tracking-[-0.02em] uppercase text-pearl ${
-                lang === "en"
-                  ? "text-[clamp(1.75rem,7.8vw,3.15rem)]"
-                  : "text-[clamp(2.05rem,9.3vw,3.15rem)]"
-              }`}
-            >
+            <h2 className="mt-1 w-full whitespace-nowrap font-display text-[clamp(1.8rem,7.8vw,3.15rem)] leading-[0.96] font-bold tracking-[-0.02em] uppercase text-pearl">
               {t("home.bestsellersTitle")}
             </h2>
           </div>
