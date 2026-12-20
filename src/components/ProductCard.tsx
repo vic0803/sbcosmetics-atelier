@@ -1,7 +1,8 @@
 "use client";
 
-import { ArrowUpRight, Plus, ShoppingBag } from "lucide-react";
+import { ArrowUpRight, Check, Plus, ShoppingBag } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/context/StoreContext";
 import type { Product } from "@/data/products";
 import { Price } from "./Price";
@@ -45,6 +46,29 @@ export function ProductCard({
   const { lang, t, addProductToCart } = useStore();
   const dark = variant === "dark";
   const displayImage = imageOverride ?? product.image;
+  const [justAdded, setJustAdded] = useState(false);
+  const addedTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (addedTimerRef.current !== null) {
+        window.clearTimeout(addedTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleQuickAdd = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    addProductToCart(product.id, 1, 0);
+    setJustAdded(true);
+    if (addedTimerRef.current !== null) {
+      window.clearTimeout(addedTimerRef.current);
+    }
+    addedTimerRef.current = window.setTimeout(() => {
+      setJustAdded(false);
+      addedTimerRef.current = null;
+    }, 900);
+  };
 
   if (layout === "editorial") {
     const compact = density === "compact";
@@ -85,8 +109,8 @@ export function ProductCard({
           <div
             className={`pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b ${
               seamlessDark
-                ? "from-ink/55 via-ink/20 to-transparent opacity-0 transition-opacity duration-400 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100"
-                : "from-ink/45 via-ink/15 to-transparent transition-opacity duration-400 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100"
+                ? "from-ink/55 via-ink/20 to-transparent opacity-0 transition-opacity duration-400 lg:group-hover:opacity-100 lg:group-has-[:focus-visible]:opacity-100"
+                : "from-ink/45 via-ink/15 to-transparent transition-opacity duration-400 lg:opacity-0 lg:group-hover:opacity-100 lg:group-has-[:focus-visible]:opacity-100"
             }`}
           />
 
@@ -103,15 +127,15 @@ export function ProductCard({
           <div
             className={`pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               seamlessDark
-                ? "from-ink/95 via-ink/68 to-transparent opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100"
-                : "from-ink/96 via-ink/72 to-transparent lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100"
+                ? "from-ink/95 via-ink/68 to-transparent opacity-0 lg:group-hover:opacity-100 lg:group-has-[:focus-visible]:opacity-100"
+                : "from-ink/96 via-ink/72 to-transparent lg:opacity-0 lg:group-hover:opacity-100 lg:group-has-[:focus-visible]:opacity-100"
             }`}
           />
         </div>
 
         {/* TOP ZONE: High-contrast Dark Navy Editorial Badge (+ stacked 3-line ritual meta on seamlessDark) + Bare Heart */}
         <div
-          className={`pointer-events-none relative z-20 flex items-start justify-between gap-2 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:-translate-y-3 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100 ${
+          className={`pointer-events-none relative z-20 flex items-start justify-between gap-2 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:-translate-y-3 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-has-[:focus-visible]:translate-y-0 lg:group-has-[:focus-visible]:opacity-100 ${
             compact ? "p-4 sm:p-5" : "p-4 sm:p-5 lg:p-6"
           }`}
         >
@@ -175,7 +199,7 @@ export function ProductCard({
         <div
           className={`pointer-events-none relative z-20 mt-auto ${
             seamlessDark
-              ? "px-4 pt-3 pb-3 [text-shadow:0_1px_8px_rgba(15,25,34,0.92),0_0_2px_rgba(15,25,34,0.8)] sm:px-5 lg:p-6"
+              ? "px-4 pt-3 pb-3 [text-shadow:0_1px_8px_rgba(15,25,34,0.92),0_0_2px_rgba(15,25,34,0.8)] sm:px-5 lg:px-6 lg:pt-6 lg:pb-3"
               : compact
                 ? "p-4 sm:p-5"
                 : "p-4 sm:p-5 lg:p-6"
@@ -183,7 +207,7 @@ export function ProductCard({
         >
           {/* Category / Step Eyebrow (omitted on seamlessDark since it lives cleanly in the top-left 3-line stack under the badge) */}
           {!seamlessDark && (
-            <div className="grid grid-rows-[1fr] transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:grid-rows-[0fr] lg:opacity-0 lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100 lg:group-focus-within:grid-rows-[1fr] lg:group-focus-within:opacity-100">
+            <div className="grid grid-rows-[1fr] transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:grid-rows-[0fr] lg:opacity-0 lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100 lg:group-has-[:focus-visible]:grid-rows-[1fr] lg:group-has-[:focus-visible]:opacity-100">
               <div className="overflow-hidden">
                 <p className="mb-1.5 truncate text-xs font-semibold tracking-[0.14em] text-accent uppercase">
                   {CATEGORY_RITUAL_LABEL[product.category][lang]}
@@ -198,8 +222,10 @@ export function ProductCard({
           {/* Product Name (plain heading when wholeCardLink covers the card to avoid duplicate <Link> & drag conflicts) */}
           {wholeCardLink ? (
             <h3
-              className={`block font-display leading-[1.08] font-semibold text-pearl transition-colors ${
-                seamlessDark ? "line-clamp-1 lg:line-clamp-2" : "line-clamp-2"
+              className={`block font-display leading-[1.08] text-pearl transition-colors ${
+                seamlessDark
+                  ? "line-clamp-1 font-medium tracking-[0.01em] lg:line-clamp-2"
+                  : "line-clamp-2 font-semibold"
               } ${
                 compact
                   ? "text-2xl sm:text-[22px] lg:text-[24px] xl:text-[26px]"
@@ -214,8 +240,10 @@ export function ProductCard({
             <Link
               href={`/product/${product.id}`}
               draggable={false}
-              className={`pointer-events-auto block font-display leading-[1.08] font-semibold text-pearl transition-colors ${
-                seamlessDark ? "line-clamp-1 lg:line-clamp-2" : "line-clamp-2"
+              className={`pointer-events-auto block font-display leading-[1.08] text-pearl transition-colors ${
+                seamlessDark
+                  ? "line-clamp-1 font-medium tracking-[0.01em] lg:line-clamp-2"
+                  : "line-clamp-2 font-semibold"
               } ${
                 compact
                   ? "text-2xl sm:text-[22px] lg:text-[24px] xl:text-[26px]"
@@ -240,7 +268,7 @@ export function ProductCard({
           <div
             className={`${
               seamlessDark ? "hidden lg:grid" : "grid"
-            } grid-rows-[1fr] transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:grid-rows-[0fr] lg:opacity-0 lg:delay-75 lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100 lg:group-focus-within:grid-rows-[1fr] lg:group-focus-within:opacity-100`}
+            } grid-rows-[1fr] transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:grid-rows-[0fr] lg:opacity-0 lg:delay-75 lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100 lg:group-has-[:focus-visible]:grid-rows-[1fr] lg:group-has-[:focus-visible]:opacity-100`}
           >
             <div className="overflow-hidden">
               <p
@@ -263,21 +291,22 @@ export function ProductCard({
               <Price value={product.price} lang={lang} />
             </span>
 
-            <div
-              className={`pointer-events-auto flex items-center gap-2 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:absolute lg:translate-y-3 lg:opacity-0 lg:delay-75 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100 ${
-                compact ? "lg:right-5 lg:bottom-5" : "lg:right-6 lg:bottom-6"
-              }`}
-            >
+            <div className="pointer-events-auto flex items-center gap-2 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:-my-3 lg:translate-y-2 lg:opacity-0 lg:delay-75 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-has-[:focus-visible]:translate-y-0 lg:group-has-[:focus-visible]:opacity-100">
               <button
                 type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  addProductToCart(product.id, 1, 0);
-                }}
+                onClick={handleQuickAdd}
                 aria-label={t("common.addToCart")}
-                className="btn-tactile flex h-9 w-9 shrink-0 items-center justify-center text-accent drop-shadow-[0_1px_4px_rgba(14,22,30,0.55)] transition-colors hover:text-pearl lg:h-11 lg:w-11"
+                className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center drop-shadow-[0_1px_4px_rgba(14,22,30,0.55)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-75 lg:h-11 lg:w-11 ${
+                  justAdded
+                    ? "scale-115 text-accent"
+                    : "text-accent hover:scale-105 hover:text-pearl"
+                }`}
               >
-                <ShoppingBag className="h-6 w-6" strokeWidth={1.75} />
+                {justAdded ? (
+                  <Check className="h-6 w-6" strokeWidth={2.2} />
+                ) : (
+                  <ShoppingBag className="h-6 w-6" strokeWidth={1.75} />
+                )}
               </button>
 
               {!wholeCardLink && (

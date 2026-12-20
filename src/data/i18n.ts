@@ -14,13 +14,13 @@ const UK = {
 
   // Hero
   "hero.subtitle":
-    "Ми поєднуємо рослинні екстракти та натуральні олії у формулах для щоденного догляду за шкірою.",
+    "Рослинні екстракти та натуральні олії у формулах для щоденного ритуалу краси.",
   "hero.ctaPrimary": "Відкрити каталог",
   "hero.ctaSecondary": "Підібрати ритуал за 30 с",
 
   // Home sections
   "home.bestsellersEyebrow": "Обране клієнтами",
-  "home.bestsellersTitle": "Культові формули",
+  "home.bestsellersTitle": "Ікони краси",
   "home.viewAll": "Дивитись усі 11 засобів",
 
   "home.quizEyebrow": "Персональна діагностика",
@@ -176,12 +176,12 @@ const EN: Record<TranslationKey, string> = {
   "nav.menu": "Menu",
 
   "hero.subtitle":
-    "We blend botanical extracts and natural oils into our everyday skincare formulas.",
+    "Botanical extracts and natural oils crafted into formulas for your daily beauty ritual.",
   "hero.ctaPrimary": "Explore Collection",
   "hero.ctaSecondary": "30-Sec Ritual Finder",
 
   "home.bestsellersEyebrow": "Client Favorites",
-  "home.bestsellersTitle": "Signature Formulas",
+  "home.bestsellersTitle": "Beauty Icons",
   "home.viewAll": "View all 11 formulas",
 
   "home.quizEyebrow": "Personal Consultation",

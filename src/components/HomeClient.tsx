@@ -776,6 +776,12 @@ export function HomeClient({
     desktopDragRef.current.active = false;
     setIsDesktopDragging(false);
     if (wasMoved) {
+      if (
+        document.activeElement instanceof HTMLElement &&
+        desktopCarouselRef.current?.contains(document.activeElement)
+      ) {
+        document.activeElement.blur();
+      }
       const step = getDesktopCardStep();
       if (step > 0) {
         const snapped = Math.round(carouselOffsetRef.current / step) * step;
@@ -911,11 +917,10 @@ export function HomeClient({
                 transition={{ duration: 0.85, ease: LUXURY_EASE }}
                 className="eyebrow inline-flex items-center justify-center gap-2 text-center text-[10px] text-ink/80"
               >
-                <span className="h-[1.5px] w-5 bg-accent" />
                 <span>
                   {lang === "uk"
-                    ? "Еко-косметика ручної роботи · Львів"
-                    : "Handmade Eco Cosmetics · Lviv"}
+                    ? "· Еко-косметика ручної роботи · Львів ·"
+                    : "· Handmade Eco Cosmetics · Lviv ·"}
                 </span>
               </motion.p>
             </motion.div>
@@ -935,11 +940,10 @@ export function HomeClient({
                     transition={{ duration: 0.85, ease: LUXURY_EASE }}
                     className="eyebrow hidden items-center gap-2.5 text-ink/75 lg:inline-flex"
                   >
-                    <span className="h-[1.5px] w-7 bg-accent" />
                     <span>
                       {lang === "uk"
-                        ? "Еко-косметика ручної роботи · Львів"
-                        : "Handmade Eco Cosmetics · Lviv"}
+                        ? "· Еко-косметика ручної роботи · Львів ·"
+                        : "· Handmade Eco Cosmetics · Lviv ·"}
                     </span>
                   </motion.p>
                 </motion.div>
@@ -947,31 +951,29 @@ export function HomeClient({
                 {/* Main Headline & Subtitle: compact 2-line centered poster lockup above CTA on mobile (face 100% open), 5-line editorial stack on desktop */}
                 <motion.div style={heroTitleStyle}>
                   <h1
-                    className={`font-display text-center text-[clamp(1.6rem,7vw,2.35rem)] leading-[1.08] font-bold uppercase lg:mt-4 lg:text-left lg:text-[clamp(3.4rem,min(6.8vw,9.4svh),9rem)] lg:leading-[0.96] ${
+                    className={`font-display text-center text-[clamp(1.6rem,7vw,2.35rem)] leading-[1.08] font-bold uppercase lg:mt-6 lg:text-left lg:text-[clamp(3.4rem,min(6.8vw,9.4svh),9rem)] lg:leading-[0.96] screen-4k:mt-9 ${
                       lang === "uk" ? "tracking-[0.02em] lg:tracking-[-0.005em]" : "tracking-[0.025em] lg:tracking-[-0.015em]"
                     }`}
                   >
                     {(() => {
                       const mobileLines =
                         lang === "uk"
-                          ? ["Ніжність природи", "у кожному дотику"]
-                          : ["Nature in every", "gentle touch"];
+                          ? ["Дотик природи", "у кожній краплі"]
+                          : ["The touch of nature", "in every drop"];
 
                       const desktopLines =
                         lang === "uk"
                           ? [
-                              { text: "Ніжність", outline: false, tracking: "" },
+                              { text: "Дотик", outline: false, tracking: "" },
                               { text: "природи", outline: false, tracking: "" },
-                              { text: "у", outline: false, tracking: "" },
-                              { text: "кожному", outline: true, tracking: "tracking-[0.045em]" },
-                              { text: "дотику", outline: true, tracking: "tracking-[0.045em]" },
+                              { text: "у кожній", outline: true, tracking: "tracking-[0.045em]" },
+                              { text: "краплі", outline: true, tracking: "tracking-[0.045em]" },
                             ]
                           : [
-                              { text: "Nature", outline: false, tracking: "" },
-                              { text: "in", outline: false, tracking: "" },
-                              { text: "every", outline: false, tracking: "" },
-                              { text: "gentle", outline: true, tracking: "tracking-[0.03em]" },
-                              { text: "touch", outline: true, tracking: "tracking-[0.03em]" },
+                              { text: "The touch", outline: false, tracking: "" },
+                              { text: "of nature", outline: false, tracking: "" },
+                              { text: "in every", outline: true, tracking: "tracking-[0.03em]" },
+                              { text: "drop", outline: true, tracking: "tracking-[0.03em]" },
                             ];
 
                       const content = (
@@ -988,12 +990,12 @@ export function HomeClient({
                             ))}
                           </span>
 
-                          {/* Desktop: Classic 5-line architectural stack */}
+                          {/* Desktop: 4-line architectural stack (2 solid + 2 outline) */}
                           <span className="hidden lg:block">
                             {desktopLines.map((line) => (
                               <span
                                 key={`d-${lang}-${line.text}`}
-                                className={`block ${
+                                className={`block whitespace-nowrap ${
                                   line.outline
                                     ? `text-outline-ink mt-[0.06em] px-[2px] -mx-[2px] py-[0.02em] ${line.tracking}`
                                     : "text-ink"
@@ -1043,7 +1045,7 @@ export function HomeClient({
                       href="/catalog"
                       className="btn-tactile inline-flex min-h-[54px] w-full max-w-[300px] shrink-0 items-center justify-center gap-3 whitespace-nowrap rounded-none bg-ink px-7 py-3.5 text-[13.2px] font-bold tracking-[0.16em] text-surface uppercase shadow-lg hover:bg-accent hover:text-ink lg:min-h-[62px] lg:w-auto lg:max-w-none lg:px-8 lg:py-4 lg:text-[16px] xl:px-10"
                     >
-                      <span>{lang === "uk" ? "Обрати догляд" : "Explore Collection"}</span>
+                      <span>{lang === "uk" ? "Колекція" : "Collection"}</span>
                       <ArrowRight className="h-4 w-4 shrink-0 lg:h-5 lg:w-5" strokeWidth={2.2} />
                     </Link>
                   </div>
@@ -1073,7 +1075,7 @@ export function HomeClient({
                     <span className="text-accent">·</span>
                     <span>{lang === "uk" ? "Малі партії" : "Small batches"}</span>
                     <span className="text-accent">·</span>
-                    <span>16.5K @sb.cosm</span>
+                    <span>{lang === "uk" ? "Власне виробництво" : "In-house crafted"}</span>
                   </motion.div>
                 </motion.div>
               </div>
@@ -1098,26 +1100,26 @@ export function HomeClient({
         data-header-theme="navy"
         className="relative overflow-hidden border-t border-accent/20 bg-ink pt-6 pb-8 text-pearl shadow-[0_-24px_48px_-12px_rgba(14,22,30,0.22)] sm:py-10 lg:py-16"
       >
-        <div className="relative mx-auto w-full max-w-[1880px] lg:pl-0 lg:pr-8 xl:pr-10 screen-4k:px-12">
+        <div className="relative mx-auto w-full max-w-[1880px] lg:px-3 screen-4k:px-12">
           {/* MOBILE HEADER: 2-line justified slogan + "ОБРАНО ВАМИ" flush over "КУЛЬТОВІ" + Edge-to-Edge Title */}
           <div className="shrink-0 px-4 sm:px-8 lg:hidden">
             <p className="w-full text-[clamp(0.95rem,4.13vw,2.04rem)] leading-[1.3] font-normal tracking-[-0.015em] text-pearl/80">
               {lang === "uk" ? (
                 <>
                   <span className="block w-full text-justify [text-align-last:justify]">
-                    Формули, до яких повертаються з першого дотику. Чисті
+                    Любов із першого дотику, що стає вашим улюбленим ритуалом
                   </span>
                   <span className="block w-full text-justify [text-align-last:justify]">
-                    ботанічні активи для природного сяйва шкіри щодня.
+                    догляду. Чисті активи, які дарують бездоганне сяйво.
                   </span>
                 </>
               ) : (
                 <>
                   <span className="block w-full text-justify [text-align-last:justify]">
-                    Formulas you return to from the very first touch. Pure
+                    Love at first touch, becoming your favorite self-care
                   </span>
                   <span className="block w-full text-justify [text-align-last:justify]">
-                    botanical actives for natural skin radiance every day.
+                    ritual. Pure actives that reveal a flawless glow.
                   </span>
                 </>
               )}
@@ -1126,36 +1128,36 @@ export function HomeClient({
             <p className="mt-4 w-fit whitespace-nowrap text-[clamp(1.05rem,4.7vw,1.45rem)] leading-none font-bold tracking-[0.12em] text-accent uppercase">
               {lang === "uk" ? "Обрано вами" : "Chosen by You"}
             </p>
-            <h2 className="mt-1 w-full whitespace-nowrap font-display text-[clamp(1.8rem,7.8vw,3.15rem)] leading-[0.96] font-bold tracking-[-0.02em] uppercase text-pearl">
+            <h2 className="mt-1 w-full whitespace-nowrap font-display text-[clamp(1.9rem,8.2vw,3.3rem)] leading-[0.96] font-bold tracking-[0.02em] uppercase text-pearl">
               {t("home.bestsellersTitle")}
             </h2>
           </div>
 
-          {/* MAIN BODY (Desktop: Exact 3-card-wide Carousel on LEFT, Editorial Text cleanly beside it on RIGHT) */}
-          <div className="mt-2 lg:mt-0 lg:flex lg:flex-row-reverse lg:items-start lg:gap-8 xl:gap-10 screen-4k:gap-12">
-            {/* DESKTOP RIGHT TEXT COLUMN: "ОБРАНО ВАМИ" Flush-Top with Carousel Photos + Monumental Title + Slogan + Bottom Nav */}
-            <div className="hidden lg:flex lg:h-[520px] lg:min-w-[360px] lg:flex-1 lg:flex-col lg:justify-between xl:h-[560px] xl:min-w-[405px] screen-4k:w-[416px] screen-4k:flex-none">
+          {/* MAIN BODY (Desktop: Exact 3-card-wide Carousel on LEFT, Editorial Text cleanly beside it on RIGHT — symmetrically centered) */}
+          <div className="mt-2 lg:mt-0 lg:flex lg:flex-row-reverse lg:items-start lg:justify-center lg:gap-4 xl:gap-5 screen-4k:gap-12">
+            {/* DESKTOP RIGHT TEXT COLUMN: "ОБРАНО ВАМИ" Flush-Top with Carousel Photos + Monumental Title + Slogan + Bottom Nav (lg:pr-6 mirrors Card 1's lg:px-6 so visual left/right margins are identical) */}
+            <div className="hidden lg:flex lg:h-[520px] lg:w-[364px] lg:flex-none lg:flex-col lg:justify-between lg:pr-6 xl:h-[560px] xl:w-[404px] screen-4k:w-[416px] screen-4k:pr-0">
               <div>
-                <p className="text-xl leading-none font-bold tracking-[0.14em] text-accent uppercase xl:text-2xl">
+                <p className="text-[22px] leading-none font-medium tracking-[0.16em] text-accent uppercase xl:text-[26px] screen-4k:text-[28px]">
                   {lang === "uk" ? "Обрано вами" : "Chosen by You"}
                 </p>
-                <h2 className="mt-3.5 font-display text-[3.85rem] leading-[0.92] font-bold tracking-[-0.015em] uppercase text-pearl xl:text-[4.65rem]">
+                <h2 className="mt-4 font-display text-[3.85rem] leading-[0.92] font-semibold tracking-[0.025em] uppercase text-pearl [-webkit-text-stroke:1.1px_currentColor] [paint-order:stroke_fill] xl:text-[4.62rem] screen-4k:text-[4.9rem]">
                   {t("home.bestsellersTitle")}
                 </h2>
                 <p className="mt-5 max-w-[380px] text-[22px] leading-[1.35] font-normal text-pearl/78 xl:mt-6 xl:text-[25px]">
                   {lang === "uk"
-                    ? "Формули, до яких повертаються з першого дотику. Чисті активи для природного сяйва щодня."
-                    : "Formulas you return to from the very first touch. Pure actives for natural radiance every day."}
+                    ? "Любов із першого дотику, що стає вашим улюбленим ритуалом догляду. Чисті активи, які дарують бездоганне сяйво."
+                    : "Love at first touch, becoming your favorite self-care ritual. Pure actives that reveal a flawless glow."}
                 </p>
               </div>
 
-              {/* Bottom of Left Column: "Увесь каталог" (2x larger) + Carousel Arrows & Progress right underneath */}
+              {/* Bottom of Right Column: "Каталог" + Carousel Arrows & Progress right underneath */}
               <div className="pt-4">
                 <Link
                   href="/catalog"
-                  className="group inline-flex items-center gap-3 text-xl font-bold tracking-[0.1em] text-pearl uppercase transition-colors hover:text-accent xl:text-2xl"
+                  className="group inline-flex items-center gap-3 text-xl font-semibold tracking-[0.1em] text-pearl uppercase transition-colors hover:text-accent xl:text-2xl"
                 >
-                  <span>{lang === "uk" ? "Увесь каталог" : "Full Catalog"}</span>
+                  <span>{lang === "uk" ? "Каталог" : "Catalog"}</span>
                   <ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1.5 xl:h-6 xl:w-6" />
                 </Link>
 
@@ -1211,7 +1213,7 @@ export function HomeClient({
             </div>
 
             {/* LEFT CAROUSEL COLUMN (Exact 3-card width on desktop so a 4th card sliver can never peek out; swipe deck on mobile) */}
-            <div className="flex min-h-0 flex-1 flex-col lg:block lg:w-[min(1260px,calc(100%-392px))] lg:flex-none xl:w-[min(1278px,calc(100%-445px))] screen-4k:w-[1320px]">
+            <div className="flex min-h-0 flex-1 flex-col lg:block lg:w-[min(1260px,calc(100%-380px))] lg:flex-none xl:w-[min(1278px,calc(100%-424px))] screen-4k:w-[1320px]">
               {/* Mobile: Single-card horizontal swipe deck */}
               <MobileSwipeDeck
                 items={showcaseProducts}
@@ -1287,7 +1289,7 @@ export function HomeClient({
               href="/catalog"
               className="group inline-flex items-center gap-2 text-sm font-bold tracking-[0.14em] text-pearl/90 uppercase hover:text-accent"
             >
-              <span>{lang === "uk" ? "Увесь каталог" : "Full Catalog"}</span>
+              <span>{lang === "uk" ? "Каталог" : "Catalog"}</span>
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
           </div>
