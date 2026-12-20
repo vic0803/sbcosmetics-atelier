@@ -59,6 +59,9 @@ const HOME_SHOWCASE_DARK_IMAGES: Record<string, string> = {
   "serum-gel": "/assets/products/serum-gel-dark.jpg",
   "eye-cream": "/assets/products/eye-cream-dark.jpg",
   shampoo: "/assets/products/shampoo-dark.jpg",
+  "gel-mask": "/assets/products/gel-mask-dark.jpg",
+  "toner-aloe": "/assets/products/toner-aloe-dark.jpg",
+  "face-foam": "/assets/products/face-foam-dark.jpg",
 };
 
 interface ActiveAccordionItem {
