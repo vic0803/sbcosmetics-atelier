@@ -6,10 +6,10 @@ import {
   BookmarkCheck,
   ChevronDown,
   RotateCcw,
-  ShoppingBag,
   Sparkles,
   X,
 } from "lucide-react";
+import { BoutiqueBagIcon } from "@/components/icons/BoutiqueBagIcon";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "@/context/StoreContext";
@@ -515,7 +515,7 @@ export function RitualQuizWidget() {
 
   return (
     <div className="w-full @container">
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-0">
+      <div className="flex flex-col gap-6 xl:flex-row xl:items-start xl:gap-0">
         {/* LEFT COLUMN (z-20 opaque bg-parchment cover so right drawer emerges from behind it and never overlaps it on Reset) */}
         <motion.div
           key="quiz-left-column"
@@ -528,12 +528,12 @@ export function RitualQuizWidget() {
           transition={{ duration: 0.65, ease: LUXURY_EASE }}
           className={`relative z-20 w-full shrink-0 bg-parchment ${
             widthTransitionReady
-              ? "lg:transition-[width] lg:duration-[900ms] lg:ease-[cubic-bezier(0.22,1,0.36,1)]"
+              ? "xl:transition-[width] xl:duration-[900ms] xl:ease-[cubic-bezier(0.22,1,0.36,1)]"
               : ""
           } ${
             complete
-              ? "lg:sticky lg:top-28 lg:w-[34%]"
-              : "w-full lg:w-full"
+              ? "xl:sticky xl:top-28 xl:w-[32%] 2xl:w-[440px]"
+              : "w-full xl:w-full"
           }`}
         >
           {/* Progress & Reset bar */}
@@ -542,7 +542,7 @@ export function RitualQuizWidget() {
               initial={!restoredCompleted ? { opacity: 0, y: 8 } : false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.18, ease: LUXURY_EASE }}
-              className="flex items-center justify-between gap-4 text-sm font-semibold tracking-[0.12em] text-ink/80 uppercase sm:text-base"
+              className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs font-semibold tracking-[0.12em] text-ink/80 uppercase sm:text-base"
             >
               <span>
                 {complete
@@ -554,12 +554,12 @@ export function RitualQuizWidget() {
                     : `Step ${visibleStepCount} of ${STEP_LIST.length}`}
               </span>
 
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-3 sm:gap-4">
                 {answeredCount > 0 && (
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold tracking-[0.1em] text-ink/80 uppercase transition-colors hover:text-ink sm:text-base"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.1em] text-ink/80 uppercase transition-colors hover:text-ink sm:text-base"
                   >
                     <RotateCcw className="h-4 w-4 sm:h-4.5 sm:w-4.5" strokeWidth={1.9} />
                     <span>{lang === "uk" ? "Скинути" : "Reset"}</span>
@@ -717,14 +717,14 @@ export function RitualQuizWidget() {
                                     complete ? "p-4.5 sm:p-5" : "px-5 py-4 sm:px-6 sm:py-4.5"
                                   } ${
                                     selected
-                                      ? "border-ink bg-ink text-pearl hover:border-[#7CCBE0] hover:text-ink"
-                                      : "border-line-strong bg-parchment text-ink hover:border-[#7CCBE0] hover:text-ink"
+                                      ? "border-ink bg-ink text-pearl hover:border-aqua hover:text-ink"
+                                      : "border-line-strong bg-parchment text-ink hover:border-aqua hover:text-ink"
                                   }`}
                                 >
                                   {/* Left-to-right glacial aqua hover sweep (retracts right-to-left on leave) */}
                                   <span
                                     aria-hidden="true"
-                                    className="pointer-events-none absolute inset-0 z-0 origin-left scale-x-0 bg-[#7CCBE0] transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/opt:scale-x-100"
+                                    className="pointer-events-none absolute inset-0 z-0 origin-left scale-x-0 bg-aqua transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/opt:scale-x-100"
                                   />
                                   <span
                                     className={`relative z-10 font-display leading-snug font-semibold transition-colors duration-300 ${
@@ -831,7 +831,7 @@ export function RitualQuizWidget() {
                       <ArrowRight className="h-5 w-5" strokeWidth={1.75} />
                     </button>
                   </div>
-                  <p className="mt-1.5 text-[11px] text-muted/75">
+                  <p className="mt-1.5 sb-meta text-muted">
                     {lang === "uk"
                       ? "Або потягніть картки мишею"
                       : "Or drag cards with your mouse"}
@@ -883,7 +883,7 @@ export function RitualQuizWidget() {
                   isDesktop || restoredCompleted || mobileResetting ? 0 : 0.1,
                 ease: isDesktop ? LUXURY_EASE : SILK_ROLL_EASE,
               }}
-              className="relative z-10 w-full min-w-0 lg:flex-1 lg:overflow-hidden lg:pl-10"
+              className="relative z-10 w-full min-w-0 xl:flex-1 xl:overflow-hidden xl:pl-10"
             >
               <motion.div
                 initial={
@@ -907,7 +907,7 @@ export function RitualQuizWidget() {
                   duration: restoredCompleted ? 0.65 : 0.95,
                   ease: LUXURY_EASE,
                 }}
-                className="w-full lg:w-[calc(66cqw-2.5rem)]"
+                className="w-full xl:w-[calc(68cqw-2.5rem)] 2xl:w-full"
               >
               {/* 1. TOP DARK HALF */}
               <div className="rounded-none border border-ink bg-ink p-4 text-pearl sm:px-6 sm:py-4 lg:px-6 lg:py-3.5">
@@ -919,9 +919,9 @@ export function RitualQuizWidget() {
 
                   return (
                     <>
-                      <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-start lg:gap-6">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-none bg-[#7CCBE0] px-2.5 py-1 text-[10px] font-bold tracking-[0.14em] text-ink uppercase">
+                      <div className="flex flex-col gap-2.5 xl:flex-row xl:items-center xl:justify-start xl:gap-6">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-none bg-aqua px-2.5 py-1 text-[10px] font-bold tracking-[0.14em] text-ink uppercase">
                             <Sparkles className="h-3 w-3 shrink-0" strokeWidth={1.8} />
                             {lang === "uk"
                               ? "Персональний догляд"
@@ -931,7 +931,7 @@ export function RitualQuizWidget() {
                           <button
                             type="button"
                             onClick={handleReset}
-                            className="inline-flex shrink-0 items-center gap-1.5 text-[10px] font-semibold tracking-[0.13em] text-pearl/75 uppercase transition-colors hover:text-[#7CCBE0] sm:text-[11px] lg:hidden"
+                            className="inline-flex shrink-0 items-center gap-1.5 text-[10px] font-semibold tracking-[0.13em] text-pearl/75 uppercase transition-colors hover:text-aqua sm:text-[11px] xl:hidden"
                           >
                             <RotateCcw className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" strokeWidth={1.7} />
                             <span>
@@ -1151,7 +1151,7 @@ export function RitualQuizWidget() {
                                   lang={lang}
                                 />
                               </span>
-                              <span className="bg-[#7CCBE0]/18 px-2 py-0.5 text-xs font-bold tracking-[0.08em] text-[#7CCBE0] tabular-nums">
+                              <span className="bg-aqua/18 px-2 py-0.5 text-xs font-bold tracking-[0.08em] text-aqua tabular-nums">
                                 −10%
                               </span>
                             </div>
@@ -1171,8 +1171,8 @@ export function RitualQuizWidget() {
                         }
                         className={`btn-tactile flex h-12 w-12 shrink-0 items-center justify-center rounded-none transition-colors focus:outline-none sm:hidden ${
                           showSaveAuthPrompt
-                            ? "text-[#7CCBE0]"
-                            : "text-pearl/85 hover:text-[#7CCBE0]"
+                            ? "text-aqua"
+                            : "text-pearl/85 hover:text-aqua"
                         }`}
                       >
                         <BookmarkCheck className="h-8 w-8" strokeWidth={1.5} />
@@ -1199,7 +1199,7 @@ export function RitualQuizWidget() {
                                       setShowSaveAuthPrompt(false);
                                       openOverlay("account");
                                     }}
-                                    className="font-semibold text-[#7CCBE0] underline underline-offset-4 transition-colors hover:text-pearl"
+                                    className="font-semibold text-aqua underline underline-offset-4 transition-colors hover:text-pearl"
                                   >
                                     Увійдіть в акаунт
                                   </button>
@@ -1213,7 +1213,7 @@ export function RitualQuizWidget() {
                                       setShowSaveAuthPrompt(false);
                                       openOverlay("account");
                                     }}
-                                    className="font-semibold text-[#7CCBE0] underline underline-offset-4 transition-colors hover:text-pearl"
+                                    className="font-semibold text-aqua underline underline-offset-4 transition-colors hover:text-pearl"
                                   >
                                     Sign in
                                   </button>{" "}
@@ -1247,9 +1247,9 @@ export function RitualQuizWidget() {
                         );
                         openOverlay("cart");
                       }}
-                      className="btn-tactile inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-none bg-[#7CCBE0] px-6 py-3 text-xs font-bold tracking-[0.14em] text-ink uppercase transition-colors hover:bg-pearl sm:min-h-[48px] sm:flex-none sm:py-3.5"
+                      className="btn-tactile inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-none bg-aqua px-6 py-3 text-xs font-bold tracking-[0.14em] text-ink uppercase transition-colors hover:bg-pearl sm:min-h-[48px] sm:flex-none sm:py-3.5"
                     >
-                      <ShoppingBag className="h-4 w-4" strokeWidth={1.8} />
+                      <BoutiqueBagIcon className="h-4 w-4" strokeWidth={1.8} />
                       <span>
                         {lang === "uk"
                           ? "Додати весь ритуал"
@@ -1262,8 +1262,8 @@ export function RitualQuizWidget() {
                       onClick={handleSaveAction}
                       className={`btn-tactile hidden min-h-[48px] items-center justify-center gap-2 rounded-none border px-5 py-3.5 text-xs font-bold tracking-[0.14em] uppercase transition-colors sm:inline-flex ${
                         showSaveAuthPrompt
-                          ? "border-[#7CCBE0] text-[#7CCBE0]"
-                          : "border-pearl/30 text-pearl hover:border-[#7CCBE0] hover:text-[#7CCBE0]"
+                          ? "border-aqua text-aqua"
+                          : "border-pearl/30 text-pearl hover:border-aqua hover:text-aqua"
                       }`}
                     >
                       <BookmarkCheck className="h-4 w-4" strokeWidth={1.8} />

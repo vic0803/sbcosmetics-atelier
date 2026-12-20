@@ -6,10 +6,12 @@ import {
   ArrowUpRight,
   Instagram,
   Plus,
-  ShoppingBag,
   Sparkles,
   Star,
 } from "lucide-react";
+import { BoutiqueBagIcon } from "@/components/icons/BoutiqueBagIcon";
+import { Badge, Button, ButtonLink, IconButton } from "@/components/ui";
+import { useRovingTabs } from "@/hooks/useRovingTabs";
 import {
   AnimatePresence,
   motion,
@@ -41,14 +43,15 @@ import {
 import { CLIENT_REVIEWS } from "@/data/reviews";
 import { assetPath } from "@/lib/assets";
 import { formatPrice } from "@/lib/format";
+import { MOTION_DURATION_MS } from "@/lib/motion";
 import { Price } from "./Price";
 
 // Curated 6 flagship products for homepage "#signature-formulas" carousel (day-cream has its own video section below)
 const HOME_SHOWCASE_PRODUCT_IDS = [
   "serum-gel",
+  "gel-mask",
   "eye-cream",
   "shampoo",
-  "gel-mask",
   "toner-aloe",
   "face-foam",
 ] as const;
@@ -62,6 +65,65 @@ const HOME_SHOWCASE_DARK_IMAGES: Record<string, string> = {
   "gel-mask": "/assets/products/gel-mask-dark.jpg",
   "toner-aloe": "/assets/products/toner-aloe-dark.jpg",
   "face-foam": "/assets/products/face-foam-dark.jpg",
+};
+
+// Two-layer editorial copy for "#signature-formulas": 1-line product type at rest -> formula name + benefit on hover
+const HOME_SHOWCASE_COPY: Record<
+  string,
+  {
+    restTitle: { uk: string; en: string };
+    hoverTitle: { uk: string; en: string };
+    hoverDesc: { uk: string; en: string };
+  }
+> = {
+  "serum-gel": {
+    restTitle: { uk: "Гель-сироватка", en: "Gel Serum" },
+    hoverTitle: { uk: "Дотик шовку", en: "Silk Touch" },
+    hoverDesc: {
+      uk: "Зволоження та пружність для обличчя й шиї",
+      en: "Weightless hydration and silky glow under makeup",
+    },
+  },
+  "eye-cream": {
+    restTitle: { uk: "Крем для очей", en: "Eye & Face Cream" },
+    hoverTitle: { uk: "Кофеїн + Гіалурон", en: "Caffeine + Hyaluronic Acid" },
+    hoverDesc: {
+      uk: "Зменшує набряки та сліди втоми навколо очей.",
+      en: "Reduces puffiness and signs of fatigue.",
+    },
+  },
+  shampoo: {
+    restTitle: { uk: "Твердий шампунь", en: "Shampoo Bar" },
+    hoverTitle: { uk: "Об’єм та зміцнення", en: "Volume & Strength" },
+    hoverDesc: {
+      uk: "Ріст, сила коренів та природна легкість",
+      en: "Root strength, natural volume, and healthy growth",
+    },
+  },
+  "gel-mask": {
+    restTitle: { uk: "Гель-маска під очі", en: "Gel Eye Mask" },
+    hoverTitle: { uk: "Рідкі патчі", en: "Liquid Patches" },
+    hoverDesc: {
+      uk: "Експрес-свіжість і ліфтинг для зони навколо очей",
+      en: "10-minute cooling lift and freshness for under-eyes",
+    },
+  },
+  "toner-aloe": {
+    restTitle: { uk: "Освіжаючий тонік", en: "Face Toner" },
+    hoverTitle: { uk: "Фреш Алое", en: "Fresh Aloe" },
+    hoverDesc: {
+      uk: "Комфорт, оновлення pH і зволоження після вмивання",
+      en: "pH-restoring aloe hydrosol with botanical comfort",
+    },
+  },
+  "face-foam": {
+    restTitle: { uk: "Делікатна пінка", en: "Cleansing Foam" },
+    hoverTitle: { uk: "Щоденне очищення", en: "Daily Botanical Cleanse" },
+    hoverDesc: {
+      uk: "Повітряна піна з ромашкою без сухості та стягнутості",
+      en: "Airy chamomile foam that cleanses without stripping",
+    },
+  },
 };
 
 interface ActiveAccordionItem {
@@ -317,7 +379,7 @@ function LabParallaxStage({
       </div>
 
       {/* LAYER 1: Scrolling foreground quote & floating product inset */}
-      <div className="relative z-10 mx-auto grid w-full max-w-[1440px] items-center gap-8 px-4 sm:px-8 lg:grid-cols-12 lg:gap-14 lg:px-12">
+      <div className="sb-container relative z-10 grid items-center gap-8 lg:grid-cols-12 lg:gap-14">
         {/* Left: Editorial Manifesto Quote */}
         <div className="lg:col-span-7">
           <p className="border-l-2 border-accent pl-3 text-xs font-bold tracking-[0.2em] text-accent uppercase">
@@ -439,6 +501,7 @@ export function HomeClient({
     addProductToCart,
     addBundleToCart,
     openOverlay,
+    resolveProduct,
   } = useStore();
 
   useEffect(() => {
@@ -585,8 +648,14 @@ export function HomeClient({
       : isDesktop
         ? { opacity: heroProofOpacity, y: desktopTextY }
         : { opacity: heroProofOpacity, y: mobileScrollLift };
-  // Act 5: INCI accordion open key
+  // Act 5: INCI accordion open key + WAI-ARIA roving tabs
   const [openActiveKey, setOpenActiveKey] = useState<string>("hyaluronic");
+  const activesTabs = useRovingTabs({
+    keys: INCI_ACCORDION.map((item) => item.key),
+    activeKey: openActiveKey,
+    onSelect: setOpenActiveKey,
+    idPrefix: "home-actives",
+  });
 
   const showcaseProducts = HOME_SHOWCASE_PRODUCT_IDS.map((id) =>
     products.find((p) => p.id === id)
@@ -606,6 +675,7 @@ export function HomeClient({
   });
   const [isDesktopDragging, setIsDesktopDragging] = useState(false);
   const [desktopSlideIdx, setDesktopSlideIdx] = useState(0);
+  const desktopSlideIdxRef = useRef(0);
 
   const activeDesktopCount = showcaseProducts.length;
   const showDesktopControls = activeDesktopCount > 2;
@@ -626,9 +696,11 @@ export function HomeClient({
 
   const getDesktopCardStep = () => {
     const track = desktopTrackRef.current;
-    if (!track) return 440;
+    if (!track) return 420;
     const firstSlide = track.firstElementChild as HTMLElement | null;
-    return firstSlide ? firstSlide.offsetWidth : 440;
+    if (!firstSlide) return 420;
+    const rectWidth = firstSlide.getBoundingClientRect().width;
+    return rectWidth > 0 ? rectWidth : firstSlide.offsetWidth || 420;
   };
 
   const normalizeOffset = (rawOffset: number, step: number) => {
@@ -648,15 +720,39 @@ export function HomeClient({
     }
   };
 
+  const syncVisibleSlidesInert = () => {
+    const viewport = desktopCarouselRef.current;
+    const track = desktopTrackRef.current;
+    if (!viewport || !track) return;
+    const vpRect = viewport.getBoundingClientRect();
+    if (vpRect.width <= 0) return;
+    const slides = track.children;
+    for (let i = 0; i < slides.length; i += 1) {
+      const slide = slides[i] as HTMLElement;
+      const rect = slide.getBoundingClientRect();
+      const overlap =
+        Math.min(rect.right, vpRect.right) - Math.max(rect.left, vpRect.left);
+      const isVisible = overlap >= Math.min(rect.width * 0.25, 60);
+      if (isVisible) {
+        slide.inert = false;
+        slide.removeAttribute("aria-hidden");
+      } else {
+        slide.inert = true;
+        slide.setAttribute("aria-hidden", "true");
+      }
+    }
+  };
+
   const syncSlideIdxFromOffset = (offset: number, step: number) => {
     const loopWidth = activeDesktopCount * step;
     if (loopWidth <= 0) return;
     const normalized = ((-offset % loopWidth) + loopWidth) % loopWidth;
     const idx = Math.round(normalized / step) % activeDesktopCount;
+    desktopSlideIdxRef.current = idx;
     setDesktopSlideIdx((prev) => (prev === idx ? prev : idx));
   };
 
-  const animateTrackTo = (targetOffset: number, durationMs = 500) => {
+  const animateTrackTo = (targetOffset: number, durationMs: number = MOTION_DURATION_MS.showcase) => {
     if (!showDesktopControls) return;
     const step = getDesktopCardStep();
     if (step <= 0) return;
@@ -668,10 +764,11 @@ export function HomeClient({
 
     const startOffset = carouselOffsetRef.current;
     const delta = targetOffset - startOffset;
-    if (Math.abs(delta) < 0.5) {
+    if (prefersReducedMotion || durationMs <= 0 || Math.abs(delta) < 0.5) {
       const settled = normalizeOffset(targetOffset, step);
       carouselTargetRef.current = settled;
       paintTrack(settled);
+      syncVisibleSlidesInert();
       return;
     }
 
@@ -688,6 +785,7 @@ export function HomeClient({
         const settled = normalizeOffset(targetOffset, step);
         carouselTargetRef.current = settled;
         paintTrack(settled);
+        syncVisibleSlidesInert();
       }
     };
     carouselAnimRafRef.current = window.requestAnimationFrame(frame);
@@ -705,7 +803,7 @@ export function HomeClient({
     if (!carouselAnimRafRef.current) {
       paintTrack(normalizedBase);
     }
-    animateTrackTo(normalizedBase - direction * step, 480);
+    animateTrackTo(normalizedBase - direction * step, MOTION_DURATION_MS.showcase);
   };
 
   const scrollDesktopToStep = (stepIdx: number) => {
@@ -720,24 +818,38 @@ export function HomeClient({
     let delta = desired - currentNormalized;
     if (delta > loopWidth / 2) delta -= loopWidth;
     if (delta < -loopWidth / 2) delta += loopWidth;
-    animateTrackTo(base - delta, 520);
+    animateTrackTo(base - delta, MOTION_DURATION_MS.showcase);
   };
 
   useEffect(() => {
     if (!showDesktopControls) return;
-    const init = () => {
+    const snapToCurrentIdx = (resetToZero = false) => {
       const step = getDesktopCardStep();
-      if (step > 0) {
-        const start = -(activeDesktopCount * step);
-        carouselTargetRef.current = start;
-        paintTrack(start);
+      if (step <= 0) return;
+      const targetIdx = resetToZero ? 0 : desktopSlideIdxRef.current % activeDesktopCount;
+      const offset = -((activeDesktopCount + targetIdx) * step);
+      carouselTargetRef.current = offset;
+      paintTrack(offset);
+      syncVisibleSlidesInert();
+      if (resetToZero) {
+        desktopSlideIdxRef.current = 0;
         setDesktopSlideIdx(0);
       }
     };
-    const raf = window.requestAnimationFrame(init);
+    const raf = window.requestAnimationFrame(() => snapToCurrentIdx(true));
+    const container = desktopCarouselRef.current;
+    let ro: ResizeObserver | null = null;
+    if (container && typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(() => {
+        cancelCarouselAnim();
+        snapToCurrentIdx(false);
+      });
+      ro.observe(container);
+    }
     return () => {
       cancelCarouselAnim();
       window.cancelAnimationFrame(raf);
+      ro?.disconnect();
     };
   }, [showDesktopControls, activeDesktopCount, lang]);
 
@@ -800,63 +912,65 @@ export function HomeClient({
     }
   };
 
-  const faceCount = products.filter((p) => p.category === "face").length;
-  const bodyCount = products.filter((p) => p.category === "body").length;
-  const hairCount = products.filter((p) => p.category === "hair").length;
-
-  const bentoCategories = [
+  const careCategories = [
     {
-      key: "face",
+      key: "face" as const,
+      num: "01",
       href: "/catalog?category=face",
-      title: { uk: "Для обличчя", en: "Face Care" },
-      subtitle: {
-        uk: "Сироватки, тоніки та щоденне зволоження",
-        en: "Serums, toners & daily hydration",
-      },
-      count: {
-        uk: `${faceCount} формул`,
-        en: `${faceCount} formulas`,
-      },
-      image: "/assets/editorial/campaign-ritual.jpg",
-      imgPos: "object-[50%_22%]",
-      spanClass: "order-2 col-span-2 aspect-[4/3] lg:order-1 lg:col-span-6 lg:row-span-2 lg:aspect-auto",
-      titleSize: "text-2xl sm:text-3xl lg:text-4xl",
+      desktopLabel: { uk: "Для обличчя", en: "For Face" },
+      mobileTab: { uk: "Обличчя", en: "Face" },
+      mobileCta: { uk: "Догляд для обличчя", en: "Face Care" },
+      desktopImage: "/assets/editorial/care-face.jpg",
+      mobileImage: "/assets/editorial/care-face-mobile.jpg",
     },
     {
-      key: "body",
+      key: "body" as const,
+      num: "02",
       href: "/catalog?category=body",
-      title: { uk: "Для тіла", en: "Body Care" },
-      subtitle: {
-        uk: "Оксамитові креми та делікатне очищення",
-        en: "Velvet creams & gentle cleansing",
-      },
-      count: {
-        uk: `${bodyCount} засоби`,
-        en: `${bodyCount} items`,
-      },
-      image: "/assets/products/body-cream.jpg",
-      imgPos: "object-center",
-      spanClass: "order-3 col-span-1 aspect-[4/5] lg:order-3 lg:col-span-3 lg:row-span-1 lg:aspect-auto",
-      titleSize: "text-lg sm:text-xl lg:text-2xl",
+      desktopLabel: { uk: "Для тіла", en: "For Body" },
+      mobileTab: { uk: "Тіло", en: "Body" },
+      mobileCta: { uk: "Догляд для тіла", en: "Body Care" },
+      desktopImage: "/assets/editorial/care-body.jpg",
+      mobileImage: "/assets/editorial/care-body-mobile.jpg",
     },
     {
-      key: "hair",
+      key: "hair" as const,
+      num: "03",
       href: "/catalog?category=hair",
-      title: { uk: "Для волосся", en: "Hair Care" },
-      subtitle: {
-        uk: "Твердий шампунь та ботанічний блиск",
-        en: "Solid shampoo & botanical shine",
-      },
-      count: {
-        uk: `${hairCount} засіб`,
-        en: `${hairCount} item`,
-      },
-      image: "/assets/products/shampoo.jpg",
-      imgPos: "object-center",
-      spanClass: "order-4 col-span-1 aspect-[4/5] lg:order-4 lg:col-span-3 lg:row-span-1 lg:aspect-auto",
-      titleSize: "text-lg sm:text-xl lg:text-2xl",
+      desktopLabel: { uk: "Для волосся", en: "For Hair" },
+      mobileTab: { uk: "Волосся", en: "Hair" },
+      mobileCta: { uk: "Догляд для волосся", en: "Hair Care" },
+      desktopImage: "/assets/editorial/care-hair.jpg",
+      mobileImage: "/assets/editorial/care-hair-mobile.jpg",
     },
   ];
+  const [activeCareKey, setActiveCareKey] = useState<"face" | "body" | "hair">("face");
+  const careTabs = useRovingTabs({
+    keys: ["face", "body", "hair"] as const,
+    activeKey: activeCareKey,
+    onSelect: setActiveCareKey,
+    idPrefix: "home-care",
+  });
+  const careTouchStartXRef = useRef<number | null>(null);
+  const activeCare =
+    careCategories.find((cat) => cat.key === activeCareKey) ?? careCategories[0];
+
+  const handleCareTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    careTouchStartXRef.current = e.touches[0]?.clientX ?? null;
+  };
+  const handleCareTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (careTouchStartXRef.current === null) return;
+    const endX = e.changedTouches[0]?.clientX ?? careTouchStartXRef.current;
+    const dx = endX - careTouchStartXRef.current;
+    careTouchStartXRef.current = null;
+    if (Math.abs(dx) < 40) return;
+    const idx = careCategories.findIndex((c) => c.key === activeCareKey);
+    const nextIdx =
+      dx < 0
+        ? (idx + 1) % careCategories.length
+        : (idx - 1 + careCategories.length) % careCategories.length;
+    setActiveCareKey(careCategories[nextIdx].key);
+  };
 
   return (
     <div className="overflow-x-clip">
@@ -864,7 +978,7 @@ export function HomeClient({
       <section
         ref={heroSectionRef}
         data-header-theme="hero"
-        className="sticky top-0 z-0 h-[100lvh] min-h-[max(580px,100dvh)] overflow-hidden bg-paper lg:top-[min(0px,calc(100svh-680px))] lg:h-[100svh] lg:min-h-[680px]"
+        className="sticky top-0 z-0 h-[100lvh] min-h-[max(580px,100dvh)] overflow-hidden bg-paper lg:top-[min(0px,calc(100svh-756px))] lg:h-[100svh] lg:min-h-[756px] xl:top-[min(0px,calc(100svh-720px))] xl:min-h-[720px]"
       >
           {/* Single responsive Sculptural -> Living Portrait (isolated in z-0 so WebGL canvas stays strictly behind veil & copy) */}
           <div className="pointer-events-auto absolute inset-0 z-0 overflow-hidden">
@@ -903,8 +1017,8 @@ export function HomeClient({
         />
 
         <div className="pointer-events-none relative z-10 flex h-[100dvh] w-full flex-col transition-[height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:grid lg:h-full lg:grid-cols-12 lg:transition-none">
-          {/* Copy Column: Mobile = centered eyebrow + left-edge title + centered CTAs; Desktop = flush-aligned to the "S" of SOPHIE BILYNSKA (lg: 32+32+10=74px, xl: 40+32+10=82px) */}
-          <div className="pointer-events-auto relative z-10 flex h-full min-h-0 flex-col justify-between px-5 pb-[calc(74px+env(safe-area-inset-bottom,0px))] pt-[calc(100px+env(safe-area-inset-top,0px))] text-ink sm:px-8 lg:col-span-6 lg:items-start lg:pb-6 lg:pl-[74px] lg:pr-4 lg:pt-[112px] xl:pl-[82px] 2xl:pb-10 2xl:pt-[136px]">
+          {/* Copy Column: Mobile = centered eyebrow + title + CTAs; Desktop = flush-aligned to the "S" of SOPHIE BILYNSKA (lg: 74px, xl: 82px) */}
+          <div className="pointer-events-auto relative z-10 flex h-full min-h-0 flex-col justify-between px-5 pb-[calc(92px+env(safe-area-inset-bottom,0px))] pt-[calc(100px+env(safe-area-inset-top,0px))] text-ink sm:px-8 lg:col-span-6 lg:items-start lg:pb-6 lg:pl-[74px] lg:pr-4 lg:pt-[112px] xl:pl-[82px] 2xl:pb-10 2xl:pt-[136px]">
             {/* Mobile-only top masthead eyebrow centered cleanly beneath the header */}
             <motion.div style={heroEyebrowStyle} className="flex justify-center lg:hidden">
               <motion.p
@@ -915,7 +1029,7 @@ export function HomeClient({
                 }
                 animate={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
                 transition={{ duration: 0.85, ease: LUXURY_EASE }}
-                className="eyebrow inline-flex items-center justify-center gap-2 text-center text-[10px] text-ink/80"
+                className="eyebrow inline-flex items-center justify-center gap-2 text-center text-[12px] text-ink/80"
               >
                 <span>
                   {lang === "uk"
@@ -925,7 +1039,7 @@ export function HomeClient({
               </motion.p>
             </motion.div>
 
-            <div className="w-full max-w-[640px] lg:flex lg:h-full lg:flex-col lg:justify-between">
+            <div className="w-full max-w-[640px] lg:flex lg:h-full lg:flex-col lg:justify-between xl:max-w-[780px] 2xl:max-w-[920px]">
               {/* Top Editorial Group: Desktop Eyebrow + Monumental Stacked Headline + Desktop Subtitle */}
               <div>
                 {/* Desktop eyebrow (dissolves softly at start of scroll) */}
@@ -951,7 +1065,7 @@ export function HomeClient({
                 {/* Main Headline & Subtitle: compact 2-line centered poster lockup above CTA on mobile (face 100% open), 5-line editorial stack on desktop */}
                 <motion.div style={heroTitleStyle}>
                   <h1
-                    className={`font-display text-center text-[clamp(1.6rem,7vw,2.35rem)] leading-[1.08] font-bold uppercase lg:mt-6 lg:text-left lg:text-[clamp(3.4rem,min(6.8vw,9.4svh),9rem)] lg:leading-[0.96] screen-4k:mt-9 ${
+                    className={`font-display text-center text-[clamp(1.6rem,7vw,2.35rem)] leading-[1.08] font-bold uppercase lg:mt-6 lg:text-left lg:text-[clamp(3.4rem,min(6.8vw,9.4svh),9rem)] lg:leading-[0.96] 2xl:mt-8 ${
                       lang === "uk" ? "tracking-[0.02em] lg:tracking-[-0.005em]" : "tracking-[0.025em] lg:tracking-[-0.015em]"
                     }`}
                   >
@@ -1034,16 +1148,16 @@ export function HomeClient({
                 </motion.div>
               </div>
 
-              {/* Bottom Hero Anchor: Primary CTA + Hairline + Quiet Proof Facts with exact symmetrical spacing above & below the line */}
-              <div>
+              {/* Bottom Hero Anchor: Primary CTA + Hairline + Quiet Proof Facts with guaranteed breathing room above CTAs */}
+              <div className="mt-4 lg:mt-5 xl:mt-6">
                 <motion.div
                   style={heroCtaStyle}
-                  className="mt-4 flex flex-col items-center gap-3 lg:mt-0 lg:flex-row lg:items-center lg:gap-6 lg:pb-4 xl:gap-8 2xl:pb-5"
+                  className="mt-4 flex flex-col items-center gap-3 lg:mt-0 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-5 lg:gap-y-3 lg:pb-4 xl:flex-nowrap xl:gap-8 2xl:pb-5"
                 >
                   <div className="flex w-full justify-center lg:w-auto">
                     <Link
                       href="/catalog"
-                      className="btn-tactile inline-flex min-h-[54px] w-full max-w-[300px] shrink-0 items-center justify-center gap-3 whitespace-nowrap rounded-none bg-ink px-7 py-3.5 text-[13.2px] font-bold tracking-[0.16em] text-surface uppercase shadow-lg hover:bg-accent hover:text-ink lg:min-h-[62px] lg:w-auto lg:max-w-none lg:px-8 lg:py-4 lg:text-[16px] xl:px-10"
+                      className="btn-tactile inline-flex min-h-[54px] w-full max-w-[300px] shrink-0 items-center justify-center gap-3 whitespace-nowrap rounded-none bg-ink px-7 py-3.5 sb-button-text font-bold tracking-[0.14em] text-surface uppercase shadow-lg hover:bg-accent hover:text-ink lg:min-h-[60px] lg:w-auto lg:max-w-none lg:px-6 lg:py-4 xl:min-h-[62px] xl:px-10"
                     >
                       <span>{lang === "uk" ? "Колекція" : "Collection"}</span>
                       <ArrowRight className="h-4 w-4 shrink-0 lg:h-5 lg:w-5" strokeWidth={2.2} />
@@ -1053,10 +1167,10 @@ export function HomeClient({
                   <div className="flex justify-center">
                     <a
                       href="#ritual-finder"
-                      className="group inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap py-1 text-[13.2px] font-bold tracking-[0.14em] text-pearl uppercase transition-colors hover:text-[#7CCBE0] lg:py-2 lg:text-[15.5px] lg:text-ink lg:hover:text-accent"
+                      className="group inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap py-1 sb-button-text font-bold tracking-[0.12em] text-pearl uppercase transition-colors hover:text-aqua lg:py-2 lg:text-ink lg:hover:text-accent"
                     >
-                      <Sparkles className="h-4 w-4 text-[#7CCBE0] lg:h-[18px] lg:w-[18px] lg:text-accent" strokeWidth={2} />
-                      <span className="border-b border-pearl/55 pb-0.5 group-hover:border-[#7CCBE0] lg:border-ink/40 lg:group-hover:border-accent">
+                      <Sparkles className="h-4 w-4 text-aqua lg:h-[18px] lg:w-[18px] lg:text-accent" strokeWidth={2} />
+                      <span className="border-b border-pearl/55 pb-0.5 group-hover:border-aqua lg:border-ink/40 lg:group-hover:border-accent">
                         {lang === "uk" ? "Пройти підбір за 30 с" : "30-Sec Ritual Finder"}
                       </span>
                       <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 lg:h-[18px] lg:w-[18px]" />
@@ -1093,16 +1207,17 @@ export function HomeClient({
       />
 
       {/* Everything after the hero rides on an isolated opaque layer (no CSS transform so fixed window apertures pin to the viewport) */}
-      <div className="relative z-10 isolate bg-[#F5F2EB]">
+      <div className="relative z-10 isolate bg-ivory">
       {/* ==================== ACT 2: BESTSELLERS — DEEP SLATE NAVY GALLERY ==================== */}
       <section
         id="signature-formulas"
+        data-theme="dark"
         data-header-theme="navy"
-        className="relative overflow-hidden border-t border-accent/20 bg-ink pt-6 pb-8 text-pearl shadow-[0_-24px_48px_-12px_rgba(14,22,30,0.22)] sm:py-10 lg:py-16"
+        className="relative overflow-hidden border-t border-accent/20 bg-ink pt-6 pb-8 text-pearl shadow-[0_-24px_48px_-12px_rgba(14,22,30,0.22)] sm:py-10 lg:pt-20 lg:pb-16 xl:pt-24 xl:pb-20"
       >
-        <div className="relative mx-auto w-full max-w-[1880px] lg:px-3 screen-4k:px-12">
-          {/* MOBILE HEADER: 2-line justified slogan + "ОБРАНО ВАМИ" flush over "КУЛЬТОВІ" + Edge-to-Edge Title */}
-          <div className="shrink-0 px-4 sm:px-8 lg:hidden">
+        <div className="relative mx-auto w-full lg:w-[min(calc(100%-2*var(--page-gutter)),var(--content-max))]">
+          {/* MOBILE HEADER: 2-line justified slogan + "ОБРАНО ВАМИ" flush over "ІКОНИ" + Edge-to-Edge Title */}
+          <div className="sb-container shrink-0 lg:hidden">
             <p className="w-full text-[clamp(0.95rem,4.13vw,2.04rem)] leading-[1.3] font-normal tracking-[-0.015em] text-pearl/80">
               {lang === "uk" ? (
                 <>
@@ -1133,100 +1248,148 @@ export function HomeClient({
             </h2>
           </div>
 
-          {/* MAIN BODY (Desktop: Exact 3-card-wide Carousel on LEFT, Editorial Text cleanly beside it on RIGHT — symmetrically centered) */}
-          <div className="mt-2 lg:mt-0 lg:flex lg:flex-row-reverse lg:items-start lg:justify-center lg:gap-4 xl:gap-5 screen-4k:gap-12">
-            {/* DESKTOP RIGHT TEXT COLUMN: "ОБРАНО ВАМИ" Flush-Top with Carousel Photos + Monumental Title + Slogan + Bottom Nav (lg:pr-6 mirrors Card 1's lg:px-6 so visual left/right margins are identical) */}
-            <div className="hidden lg:flex lg:h-[520px] lg:w-[364px] lg:flex-none lg:flex-col lg:justify-between lg:pr-6 xl:h-[560px] xl:w-[404px] screen-4k:w-[416px] screen-4k:pr-0">
-              <div>
-                <p className="text-[22px] leading-none font-medium tracking-[0.16em] text-accent uppercase xl:text-[26px] screen-4k:text-[28px]">
-                  {lang === "uk" ? "Обрано вами" : "Chosen by You"}
-                </p>
-                <h2 className="mt-4 font-display text-[3.85rem] leading-[0.92] font-semibold tracking-[0.025em] uppercase text-pearl [-webkit-text-stroke:1.1px_currentColor] [paint-order:stroke_fill] xl:text-[4.62rem] screen-4k:text-[4.9rem]">
-                  {t("home.bestsellersTitle")}
-                </h2>
-                <p className="mt-5 max-w-[380px] text-[22px] leading-[1.35] font-normal text-pearl/78 xl:mt-6 xl:text-[25px]">
-                  {lang === "uk"
-                    ? "Любов із першого дотику, що стає вашим улюбленим ритуалом догляду. Чисті активи, які дарують бездоганне сяйво."
-                    : "Love at first touch, becoming your favorite self-care ritual. Pure actives that reveal a flawless glow."}
-                </p>
-              </div>
-
-              {/* Bottom of Right Column: "Каталог" + Carousel Arrows & Progress right underneath */}
-              <div className="pt-4">
-                <Link
-                  href="/catalog"
-                  className="group inline-flex items-center gap-3 text-xl font-semibold tracking-[0.1em] text-pearl uppercase transition-colors hover:text-accent xl:text-2xl"
-                >
-                  <span>{lang === "uk" ? "Каталог" : "Catalog"}</span>
-                  <ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1.5 xl:h-6 xl:w-6" />
-                </Link>
-
-                {showDesktopControls && (
-                  <div className="mt-4 flex items-center gap-4">
-                    <button
-                      type="button"
-                      onClick={() => scrollDesktopByOneCard(-1)}
-                      aria-label={lang === "uk" ? "Попередня картка" : "Previous card"}
-                      className="flex h-8 w-8 items-center justify-center text-pearl/75 transition-colors hover:text-accent focus:outline-none focus-visible:ring-1 focus-visible:ring-accent"
-                    >
-                      <ArrowLeft className="h-5 w-5" strokeWidth={1.75} />
-                    </button>
-
-                    <div
-                      className="flex items-center gap-2"
-                      aria-label="Carousel progress"
-                    >
-                      {Array.from({ length: activeDesktopCount }).map((_, idx) => {
-                        const isActive = idx === desktopSlideIdx;
-                        return (
-                          <button
-                            key={idx}
-                            type="button"
-                            onClick={() => scrollDesktopToStep(idx)}
-                            aria-label={`Position ${idx + 1} of ${activeDesktopCount}`}
-                            aria-current={isActive ? "true" : undefined}
-                            className="flex h-6 items-center justify-center px-0.5 focus:outline-none"
-                          >
-                            <span
-                              className={`block h-[2.5px] rounded-none transition-all duration-300 ${
-                                isActive
-                                  ? "w-8 bg-accent"
-                                  : "w-4 bg-pearl/25 hover:bg-pearl/50"
-                              }`}
-                            />
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => scrollDesktopByOneCard(1)}
-                      aria-label={lang === "uk" ? "Наступна картка" : "Next card"}
-                      className="flex h-8 w-8 items-center justify-center text-pearl/75 transition-colors hover:text-accent focus:outline-none focus-visible:ring-1 focus-visible:ring-accent"
-                    >
-                      <ArrowRight className="h-5 w-5" strokeWidth={1.75} />
-                    </button>
-                  </div>
-                )}
-              </div>
+          {/* DESKTOP HEADER (Variant V): Top Editorial Row — Stacked <1440px, Cap-Aligned Side-by-Side "ОБРАНО ВАМИ   ІКОНИ КРАСИ" >=1440px */}
+          <div className="hidden lg:mb-4 lg:flex lg:items-center lg:justify-between lg:gap-8 xl:mb-5">
+            <div className="flex flex-col min-[1440px]:flex-row min-[1440px]:items-start min-[1440px]:gap-5">
+              <p className="whitespace-nowrap text-[24px] leading-none font-medium tracking-[0.16em] text-accent uppercase xl:text-[26px] min-[1440px]:pt-[4px]">
+                {lang === "uk" ? "Обрано вами" : "Chosen by You"}
+              </p>
+              <h2 className="mt-2.5 font-display text-[2.75rem] leading-[0.92] font-semibold tracking-[0.025em] uppercase text-pearl [-webkit-text-stroke:0.9px_currentColor] [paint-order:stroke_fill] xl:text-[3.35rem] min-[1440px]:mt-0 2xl:text-[3.85rem]">
+                {t("home.bestsellersTitle")}
+              </h2>
             </div>
 
-            {/* LEFT CAROUSEL COLUMN (Exact 3-card width on desktop so a 4th card sliver can never peek out; swipe deck on mobile) */}
-            <div className="flex min-h-0 flex-1 flex-col lg:block lg:w-[min(1260px,calc(100%-380px))] lg:flex-none xl:w-[min(1278px,calc(100%-424px))] screen-4k:w-[1320px]">
+            <div className="flex items-center gap-5 xl:gap-7">
+              <Link
+                href="/catalog"
+                className="group inline-flex items-center gap-2.5 text-sm font-semibold tracking-[0.16em] text-pearl uppercase transition-colors hover:text-accent xl:text-base"
+              >
+                <span>{lang === "uk" ? "Каталог" : "Catalog"}</span>
+                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 xl:h-5 xl:w-5" />
+              </Link>
+
+              {showDesktopControls && (
+                <div className="flex items-center gap-3.5">
+                  <IconButton
+                    variant="inverse"
+                    size="md"
+                    icon={ArrowLeft}
+                    iconStrokeWidth={1.65}
+                    onClick={() => scrollDesktopByOneCard(-1)}
+                    aria-label={lang === "uk" ? "Попередня картка" : "Previous card"}
+                    className="border-0"
+                  />
+
+                  <div
+                    className="flex items-center gap-2.5"
+                    aria-label="Carousel progress"
+                  >
+                    {Array.from({ length: activeDesktopCount }).map((_, idx) => {
+                      const isActive = idx === desktopSlideIdx;
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => scrollDesktopToStep(idx)}
+                          aria-label={`Position ${idx + 1} of ${activeDesktopCount}`}
+                          aria-current={isActive ? "true" : undefined}
+                          className="flex h-6 items-center justify-center px-0.5 focus:outline-none"
+                        >
+                          <span
+                            className={`block h-[2.5px] rounded-none transition-all duration-300 ${
+                              isActive
+                                ? "w-9 bg-accent"
+                                : "w-4 bg-pearl/40 hover:bg-pearl/70"
+                            }`}
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <IconButton
+                    variant="inverse"
+                    size="md"
+                    icon={ArrowRight}
+                    iconStrokeWidth={1.65}
+                    onClick={() => scrollDesktopByOneCard(1)}
+                    aria-label={lang === "uk" ? "Наступна картка" : "Next card"}
+                    className="border-0"
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* MAIN SHOWCASE BODY (Full-Width Horizontal Gallery: 3-up on MacBook, 4-up on Wide/4K/5K; Swipe Deck on Mobile) */}
+          <div className="mt-2 lg:mt-0">
+            <div className="flex min-h-0 w-full flex-col lg:block">
               {/* Mobile: Single-card horizontal swipe deck */}
               <MobileSwipeDeck
                 items={showcaseProducts}
                 getKey={(p) => p.id}
                 resetKey={`hits-${lang}`}
-                renderItem={(product, idx) => (
+                renderItem={(product, idx) => {
+                  const copy = HOME_SHOWCASE_COPY[product.id];
+                  return (
+                    <ProductCard
+                      product={product}
+                      variant="dark"
+                      layout="editorial"
+                      wholeCardLink
+                      seamlessDark
+                      heightClassName="aspect-[4/4.6]"
+                      titleOverride={copy?.restTitle[lang]}
+                      hoverSubtitle={copy?.hoverTitle[lang]}
+                      hoverDescription={copy?.hoverDesc[lang]}
+                      imageOverride={
+                        HOME_SHOWCASE_DARK_IMAGES[product.id]
+                          ? assetPath(HOME_SHOWCASE_DARK_IMAGES[product.id])
+                          : undefined
+                      }
+                      index={idx}
+                    />
+                  );
+                }}
+              />
+
+              {/* Desktop: Full-Width Container-Query Circular GPU Carousel (3 full cards on MacBook, 4 full cards on Wide/4K/5K) */}
+              <div
+                ref={desktopCarouselRef}
+                onMouseDown={handleDesktopMouseDown}
+                onMouseMove={handleDesktopMouseMove}
+                onMouseUp={endDesktopMouseDrag}
+                onMouseLeave={endDesktopMouseDrag}
+                onClickCapture={handleDesktopClickCapture}
+                className={`showcase-carousel hidden select-none overflow-hidden lg:block lg:h-[500px] xl:h-[540px] 2xl:h-[560px] ${
+                  showDesktopControls
+                    ? isDesktopDragging
+                      ? "cursor-grabbing"
+                      : "cursor-grab"
+                    : ""
+                }`}
+              >
+                <div
+                  ref={desktopTrackRef}
+                  className="flex h-full flex-nowrap gap-0 will-change-transform"
+                >
+                  {loopedShowcaseProducts.map(({ product, copy }, idx) => {
+                    const cardCopy = HOME_SHOWCASE_COPY[product.id];
+                    return (
+                      <div
+                        key={`${product.id}-copy-${copy}`}
+                        className="showcase-slide h-full"
+                      >
                         <ProductCard
                           product={product}
                           variant="dark"
                           layout="editorial"
                           wholeCardLink
                           seamlessDark
-                          heightClassName="aspect-[4/4.6]"
+                          heightClassName="h-full"
+                          titleOverride={cardCopy?.restTitle[lang]}
+                          hoverSubtitle={cardCopy?.hoverTitle[lang]}
+                          hoverDescription={cardCopy?.hoverDesc[lang]}
                           imageOverride={
                             HOME_SHOWCASE_DARK_IMAGES[product.id]
                               ? assetPath(HOME_SHOWCASE_DARK_IMAGES[product.id])
@@ -1234,54 +1397,26 @@ export function HomeClient({
                           }
                           index={idx}
                         />
-                      )}
-                    />
-
-                    {/* Desktop: Circular GPU carousel (manual arrows, dots & drag — no auto-crawl) */}
-                    <div
-                      ref={desktopCarouselRef}
-                      onMouseDown={handleDesktopMouseDown}
-                      onMouseMove={handleDesktopMouseMove}
-                      onMouseUp={endDesktopMouseDrag}
-                      onMouseLeave={endDesktopMouseDrag}
-                      onClickCapture={handleDesktopClickCapture}
-                      className={`hidden select-none overflow-hidden lg:block lg:h-[520px] xl:h-[560px] ${
-                        showDesktopControls
-                          ? isDesktopDragging
-                            ? "cursor-grabbing"
-                            : "cursor-grab"
-                          : ""
-                      }`}
-                    >
-                      <div
-                        ref={desktopTrackRef}
-                        className="flex h-full flex-nowrap gap-0 will-change-transform"
-                      >
-                        {loopedShowcaseProducts.map(({ product, copy }, idx) => (
-                          <div
-                            key={`${product.id}-copy-${copy}`}
-                            className="h-full w-[420px] shrink-0 xl:w-[426px] screen-4k:w-[440px]"
-                          >
-                            <ProductCard
-                              product={product}
-                              variant="dark"
-                              layout="editorial"
-                              wholeCardLink
-                              seamlessDark
-                              heightClassName="h-full"
-                              imageOverride={
-                                HOME_SHOWCASE_DARK_IMAGES[product.id]
-                                  ? assetPath(HOME_SHOWCASE_DARK_IMAGES[product.id])
-                                  : undefined
-                              }
-                              index={idx}
-                            />
-                          </div>
-                        ))}
                       </div>
-                    </div>
-                  </div>
+                    );
+                  })}
                 </div>
+              </div>
+              {/* Desktop: Centered 2-tier editorial closing statement under the carousel (original copy with visual hierarchy) */}
+              <div className="mx-auto mt-10 hidden max-w-[840px] text-center lg:block xl:mt-11">
+                <p className="text-[22px] leading-[1.3] font-medium text-pearl/95 xl:text-[26px]">
+                  {lang === "uk"
+                    ? "Любов із першого дотику, що стає вашим улюбленим ритуалом догляду."
+                    : "Love at first touch. A ritual you'll return to."}
+                </p>
+                <p className="mt-2.5 text-[18.5px] leading-[1.5] font-normal text-pearl/70 xl:text-[21px]">
+                  {lang === "uk"
+                    ? "Чисті активи, які дарують бездоганне сяйво."
+                    : "Pure actives for a naturally radiant glow."}
+                </p>
+              </div>
+            </div>
+          </div>
 
           {/* Mobile-only bottom link */}
           <div className="mt-1.5 flex shrink-0 justify-center px-4 sm:px-8 lg:hidden">
@@ -1304,13 +1439,13 @@ export function HomeClient({
       {/* ==================== V2 TRUST BAR — MOBILE + DESKTOP 4-PILLAR PROOF STRIP ==================== */}
       <section
         data-header-theme="paper"
-        className="bg-[#F5F2EB] py-4 lg:py-6"
+        className="sb-section-compact bg-ivory"
       >
-        <div className="relative mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
+        <div className="sb-container relative">
           {/* Mobile-only clean architectural crosshair (+) with symmetrical top/bottom vertical inset */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-4 top-1/2 h-px -translate-y-1/2 bg-line sm:inset-x-8 lg:hidden"
+            className="pointer-events-none absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-line lg:hidden"
           />
           <span
             aria-hidden="true"
@@ -1338,106 +1473,282 @@ export function HomeClient({
                   idx % 2 === 0 ? "pr-4 sm:pr-6" : "pl-4 sm:pl-6"
                 } ${idx === 0 ? "lg:pl-0" : ""} ${idx === 3 ? "lg:pr-0" : ""}`}
               >
-                <p className="text-[10px] font-bold tracking-[0.18em] text-accent uppercase">
+                <p className="sb-micro font-bold tracking-[0.18em] text-accent uppercase">
                   {item.n}
                 </p>
-                <p className="mt-1 font-display text-sm font-semibold text-ink sm:text-base">
+                <p className="mt-1 font-display text-[18px] font-semibold text-ink lg:text-[21px] 2xl:text-[23px]">
                   {item.label}
                 </p>
-                <p className="mt-0.5 text-[11px] text-muted">{item.sub}</p>
+                <p className="mt-1 text-[14px] leading-snug text-muted lg:text-[16px] 2xl:text-[17px]">
+                  {item.sub}
+                </p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ==================== ACT 2.5: EDITORIAL BENTO — INTEGRATED TEXT TILE + 3 CATEGORY TILES ==================== */}
+      {/* ==================== ACT 2.5: INTERACTIVE TRAVERTINE CARE SHOWCASE (DESKTOP HOVER + MOBILE TAP/SWIPE) ==================== */}
       <section
         data-header-theme="paper"
-        className="relative overflow-hidden bg-[#F5F2EB] py-14 lg:py-20"
+        className="relative overflow-hidden bg-[#F6F0E9] [contain:layout_paint]"
       >
-        <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-8 lg:px-12">
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:h-[620px] lg:grid-cols-12 lg:grid-rows-2 lg:gap-4 xl:h-[680px]">
-            {/* Integrated Open-Canvas Editorial Text Tile (top on mobile, airy top-right 6-col slot on desktop) */}
-            <div className="order-1 col-span-2 flex flex-col justify-center bg-transparent py-2 sm:py-4 lg:order-2 lg:col-span-6 lg:row-span-1 lg:px-6 lg:py-4 xl:px-8">
-              <div>
+        {/* Subtle top gradient bridge from #F5F2EB Trust Bar into #F6F0E9 travertine canvas */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-14 bg-gradient-to-b from-ivory to-transparent"
+        />
+
+        {/* MOBILE VERSION (< lg): 1. Header -> 2. Travertine Stone Composition (85-90% width, swipeable) -> 3. Tabs -> 4. Dynamic CTA -> 5. Full Catalog */}
+        <div className="sb-container relative z-10 pt-10 pb-14 lg:hidden">
+          <div className="mx-auto max-w-[460px]">
+            {/* 1. Header */}
+            <p className="eyebrow text-accent">
+              {lang === "uk" ? "Напрямки догляду" : "Shop by Category"}
+            </p>
+            <h2 className="mt-2 sb-section-title-large font-bold uppercase text-ink">
+              {lang === "uk" ? (
+                <>
+                  Оберіть свій
+                  <br />
+                  догляд
+                </>
+              ) : (
+                <>
+                  Choose your
+                  <br />
+                  ritual
+                </>
+              )}
+            </h2>
+
+            {/* 2. Stone Composition (stone spans ~88% of viewport width; swipe left/right to switch) */}
+            <div
+              onTouchStart={handleCareTouchStart}
+              onTouchEnd={handleCareTouchEnd}
+              className="relative -mx-5 mt-5 aspect-[1080/941] select-none overflow-hidden sm:-mx-8"
+            >
+              {careCategories.map((cat) => {
+                const isActive = cat.key === activeCare.key;
+                return (
+                  <img
+                    key={cat.key}
+                    src={assetPath(cat.mobileImage)}
+                    alt={cat.desktopLabel[lang]}
+                    loading="lazy"
+                    decoding="async"
+                    draggable={false}
+                    className={`pointer-events-none absolute inset-0 h-full w-full object-contain transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isActive ? "opacity-100" : "opacity-0"
+                    }`}
+                  />
+                );
+              })}
+              {/* Soft edge dissolves so stone blends 100% seamlessly into #F6F0E9 */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-[#F6F0E9] to-transparent"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#F6F0E9] to-transparent"
+              />
+            </div>
+
+            {/* 3. Horizontal Category Switchers */}
+            <div
+              role="tablist"
+              aria-label={lang === "uk" ? "Напрямки догляду" : "Shop by Category"}
+              className="mt-3 flex items-center justify-around border-b border-ink/10 pb-0"
+            >
+              {careCategories.map((cat) => {
+                const isActive = cat.key === activeCare.key;
+                return (
+                  <button
+                    key={cat.key}
+                    type="button"
+                    {...careTabs.getTabProps(cat.key)}
+                    onClick={() => setActiveCareKey(cat.key)}
+                    className={`relative px-3 py-3 text-base transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)] ${
+                      isActive
+                        ? "font-semibold text-ink"
+                        : "font-normal text-ink-soft hover:text-ink"
+                    }`}
+                  >
+                    <span>{cat.mobileTab[lang]}</span>
+                    {isActive && (
+                      <motion.span
+                        layoutId="care-mobile-tab-indicator"
+                        transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                        className="absolute inset-x-1 -bottom-px h-[2.5px] bg-accent"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* 4. Dynamic Primary Category CTA */}
+            <div {...careTabs.panelProps}>
+            <ButtonLink
+              href={activeCare.href}
+              variant="primary"
+              size="lg"
+              fullWidth
+              iconRight={ArrowRight}
+              className="mt-6"
+            >
+              {activeCare.mobileCta[lang]}
+            </ButtonLink>
+            </div>
+
+            {/* 5. Secondary Full Catalog Link */}
+            <div className="mt-5 flex justify-center">
+              <Link
+                href="/catalog"
+                className="group inline-flex items-center gap-1.5 py-1 text-sm font-medium text-ink transition-colors hover:text-accent"
+              >
+                <span>{lang === "uk" ? "Увесь каталог" : "Full Catalog"}</span>
+                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* DESKTOP VERSION (>= lg): Unified .sb-container 40/60 Composition (products sit close to the menu with zero double whitespace) */}
+        <div className="sb-container relative hidden lg:block">
+          <div className="grid h-[540px] grid-cols-[minmax(0,40%)_minmax(0,60%)] items-center gap-8 xl:h-[620px] xl:gap-12 2xl:h-[700px]">
+            {/* Left Editorial Interactive Column */}
+            <div className="relative z-10 w-full max-w-[490px] py-10">
                 <p className="eyebrow text-accent">
                   {lang === "uk" ? "Напрямки догляду" : "Shop by Category"}
                 </p>
-                <h2 className="mt-2 font-display text-3xl leading-[0.98] font-bold uppercase text-ink sm:text-4xl xl:text-5xl">
-                  {lang === "uk" ? "Обрати догляд" : "Choose Your Ritual"}
-                </h2>
-                <p className="mt-3 max-w-md text-xs leading-relaxed text-muted sm:text-sm lg:mt-4 lg:text-[15px]">
-                  {lang === "uk"
-                    ? "Кожна категорія — продумана система чистих ботанічних формул. Оберіть свій напрямок або відкрийте повну колекцію ательє."
-                    : "Each category is a curated system of clean botanical formulas. Pick your focus or explore the complete atelier collection."}
-                </p>
-              </div>
 
-              <div className="mt-6 lg:mt-8">
-                <Link
-                  href="/catalog"
-                  className="btn-tactile group inline-flex min-h-[46px] items-center gap-2.5 rounded-none bg-ink px-6 py-3 text-xs font-bold tracking-[0.16em] text-surface uppercase transition-colors hover:bg-accent hover:text-ink"
-                >
-                  <span>{lang === "uk" ? "Увесь каталог" : "Full Catalog"}</span>
-                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                </Link>
-              </div>
+                <h2 className="mt-3 sb-section-title-large font-bold uppercase text-ink">
+                  {lang === "uk" ? (
+                    <>
+                      Оберіть свій
+                      <br />
+                      догляд
+                    </>
+                  ) : (
+                    <>
+                      Choose your
+                      <br />
+                      ritual
+                    </>
+                  )}
+                </h2>
+
+                {/* Interactive 01 / 02 / 03 Rows */}
+                <div className="mt-8 flex flex-col xl:mt-10">
+                  {careCategories.map((cat) => {
+                    const isActive = cat.key === activeCare.key;
+                    return (
+                      <Link
+                        key={cat.key}
+                        href={cat.href}
+                        onMouseEnter={() => setActiveCareKey(cat.key)}
+                        onFocus={() => setActiveCareKey(cat.key)}
+                        className="group relative flex items-center justify-between py-4 transition-colors xl:py-[18px]"
+                      >
+                        <div className="flex items-baseline gap-6 xl:gap-7">
+                          <span
+                            className={`text-sm font-semibold tracking-[0.12em] tabular-nums transition-colors xl:text-base ${
+                              isActive
+                                ? "text-ink"
+                                : "text-muted group-hover:text-ink"
+                            }`}
+                          >
+                            {cat.num}
+                          </span>
+                          <span
+                            className={`font-display text-[1.65rem] leading-none transition-colors xl:text-[1.95rem] ${
+                              isActive
+                                ? "font-semibold text-ink"
+                                : "font-normal text-ink-soft group-hover:text-ink"
+                            }`}
+                          >
+                            {cat.desktopLabel[lang]}
+                          </span>
+                        </div>
+
+                        <ArrowUpRight
+                          className={`h-5 w-5 transition-all duration-300 xl:h-6 xl:w-6 ${
+                            isActive
+                              ? "translate-x-0.5 -translate-y-0.5 text-accent"
+                              : "text-ink/38 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
+                          }`}
+                          strokeWidth={1.75}
+                        />
+
+                        {/* Active accent rule directly below the active item */}
+                        <span
+                          aria-hidden="true"
+                          className={`pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] origin-left transition-all duration-300 ${
+                            isActive
+                              ? "scale-x-100 bg-accent opacity-100"
+                              : "scale-x-0 bg-ink/15 opacity-0"
+                          }`}
+                        />
+                      </Link>
+                    );
+                  })}
+                </div>
+
+                {/* Bottom Full Catalog Link */}
+                <div className="mt-8 xl:mt-10">
+                  <Link
+                    href="/catalog"
+                    className="group inline-flex items-center gap-3 text-sm font-bold tracking-[0.18em] text-ink uppercase transition-colors hover:text-accent xl:text-[15px]"
+                  >
+                    <span>{lang === "uk" ? "Увесь каталог" : "Full Catalog"}</span>
+                    <ArrowRight
+                      className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1.5 xl:h-5 xl:w-5"
+                      strokeWidth={2}
+                    />
+                  </Link>
+                </div>
             </div>
 
-            {bentoCategories.map((cat) => (
-              <Link
-                key={cat.key}
-                href={cat.href}
-                className={`group relative flex flex-col justify-between overflow-hidden rounded-none border-0 bg-espresso ${cat.spanClass}`}
-              >
-                <img
-                  loading="lazy"
-                  decoding="async"
-                  src={assetPath(cat.image)}
-                  alt={cat.title[lang]}
-                  className={`absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] ${cat.imgPos}`}
-                />
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[44%] bg-gradient-to-t from-ink/88 via-ink/35 to-transparent transition-opacity duration-500 group-hover:from-ink/94" />
-
-                {/* Top dark-navy count tag (reveals on desktop hover, always visible on mobile) */}
-                <div className="relative z-10 flex items-center justify-between p-4 transition-all duration-400 lg:-translate-y-2 lg:p-5 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100">
-                  <span className="border-l-2 border-accent bg-ink/95 px-3 py-1.5 text-[11px] leading-none font-bold tracking-[0.16em] text-accent uppercase">
-                    {cat.count[lang]}
-                  </span>
-                </div>
-
-                {/* Bottom title + subtle bare aqua arrow (whole tile is the link, no square button box) */}
-                <div className="relative z-10 mt-auto flex items-end justify-between gap-3 p-4 sm:p-5 lg:p-6">
-                  <div className="min-w-0">
-                    <h3
-                      className={`font-display leading-[1.06] font-semibold text-pearl ${cat.titleSize}`}
-                    >
-                      {cat.title[lang]}
-                    </h3>
-                    <p className="mt-1 hidden line-clamp-1 text-xs text-pearl/78 sm:block">
-                      {cat.subtitle[lang]}
-                    </p>
-                  </div>
-
-                  <ArrowUpRight
-                    aria-hidden="true"
-                    className="mb-0.5 h-5 w-5 shrink-0 text-[#7CCBE0] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    strokeWidth={1.8}
+            {/* Right Column: Centered Stone-Cropped Composition (pulls products ~10% closer to menu, zero dead gap) */}
+            <div className="pointer-events-none relative h-[calc(100%-32px)] w-full overflow-hidden">
+              {careCategories.map((cat) => {
+                const isActive = cat.key === activeCare.key;
+                return (
+                  <img
+                    key={cat.key}
+                    src={assetPath(cat.mobileImage)}
+                    alt={cat.desktopLabel[lang]}
+                    loading="lazy"
+                    decoding="async"
+                    draggable={false}
+                    className={`pointer-events-none absolute inset-0 h-full w-full object-contain object-center will-change-[opacity] transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isActive ? "opacity-100" : "opacity-0"
+                    }`}
                   />
-                </div>
-              </Link>
-            ))}
+                );
+              })}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-[#F6F0E9] to-transparent"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-[#F6F0E9] to-transparent"
+              />
+            </div>
           </div>
         </div>
       </section>
 
       {/* ==================== ACT 3 (V2): DARK OBSIDIAN CINEMA SPOTLIGHT — ICE-BLOOM.MP4 ==================== */}
       <section
+        data-theme="dark"
         data-header-theme="navy"
-        className="relative overflow-hidden border-t border-pearl/10 bg-ink py-16 text-pearl [contain:layout_paint] lg:py-24"
+        className="relative overflow-hidden border-t border-pearl/10 bg-ink py-10 text-pearl [contain:layout_paint] sm:py-14 lg:py-[var(--sb-section-editorial)]"
       >
-        <div className="relative mx-auto grid w-full max-w-[1440px] items-center gap-10 px-4 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-12">
+        <div className="sb-container relative grid items-center gap-6 lg:grid-cols-12 lg:gap-16">
           {/* Left: Portrait Video Canvas (zero borders/shadows, pure 90° cinema frame) */}
           <div className="mx-auto w-full max-w-[440px] lg:col-span-6 lg:max-w-[540px]">
             <ParallaxMedia className="aspect-[4/5] w-full rounded-none bg-ink">
@@ -1452,7 +1763,7 @@ export function HomeClient({
           {/* Right: Sensory Editorial Spotlight (distinct from INCI accordion — focuses on texture & ritual feel) */}
           <Reveal className="lg:col-span-6">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="border-l-2 border-accent pl-3 text-xs font-bold tracking-[0.18em] text-accent uppercase">
+              <span className="eyebrow border-l-2 border-accent pl-3 text-accent">
                 {lang === "uk" ? "Флагман у русі · Хіт №1" : "Flagship in Motion · No. 1 Hit"}
               </span>
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-pearl/75">
@@ -1461,20 +1772,20 @@ export function HomeClient({
               </span>
             </div>
 
-            <h2 className="mt-4 font-display text-3xl leading-[1.0] font-bold uppercase text-pearl sm:text-4xl lg:text-5xl">
+            <h2 className="mt-[var(--sb-heading-gap)] sb-section-title font-bold uppercase text-pearl">
               {lang === "uk"
                 ? "Гель-сироватка «Дотик шовку»"
                 : "Silk Touch Hydrating Gel Serum"}
             </h2>
 
-            <p className="mt-4 max-w-lg text-sm leading-relaxed text-pearl/75 lg:text-base">
+            <p className="mt-[var(--sb-description-gap)] max-w-xl sb-lead text-pearl/78">
               {lang === "uk"
                 ? "Кришталевий гель, який тане при контакті зі шкірою за 5 секунд, миттєво прибирає стягнутість і залишає оксамитовий фініш без краплі липкості."
                 : "A crystal-clear gel that melts on contact in 5 seconds, erases tightness immediately, and leaves a velvety finish with zero tackiness."}
             </p>
 
             {/* 3 Sensory Ritual Notes (zero duplication with Act 5 INCI accordion) */}
-            <div className="mt-7 divide-y divide-pearl/12 border-y border-pearl/12 lg:mt-8">
+            <div className="mt-5 divide-y divide-pearl/12 border-y border-pearl/12 lg:mt-8">
               {(lang === "uk"
                 ? [
                     {
@@ -1511,7 +1822,7 @@ export function HomeClient({
                     },
                   ]
               ).map((row) => (
-                <div key={row.n} className="flex items-start gap-4 py-3.5 lg:py-4">
+                <div key={row.n} className="flex items-start gap-4 py-2.5 lg:py-4">
                   <span className="mt-0.5 text-xs font-bold tracking-[0.16em] text-accent">
                     {row.n}
                   </span>
@@ -1519,7 +1830,7 @@ export function HomeClient({
                     <p className="font-display text-base font-semibold text-pearl lg:text-lg">
                       {row.title}
                     </p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-pearl/65">
+                    <p className="mt-0.5 sb-body-secondary text-pearl/70">
                       {row.sub}
                     </p>
                   </div>
@@ -1527,32 +1838,40 @@ export function HomeClient({
               ))}
             </div>
 
-            {/* Instant Buy + Explore */}
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6 lg:mt-9">
-              <button
-                type="button"
-                onClick={() => {
-                  addProductToCart("serum-gel", 1, 0);
-                  openOverlay("cart");
-                }}
-                className="btn-tactile inline-flex min-h-[50px] items-center justify-center gap-2.5 rounded-none bg-surface px-7 py-3.5 text-xs font-bold tracking-[0.16em] text-ink uppercase hover:bg-accent lg:min-h-[54px]"
-              >
-                <ShoppingBag className="h-4 w-4" />
-                <span>
-                  {lang === "uk"
-                    ? `Додати у кошик · ${formatPrice(1200, lang)}`
-                    : `Add to Bag · ${formatPrice(1200, lang)}`}
-                </span>
-              </button>
+            {/* Instant Buy + Explore (wraps cleanly on 1024px so primary CTA stays single-line 54px) */}
+            {(() => {
+              const serumProduct = resolveProduct("serum-gel");
+              const serumPrice =
+                serumProduct?.variants[0]?.price ?? serumProduct?.price;
+              return (
+                <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-3 lg:mt-9">
+                  <Button
+                    variant="inverse"
+                    size="lg"
+                    iconLeft={BoutiqueBagIcon}
+                    onClick={() => {
+                      addProductToCart("serum-gel", 1, 0);
+                      openOverlay("cart");
+                    }}
+                    className="shrink-0 whitespace-nowrap"
+                  >
+                    {lang === "uk" ? "Додати у кошик" : "Add to Bag"}
+                    {typeof serumPrice === "number"
+                      ? ` · ${formatPrice(serumPrice, lang)}`
+                      : ""}
+                  </Button>
 
-              <Link
-                href="/product/serum-gel"
-                className="group inline-flex items-center justify-center gap-2 py-2 text-xs font-bold tracking-[0.16em] text-pearl/85 uppercase transition-colors hover:text-accent"
-              >
-                <span>{lang === "uk" ? "Детальніше про формулу" : "Explore formula"}</span>
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </Link>
-            </div>
+                  <ButtonLink
+                    href="/product/serum-gel"
+                    variant="link"
+                    iconRight={ArrowRight}
+                    className="shrink-0 whitespace-nowrap text-pearl/85 hover:text-accent"
+                  >
+                    {lang === "uk" ? "Детальніше про формулу" : "Explore formula"}
+                  </ButtonLink>
+                </div>
+              );
+            })()}
           </Reveal>
         </div>
       </section>
@@ -1560,13 +1879,14 @@ export function HomeClient({
       {/* ==================== ACT 4: ASYMMETRIC EDITORIAL RITUAL + CURATED SETS BENTO ==================== */}
       <section
         id="ritual-finder"
+        data-theme="light"
         data-header-theme="parchment"
         className="relative z-10 border-t border-line bg-parchment shadow-[0_24px_48px_-12px_rgba(14,22,30,0.18)]"
       >
-        <div className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 lg:px-12 lg:py-20">
+        <div className="sb-container sb-section-standard">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch lg:gap-10 xl:gap-12">
-            {/* LEFT EDITORIAL COLUMN (4 cols): Pure copy + CTA, zero inner-page masthead bar */}
-            <div className="flex flex-col justify-between lg:col-span-4 lg:py-2">
+            {/* LEFT EDITORIAL COLUMN (4 cols): Unified vertically centered block (zero giant gap before CTA) */}
+            <div className="flex flex-col justify-center lg:col-span-4 lg:py-2">
               <div>
                 <p className="eyebrow inline-flex items-center gap-2.5 text-accent">
                   <span className="h-[1.5px] w-5 bg-accent" aria-hidden="true" />
@@ -1575,32 +1895,32 @@ export function HomeClient({
                   </span>
                 </p>
 
-                <h2 className="mt-4 font-display text-3xl leading-[1.02] font-bold tracking-[-0.02em] text-ink uppercase sm:text-4xl lg:text-[2.75rem] xl:text-[3.1rem]">
+                <h2 className="mt-[var(--sb-heading-gap)] sb-section-title font-bold text-ink uppercase">
                   {lang === "uk"
                     ? "Не знаєте, з чого почати?"
                     : "Unsure Where to Begin?"}
                 </h2>
 
-                <p className="mt-4 text-sm leading-relaxed text-ink-soft/85 sm:text-base">
+                <p className="mt-[var(--sb-description-gap)] sb-lead text-ink-soft/85">
                   {lang === "uk"
                     ? "Пройдіть 4-кроковий підбір догляду за 30 секунд — або оберіть готовий збалансований набір зі знижкою −10%."
                     : "Take our 30-second 4-step consultation — or choose a ready-made balanced ritual set with −10% off."}
                 </p>
               </div>
 
-              <div className="mt-7 flex flex-col items-start gap-4 lg:mt-10">
-                <Link
+              <div className="mt-[var(--sb-action-gap)] flex flex-col items-start gap-4">
+                <ButtonLink
                   href="/quiz"
-                  className="btn-tactile inline-flex min-h-[54px] w-full items-center justify-center gap-3 rounded-none bg-ink px-7 py-3.5 text-xs font-bold tracking-[0.14em] text-pearl uppercase transition-colors hover:bg-[#7CCBE0] hover:text-ink sm:w-auto lg:w-full lg:text-sm"
+                  variant="primary"
+                  size="lg"
+                  iconLeft={Sparkles}
+                  iconRight={ArrowRight}
+                  className="w-full sm:w-auto lg:w-full"
                 >
-                  <Sparkles className="h-4 w-4 text-[#7CCBE0]" strokeWidth={1.8} />
-                  <span>
-                    {lang === "uk"
-                      ? "Пройти підбір за 30 с"
-                      : "Start 30-Sec Ritual Finder"}
-                  </span>
-                  <ArrowRight className="h-4 w-4" strokeWidth={2} />
-                </Link>
+                  {lang === "uk"
+                    ? "Пройти підбір за 30 с"
+                    : "Start 30-Sec Ritual Finder"}
+                </ButtonLink>
 
                 <Link
                   href="/catalog?category=sets"
@@ -1641,24 +1961,24 @@ export function HomeClient({
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-ink/95 via-ink/70 to-transparent" />
 
                     <div className="pointer-events-none relative z-20 p-4">
-                      <span className="border-l-2 border-[#7CCBE0] bg-ink/95 px-2.5 py-1.5 text-[11px] leading-none font-bold tracking-[0.15em] text-[#7CCBE0] uppercase">
+                      <span className="border-l-2 border-aqua bg-ink/95 px-2.5 py-1.5 text-[11px] leading-none font-bold tracking-[0.15em] text-aqua uppercase">
                         {bundle.badge[lang]}
                       </span>
                     </div>
 
                     <div className="pointer-events-none relative z-20 mt-auto p-4">
-                      <h3 className="font-display text-xl leading-[1.1] font-bold text-pearl">
+                      <h3 className="sb-card-title leading-[1.1] font-bold text-pearl">
                         {bundle.name[lang]}
                       </h3>
-                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-pearl/80">
+                      <p className="mt-1 line-clamp-2 sb-body-secondary text-pearl/82">
                         {bundle.subtitle[lang]}
                       </p>
                       <div className="mt-3.5 flex items-center justify-between gap-3 border-t border-pearl/15 pt-3">
                         <div className="flex items-baseline gap-2 leading-none">
-                          <span className="font-display text-xl font-bold text-pearl tabular-nums">
+                          <span className="sb-product-price font-display font-bold text-pearl tabular-nums">
                             <Price value={bundle.bundlePrice} lang={lang} />
                           </span>
-                          <span className="text-xs text-pearl/50 line-through tabular-nums">
+                          <span className="sb-meta text-pearl/55 line-through tabular-nums">
                             <Price value={bundle.originalPrice} lang={lang} />
                           </span>
                         </div>
@@ -1669,9 +1989,9 @@ export function HomeClient({
                             openOverlay("cart");
                           }}
                           aria-label={`${t("common.addToCart")}: ${bundle.name[lang]}`}
-                          className="btn-tactile pointer-events-auto inline-flex h-10 items-center justify-center gap-1.5 rounded-none bg-[#7CCBE0] px-3.5 text-xs font-bold tracking-[0.12em] text-ink uppercase hover:bg-pearl"
+                          className="btn-tactile pointer-events-auto inline-flex h-10 items-center justify-center gap-1.5 rounded-none bg-aqua px-3.5 text-xs font-bold tracking-[0.12em] text-ink uppercase hover:bg-pearl"
                         >
-                          <ShoppingBag className="h-3.5 w-3.5" strokeWidth={1.9} />
+                          <BoutiqueBagIcon className="h-3.5 w-3.5" strokeWidth={1.9} />
                           <span>{lang === "uk" ? "У кошик" : "Add"}</span>
                         </button>
                       </div>
@@ -1702,28 +2022,28 @@ export function HomeClient({
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[54%] bg-gradient-to-t from-ink/95 via-ink/68 to-transparent" />
 
                     <div className="pointer-events-none relative z-20 p-5 lg:p-6">
-                      <span className="border-l-2 border-[#7CCBE0] bg-ink/95 px-3 py-1.5 text-xs leading-none font-bold tracking-[0.16em] text-[#7CCBE0] uppercase">
+                      <span className="border-l-2 border-aqua bg-ink/95 px-3 py-1.5 text-xs leading-none font-bold tracking-[0.16em] text-aqua uppercase">
                         {BUNDLES[0].badge[lang]}
                       </span>
                     </div>
 
                     <div className="pointer-events-none relative z-20 mt-auto p-5 lg:p-6">
-                      <p className="text-xs font-semibold tracking-[0.16em] text-[#7CCBE0] uppercase">
+                      <p className="text-xs font-semibold tracking-[0.16em] text-aqua uppercase">
                         {lang === "uk" ? "Готовий набір" : "Curated Set"}
                       </p>
-                      <h3 className="mt-1 font-display text-2xl leading-[1.08] font-bold text-pearl lg:text-[1.7rem]">
+                      <h3 className="mt-1 sb-card-title leading-[1.08] font-bold text-pearl">
                         {BUNDLES[0].name[lang]}
                       </h3>
-                      <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-pearl/80">
+                      <p className="mt-1.5 line-clamp-2 sb-body-secondary text-pearl/82">
                         {BUNDLES[0].subtitle[lang]}
                       </p>
 
                       <div className="mt-4 flex items-center justify-between gap-3 border-t border-pearl/15 pt-4">
                         <div className="flex items-baseline gap-2.5 leading-none">
-                          <span className="font-display text-2xl font-bold text-pearl tabular-nums">
+                          <span className="sb-product-price font-display font-bold text-pearl tabular-nums">
                             <Price value={BUNDLES[0].bundlePrice} lang={lang} />
                           </span>
-                          <span className="text-xs text-pearl/50 line-through tabular-nums">
+                          <span className="sb-meta text-pearl/55 line-through tabular-nums">
                             <Price value={BUNDLES[0].originalPrice} lang={lang} />
                           </span>
                         </div>
@@ -1735,9 +2055,9 @@ export function HomeClient({
                             openOverlay("cart");
                           }}
                           aria-label={`${t("common.addToCart")}: ${BUNDLES[0].name[lang]}`}
-                          className="btn-tactile pointer-events-auto inline-flex h-10 items-center justify-center gap-2 rounded-none bg-[#7CCBE0] px-4 text-xs font-bold tracking-[0.12em] text-ink uppercase transition-colors hover:bg-pearl"
+                          className="btn-tactile pointer-events-auto inline-flex h-10 items-center justify-center gap-2 rounded-none bg-aqua px-4 text-xs font-bold tracking-[0.12em] text-ink uppercase transition-colors hover:bg-pearl"
                         >
-                          <ShoppingBag className="h-3.5 w-3.5" strokeWidth={1.9} />
+                          <BoutiqueBagIcon className="h-3.5 w-3.5" strokeWidth={1.9} />
                           <span>{lang === "uk" ? "У кошик" : "Add"}</span>
                         </button>
                       </div>
@@ -1767,41 +2087,40 @@ export function HomeClient({
                     <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-ink/50 to-transparent" />
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[72%] bg-gradient-to-t from-ink/95 via-ink/72 to-transparent" />
 
-                    <div className="pointer-events-none relative z-20 p-4">
-                      <span className="border-l-2 border-[#7CCBE0] bg-ink/95 px-2.5 py-1 text-[11px] leading-none font-bold tracking-[0.15em] text-[#7CCBE0] uppercase">
-                        {bundle.badge[lang]}
-                      </span>
+                    <div className="pointer-events-none relative z-20 p-3.5 lg:p-4">
+                      <Badge variant="hit">{bundle.badge[lang]}</Badge>
                     </div>
 
-                    <div className="pointer-events-none relative z-20 mt-auto p-4 lg:p-5">
-                      <h3 className="font-display text-lg leading-[1.12] font-bold text-pearl xl:text-xl">
+                    <div className="pointer-events-none relative z-20 mt-auto p-3.5 lg:p-4">
+                      <h3 className="sb-card-title leading-[1.12] font-bold text-pearl">
                         {bundle.name[lang]}
                       </h3>
-                      <p className="mt-1 line-clamp-1 text-xs text-pearl/78">
+                      <p className="mt-1 line-clamp-3 sb-body-secondary text-pearl/82 xl:line-clamp-2">
                         {bundle.subtitle[lang]}
                       </p>
 
-                      <div className="mt-3 flex items-center justify-between gap-2 border-t border-pearl/15 pt-3">
+                      <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-pearl/15 pt-2.5">
                         <div className="flex items-baseline gap-2 leading-none">
-                          <span className="font-display text-lg font-bold text-pearl tabular-nums">
+                          <span className="sb-product-price font-display font-bold text-pearl tabular-nums">
                             <Price value={bundle.bundlePrice} lang={lang} />
                           </span>
-                          <span className="text-[11px] text-pearl/50 line-through tabular-nums">
+                          <span className="sb-meta text-pearl/55 line-through tabular-nums">
                             <Price value={bundle.originalPrice} lang={lang} />
                           </span>
                         </div>
 
-                        <button
-                          type="button"
+                        <IconButton
+                          variant="accent"
+                          size="md"
+                          icon={Plus}
+                          iconStrokeWidth={2}
                           onClick={() => {
                             addBundleToCart(bundle.id);
                             openOverlay("cart");
                           }}
                           aria-label={`${t("common.addToCart")}: ${bundle.name[lang]}`}
-                          className="btn-tactile pointer-events-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-none bg-[#7CCBE0] text-ink transition-colors hover:bg-pearl"
-                        >
-                          <Plus className="h-4 w-4" strokeWidth={2} />
-                        </button>
+                          className="pointer-events-auto"
+                        />
                       </div>
                     </div>
                   </article>
@@ -1817,10 +2136,11 @@ export function HomeClient({
 
       {/* ==================== ACT 5B + 5C (V2): PARCHMENT CURTAIN GLIDING OVER LOCKED WORKSHOP BACKDROP ==================== */}
       <section
+        data-theme="light"
         data-header-theme="parchment"
-        className="relative z-10 border-t border-line bg-parchment py-16 shadow-[0_-24px_48px_-12px_rgba(14,22,30,0.22)] lg:py-24"
+        className="sb-section-editorial relative z-10 border-t border-line bg-parchment shadow-[0_-24px_48px_-12px_rgba(14,22,30,0.22)]"
       >
-        <div className="mx-auto max-w-[1440px] space-y-20 px-4 sm:px-8 lg:space-y-24 lg:px-12">
+        <div className="sb-container">
           {/* 5B: Interactive Laboratory Editorial Showcase (borderless tabs + live photo dossier) */}
           {(() => {
             const activeItem =
@@ -1841,14 +2161,14 @@ export function HomeClient({
                       <span className="h-[1.5px] w-5 bg-accent" aria-hidden="true" />
                       <span>{t("home.activesEyebrow")}</span>
                     </p>
-                    <h2 className="mt-3 font-display text-3xl leading-[1.02] font-bold tracking-[-0.02em] text-ink uppercase sm:text-4xl lg:text-[2.75rem]">
+                    <h2 className="mt-[var(--sb-heading-gap)] sb-section-title font-bold text-ink uppercase">
                       {lang === "uk"
                         ? "Анатомія формул: прозорий INCI"
                         : "Formula Anatomy: Honest INCI"}
                     </h2>
                   </div>
 
-                  <p className="max-w-md text-sm leading-relaxed text-ink-soft/85 lg:pb-1 lg:text-right">
+                  <p className="max-w-md sb-body text-ink-soft/85 lg:pb-1 lg:text-right">
                     {lang === "uk"
                       ? "Жодних порожніх обіцянок — лише робочі концентрації чистих активів, відібраних сертифікованим технологом."
                       : "Zero filler claims—only effective concentrations of clean botanical actives chosen by a certified technologist."}
@@ -1867,17 +2187,16 @@ export function HomeClient({
                       <button
                         key={item.key}
                         type="button"
-                        role="tab"
-                        aria-selected={isSelected}
+                        {...activesTabs.getTabProps(item.key)}
                         onClick={() => setOpenActiveKey(item.key)}
-                        className={`relative shrink-0 pb-3 text-left transition-colors focus:outline-none focus-visible:text-accent ${
+                        className={`relative shrink-0 pb-3 text-left transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)] ${
                           isSelected ? "text-ink" : "text-muted hover:text-ink"
                         }`}
                       >
                         <span className="inline-flex items-baseline gap-2">
                           <span
                             className={`text-xs font-bold tracking-[0.14em] tabular-nums transition-colors ${
-                              isSelected ? "text-accent" : "text-muted/65"
+                              isSelected ? "text-accent" : "text-muted"
                             }`}
                           >
                             {item.num}
@@ -1899,7 +2218,10 @@ export function HomeClient({
                 </div>
 
                 {/* Live Editorial Spread: Left Photography + Right Laboratory Dossier */}
-                <div className="mt-6 grid grid-cols-1 items-stretch gap-5 lg:mt-8 lg:grid-cols-12 lg:gap-6">
+                <div
+                  {...activesTabs.panelProps}
+                  className="mt-6 grid grid-cols-1 items-stretch gap-5 lg:mt-8 lg:grid-cols-12 lg:gap-6"
+                >
                   {/* Left: Crossfading Active / Formula Visual */}
                   <div className="relative aspect-[4/3] overflow-hidden rounded-none bg-espresso sm:aspect-[16/10] lg:col-span-5 lg:aspect-auto lg:min-h-[430px]">
                     <AnimatePresence mode="wait">
@@ -1915,8 +2237,8 @@ export function HomeClient({
                       />
                     </AnimatePresence>
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-ink/75 via-ink/25 to-transparent" />
-                    <div className="absolute bottom-4 left-4 z-10 flex items-center gap-2.5 border-l-2 border-[#7CCBE0] bg-ink/90 px-3 py-1.5 backdrop-blur-xs">
-                      <span className="text-xs font-bold tracking-[0.15em] text-[#7CCBE0] tabular-nums">
+                    <div className="absolute bottom-4 left-4 z-10 flex items-center gap-2.5 border-l-2 border-aqua bg-ink/90 px-3 py-1.5 backdrop-blur-xs">
+                      <span className="text-xs font-bold tracking-[0.15em] text-aqua tabular-nums">
                         {activeItem.num}
                       </span>
                       <span className="text-xs font-semibold tracking-[0.12em] text-pearl uppercase">
@@ -1926,7 +2248,7 @@ export function HomeClient({
                   </div>
 
                   {/* Right: Tactile Ivory Dossier + Photo-First Product Cards */}
-                  <div className="flex flex-col justify-between bg-[#F5F2EB]/75 p-6 sm:p-8 lg:col-span-7 lg:p-10 xl:p-12">
+                  <div className="flex flex-col justify-between bg-ivory/75 p-6 sm:p-8 lg:col-span-7 lg:p-10 xl:p-12">
                     <AnimatePresence mode="wait">
                       <motion.div
                         key={activeItem.key}
@@ -1991,17 +2313,17 @@ export function HomeClient({
                                   </p>
                                 </div>
 
-                                <button
-                                  type="button"
+                                <IconButton
+                                  variant="solid"
+                                  size="sm"
+                                  icon={Plus}
+                                  iconStrokeWidth={2}
                                   onClick={() => {
                                     addProductToCart(p.id, 1, 0);
                                     openOverlay("cart");
                                   }}
                                   aria-label={`${t("common.addToCart")}: ${p.name[lang]}`}
-                                  className="btn-tactile flex h-9 w-9 shrink-0 items-center justify-center rounded-none bg-ink text-pearl transition-colors hover:bg-[#7CCBE0] hover:text-ink"
-                                >
-                                  <Plus className="h-4 w-4" strokeWidth={2} />
-                                </button>
+                                />
                               </div>
                             ))}
                           </div>
@@ -2015,24 +2337,24 @@ export function HomeClient({
           })()}
 
           {/* 5C: Visual-Forward Community Reviews (with real product photography) */}
-          <div className="border-t border-line pt-16 lg:pt-20">
+          <div className="sb-section-divider border-t border-line">
             <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end lg:gap-4">
               <div>
                 <p className="eyebrow text-accent">{t("home.reviewsEyebrow")}</p>
-                <h2 className="mt-1 font-display text-2xl font-bold uppercase text-ink sm:text-4xl">
+                <h2 className="mt-[var(--sb-heading-gap)] sb-section-title-compact font-bold uppercase text-ink">
                   {t("home.reviewsTitle")}
                 </h2>
               </div>
-              <a
+              <ButtonLink
                 href="https://www.instagram.com/sb.cosm/"
-                target="_blank"
-                rel="noreferrer"
-                className="btn-tactile inline-flex items-center gap-2 rounded-none border border-ink px-4 py-2.5 text-xs font-bold tracking-[0.14em] text-ink uppercase hover:bg-ink hover:text-surface lg:px-5"
+                external
+                variant="secondary"
+                size="sm"
+                iconLeft={Instagram}
+                iconRight={ArrowUpRight}
               >
-                <Instagram className="h-4 w-4 text-accent" />
-                <span>@sb.cosm · 16.5K</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
+                @sb.cosm
+              </ButtonLink>
             </div>
 
             {/* Mobile: 1-card full-width swipe deck with bottom progress bar (matching Act 2) */}
@@ -2058,7 +2380,7 @@ export function HomeClient({
                             alt={rev.productName[lang]}
                             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                           />
-                          <span className="absolute bottom-2 left-2 bg-ink/90 px-2.5 py-1 text-[10px] font-semibold tracking-[0.12em] text-pearl uppercase">
+                          <span className="absolute bottom-2 left-2 bg-ink/90 px-2.5 py-1 sb-meta font-semibold tracking-[0.12em] text-pearl uppercase">
                             {reviewedProduct.line ? reviewedProduct.line[lang] : rev.productName[lang]}
                           </span>
                         </Link>
@@ -2070,7 +2392,7 @@ export function HomeClient({
                             <Star key={i} className="h-3.5 w-3.5 fill-current" />
                           ))}
                         </div>
-                        <p className="mt-3 min-h-[72px] text-sm leading-relaxed text-ink-soft">
+                        <p className="mt-3 min-h-[72px] sb-body text-ink-soft">
                           «{rev.text[lang]}»
                         </p>
                         <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-xs font-semibold text-ink">
@@ -2085,7 +2407,7 @@ export function HomeClient({
             </div>
 
             {/* Desktop: 4-Col Open-Canvas Grid */}
-            <div className="mt-7 hidden lg:grid lg:grid-cols-4 lg:gap-6">
+            <div className="mt-7 hidden gap-[var(--sb-grid-gap)] lg:grid lg:grid-cols-4">
               {CLIENT_REVIEWS.map((rev) => {
                 const reviewedProduct = getProductById(rev.productId);
                 return (
@@ -2105,7 +2427,7 @@ export function HomeClient({
                           alt={rev.productName[lang]}
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                         />
-                        <span className="absolute bottom-2 left-2 bg-ink/90 px-2.5 py-1 text-[10px] font-semibold tracking-[0.12em] text-pearl uppercase">
+                        <span className="absolute bottom-2 left-2 bg-ink/90 px-2.5 py-1 sb-meta font-semibold tracking-[0.12em] text-pearl uppercase">
                           {reviewedProduct.line ? reviewedProduct.line[lang] : rev.productName[lang]}
                         </span>
                       </Link>
@@ -2117,7 +2439,7 @@ export function HomeClient({
                           <Star key={i} className="h-3.5 w-3.5 fill-current" />
                         ))}
                       </div>
-                      <p className="mt-3 flex-1 text-sm leading-relaxed text-ink-soft">
+                      <p className="mt-3 flex-1 sb-body text-ink-soft">
                         «{rev.text[lang]}»
                       </p>
                       <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-xs font-semibold text-ink">

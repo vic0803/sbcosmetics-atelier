@@ -6,9 +6,12 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { LUXURY_EASE } from "@/components/MotionPrimitives";
 import { useStore } from "@/context/StoreContext";
-import { formatUaPhoneDisplay, isValidUaPhone } from "@/lib/phone";
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+import { formatUaPhoneDisplay } from "@/lib/phone";
+import {
+  contactFormSchema,
+  extractFieldErrors,
+  resolveValidationMessage,
+} from "@/lib/validation";
 
 interface FieldErrors {
   name?: string;
@@ -59,33 +62,9 @@ export function ContactModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const nextErrors: FieldErrors = {};
-
-    if (name.trim().length < 2) {
-      nextErrors.name =
-        lang === "uk" ? "Вкажіть ваше ім'я" : "Please enter your name";
-    }
-    if (!EMAIL_RE.test(email.trim())) {
-      nextErrors.email =
-        lang === "uk"
-          ? "Вкажіть коректний email (напр. name@gmail.com)"
-          : "Enter a valid email address";
-    }
-    if (!isValidUaPhone(phone.trim())) {
-      nextErrors.phone =
-        lang === "uk"
-          ? "Вкажіть коректний український номер (напр. +380 63 123 45 67)"
-          : "Enter a valid Ukrainian mobile number (e.g. +380 63 123 45 67)";
-    }
-    if (message.trim().length < 5) {
-      nextErrors.message =
-        lang === "uk"
-          ? "Напишіть коротко ваше запитання"
-          : "Please enter your question";
-    }
-
-    if (Object.keys(nextErrors).length > 0) {
-      setErrors(nextErrors);
+    const parsed = contactFormSchema.safeParse({ name, email, phone, message });
+    if (!parsed.success) {
+      setErrors(extractFieldErrors<keyof FieldErrors>(parsed.error));
       return;
     }
 
@@ -185,13 +164,17 @@ export function ContactModal({
                       setName(e.target.value);
                       if (errors.name) setErrors((p) => ({ ...p, name: undefined }));
                     }}
+                    aria-invalid={Boolean(errors.name) || undefined}
+                    aria-describedby={errors.name ? "contact-modal-name-error" : undefined}
                     placeholder={lang === "uk" ? "Софія" : "Sophie"}
-                    className={`mt-1.5 w-full rounded-none border bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 ${
-                      errors.name ? "border-red-600" : "border-line-strong"
+                    className={`mt-1.5 w-full rounded-none border bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-[var(--sb-text-placeholder)] ${
+                      errors.name ? "border-[var(--sb-danger)]" : "border-[var(--sb-border-control)]"
                     }`}
                   />
                   {errors.name && (
-                    <p className="mt-1 text-xs text-red-600">{errors.name}</p>
+                    <p id="contact-modal-name-error" role="alert" className="mt-1 text-xs text-[var(--sb-danger)]">
+                      {resolveValidationMessage(errors.name, lang)}
+                    </p>
                   )}
                 </div>
 
@@ -212,13 +195,17 @@ export function ContactModal({
                         setEmail(e.target.value);
                         if (errors.email) setErrors((p) => ({ ...p, email: undefined }));
                       }}
+                      aria-invalid={Boolean(errors.email) || undefined}
+                      aria-describedby={errors.email ? "contact-modal-email-error" : undefined}
                       placeholder="name@gmail.com"
-                      className={`mt-1.5 w-full rounded-none border bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 ${
-                        errors.email ? "border-red-600" : "border-line-strong"
+                      className={`mt-1.5 w-full rounded-none border bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-[var(--sb-text-placeholder)] ${
+                        errors.email ? "border-[var(--sb-danger)]" : "border-[var(--sb-border-control)]"
                       }`}
                     />
                     {errors.email && (
-                      <p className="mt-1 text-xs text-red-600">{errors.email}</p>
+                      <p id="contact-modal-email-error" role="alert" className="mt-1 text-xs text-[var(--sb-danger)]">
+                        {resolveValidationMessage(errors.email, lang)}
+                      </p>
                     )}
                   </div>
 
@@ -241,13 +228,17 @@ export function ContactModal({
                       onBlur={() => {
                         if (phone.trim()) setPhone(formatUaPhoneDisplay(phone));
                       }}
+                      aria-invalid={Boolean(errors.phone) || undefined}
+                      aria-describedby={errors.phone ? "contact-modal-phone-error" : undefined}
                       placeholder="+380 63 123 45 67"
-                      className={`mt-1.5 w-full rounded-none border bg-surface px-3.5 py-2.5 text-sm text-ink tabular-nums placeholder:text-muted/60 ${
-                        errors.phone ? "border-red-600" : "border-line-strong"
+                      className={`mt-1.5 w-full rounded-none border bg-surface px-3.5 py-2.5 text-sm text-ink tabular-nums placeholder:text-[var(--sb-text-placeholder)] ${
+                        errors.phone ? "border-[var(--sb-danger)]" : "border-[var(--sb-border-control)]"
                       }`}
                     />
                     {errors.phone && (
-                      <p className="mt-1 text-xs text-red-600">{errors.phone}</p>
+                      <p id="contact-modal-phone-error" role="alert" className="mt-1 text-xs text-[var(--sb-danger)]">
+                        {resolveValidationMessage(errors.phone, lang)}
+                      </p>
                     )}
                   </div>
                 </div>
@@ -268,17 +259,21 @@ export function ContactModal({
                       if (errors.message)
                         setErrors((p) => ({ ...p, message: undefined }));
                     }}
+                    aria-invalid={Boolean(errors.message) || undefined}
+                    aria-describedby={errors.message ? "contact-modal-message-error" : undefined}
                     placeholder={
                       lang === "uk"
                         ? "Підкажіть щодо замовлення, доставки або підбору догляду..."
                         : "Ask us about an order, shipping, or skincare selection..."
                     }
-                    className={`mt-1.5 w-full resize-none rounded-none border bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 ${
-                      errors.message ? "border-red-600" : "border-line-strong"
+                    className={`mt-1.5 w-full resize-none rounded-none border bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-[var(--sb-text-placeholder)] ${
+                      errors.message ? "border-[var(--sb-danger)]" : "border-[var(--sb-border-control)]"
                     }`}
                   />
                   {errors.message && (
-                    <p className="mt-1 text-xs text-red-600">{errors.message}</p>
+                    <p id="contact-modal-message-error" role="alert" className="mt-1 text-xs text-[var(--sb-danger)]">
+                      {resolveValidationMessage(errors.message, lang)}
+                    </p>
                   )}
                 </div>
 

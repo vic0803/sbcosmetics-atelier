@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowLeft, BookmarkCheck, Check, RotateCcw, ShoppingBag, Sparkles } from "lucide-react";
+import { ArrowLeft, BookmarkCheck, Check, RotateCcw, Sparkles } from "lucide-react";
+import { BoutiqueBagIcon } from "@/components/icons/BoutiqueBagIcon";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
@@ -331,7 +332,7 @@ export function RitualQuizWidgetLegacy() {
                     }}
                     className="btn-tactile inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-4 text-xs font-bold tracking-[0.16em] text-ink uppercase hover:bg-surface"
                   >
-                    <ShoppingBag className="h-4 w-4" />
+                    <BoutiqueBagIcon className="h-4 w-4" />
                     <span>
                       {lang === "uk" ? "Додати весь ритуал" : "Add Full Ritual"}
                     </span>

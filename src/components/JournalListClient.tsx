@@ -134,12 +134,12 @@ export function JournalListClient({
          ================================================================ */}
       <section
         data-header-theme="parchment"
-        className="bg-parchment pt-[104px] pb-10 sm:pb-16 lg:pt-[124px] lg:pb-24"
+        className="bg-parchment sb-page-top pb-10 sm:pb-16 lg:pb-24"
       >
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+        <div className="sb-container">
           {/* Compact Single-Line Masthead Title + Subtitle underneath (matching Catalog, Quiz & Atelier) */}
           <div className="pb-3 sm:pb-4">
-            <h1 className="font-display text-3xl leading-[1.04] font-bold tracking-[-0.025em] text-ink uppercase sm:text-5xl lg:whitespace-nowrap lg:text-[3.25rem] xl:text-[3.75rem]">
+            <h1 className="sb-page-title font-bold text-ink uppercase lg:whitespace-nowrap">
               <CurtainReveal delay={0.08}>{t("home.journalTitle")}</CurtainReveal>
             </h1>
             <motion.p
@@ -164,7 +164,7 @@ export function JournalListClient({
             <div
               role="tablist"
               aria-label={lang === "uk" ? "Рубрики журналу" : "Journal sections"}
-              className="no-scrollbar -mx-4 flex items-center gap-5 overflow-x-auto px-4 sm:-mx-8 sm:px-8 md:mx-0 md:gap-7 md:overflow-visible md:px-0"
+              className="no-scrollbar flex max-w-full items-center gap-5 overflow-x-auto lg:gap-7 lg:overflow-visible"
             >
               {[
                 { key: "all", label: t("common.all"), count: articles.length },
@@ -181,15 +181,35 @@ export function JournalListClient({
                     type="button"
                     role="tab"
                     aria-selected={active}
+                    tabIndex={active ? 0 : -1}
                     onClick={() => handleSelectCat(tab.key)}
-                    className={`relative inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-1.5 text-xs font-bold tracking-[0.14em] uppercase transition-colors md:text-[0.8125rem] xl:text-sm ${
-                      active ? "text-ink" : "text-ink-soft/55 hover:text-ink"
+                    onKeyDown={(e) => {
+                      const allKeys = ["all", ...categories];
+                      const i = allKeys.indexOf(tab.key);
+                      if (i === -1) return;
+                      let next: number | null = null;
+                      if (e.key === "ArrowRight") next = (i + 1) % allKeys.length;
+                      else if (e.key === "ArrowLeft") next = (i - 1 + allKeys.length) % allKeys.length;
+                      else if (e.key === "Home") next = 0;
+                      else if (e.key === "End") next = allKeys.length - 1;
+                      if (next !== null) {
+                        e.preventDefault();
+                        const nextKey = allKeys[next];
+                        handleSelectCat(nextKey);
+                        const parent = e.currentTarget.parentElement;
+                        const btn = parent?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next];
+                        btn?.focus();
+                        btn?.scrollIntoView({ behavior: "auto", inline: "nearest", block: "nearest" });
+                      }
+                    }}
+                    className={`relative inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-1.5 text-xs tracking-[0.14em] uppercase transition-colors md:text-[0.8125rem] xl:text-sm ${
+                      active ? "font-bold text-ink" : "font-medium text-ink-soft hover:text-ink"
                     }`}
                   >
                     <span>{tab.label}</span>
                     <span
-                      className={`text-[10px] font-semibold tabular-nums transition-colors ${
-                        active ? "text-accent" : "text-muted/70"
+                      className={`sb-micro font-semibold tabular-nums transition-colors ${
+                        active ? "text-accent" : "text-muted"
                       }`}
                     >
                       {tab.count}
@@ -230,7 +250,7 @@ export function JournalListClient({
                   aria-label={
                     lang === "uk" ? "Пошук по журналу" : "Search journal essays"
                   }
-                  className="w-full bg-transparent px-2.5 text-sm tracking-[0.02em] text-ink placeholder:text-muted/70 focus:outline-none focus-visible:outline-none"
+                  className="w-full bg-transparent px-2.5 text-sm tracking-[0.02em] text-ink placeholder:text-[var(--sb-text-placeholder)] focus:outline-none focus-visible:outline-none"
                 />
               </div>
             </div>
@@ -276,7 +296,7 @@ export function JournalListClient({
                   setSearchQuery("");
                   setSelectedCat("all");
                 }}
-                className="btn-tactile mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-none bg-ink px-6 py-2.5 text-xs font-bold tracking-[0.16em] text-pearl uppercase hover:bg-[#7CCBE0] hover:text-ink"
+                className="btn-tactile mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-none bg-ink px-6 py-2.5 text-xs font-bold tracking-[0.16em] text-pearl uppercase hover:bg-aqua hover:text-ink"
               >
                 <span>{t("common.all")}</span>
               </button>
@@ -296,9 +316,9 @@ export function JournalListClient({
             >
               <Link
                 href={`/journal/${leadArticle.slug}`}
-                className="group grid gap-7 lg:grid-cols-12 lg:items-center lg:gap-12 xl:gap-16"
+                className="group grid gap-7 xl:grid-cols-12 xl:items-center xl:gap-12 2xl:gap-16"
               >
-                <div className="overflow-hidden rounded-none bg-paper lg:col-span-7">
+                <div className="overflow-hidden rounded-none bg-paper xl:col-span-7">
                   <img
                     src={leadArticle.cover}
                     alt={leadArticle.title[lang]}
@@ -306,22 +326,22 @@ export function JournalListClient({
                   />
                 </div>
 
-                <div className="flex flex-col lg:col-span-5">
-                  <div className="flex items-center gap-3 text-[11px] font-semibold tracking-[0.18em] uppercase">
+                <div className="flex flex-col xl:col-span-5">
+                  <div className="flex items-center gap-3 sb-meta font-semibold tracking-[0.15em] uppercase">
                     <span className="text-accent tabular-nums">01</span>
                     <span className="h-px w-4 bg-line-strong" aria-hidden="true" />
                     <span className="text-accent">{leadArticle.category[lang]}</span>
                   </div>
 
-                  <h2 className="mt-4 font-display text-2xl leading-[1.1] font-bold tracking-[-0.02em] text-ink uppercase transition-colors duration-300 group-hover:text-accent sm:text-3xl lg:text-[2.15rem]">
+                  <h2 className="mt-4 font-display text-[28px] leading-[1.08] font-bold tracking-[-0.02em] text-ink uppercase transition-colors duration-300 group-hover:text-accent sm:text-[34px] lg:text-[42px]">
                     {leadArticle.title[lang]}
                   </h2>
 
-                  <p className="mt-4 text-sm leading-relaxed text-muted sm:text-[15px]">
+                  <p className="mt-4 sb-body text-muted">
                     {leadArticle.excerpt[lang]}
                   </p>
 
-                  <p className="mt-5 text-[11px] font-medium tracking-[0.16em] text-muted uppercase tabular-nums">
+                  <p className="mt-5 sb-meta font-medium tracking-[0.14em] text-muted uppercase tabular-nums">
                     {leadArticle.date[lang]} · {leadArticle.readTime[lang]}
                   </p>
 
@@ -357,7 +377,7 @@ export function JournalListClient({
                     />
                   </div>
 
-                  <div className="mt-6 flex items-center justify-between gap-4 text-[11px] font-semibold tracking-[0.16em] uppercase">
+                  <div className="mt-6 flex items-center justify-between gap-4 sb-meta font-semibold tracking-[0.14em] uppercase">
                     <span className="inline-flex items-center gap-2.5 text-accent">
                       <span className="tabular-nums">{formatIndex(idx + 1)}</span>
                       <span className="h-px w-3.5 bg-line-strong" aria-hidden="true" />
@@ -370,11 +390,11 @@ export function JournalListClient({
                     {article.title[lang]}
                   </h3>
 
-                  <p className="mt-3 text-sm leading-relaxed text-muted">
+                  <p className="mt-3 sb-body-secondary text-muted">
                     {article.excerpt[lang]}
                   </p>
 
-                  <div className="mt-auto flex items-center justify-between pt-6 text-[11px] font-medium tracking-[0.15em] uppercase">
+                  <div className="mt-auto flex items-center justify-between pt-6 sb-meta font-medium tracking-[0.13em] uppercase">
                     <span className="text-muted tabular-nums">{article.date[lang]}</span>
                     <span className="inline-flex items-center gap-1.5 font-semibold text-ink transition-colors group-hover:text-accent">
                       <span>{t("common.readMore")}</span>
@@ -396,7 +416,7 @@ export function JournalListClient({
                   <p className="eyebrow text-muted">
                     {lang === "uk" ? "Архів публікацій" : "Publication Archive"}
                   </p>
-                  <span className="text-[11px] font-medium tracking-[0.16em] text-muted uppercase tabular-nums">
+                  <span className="sb-meta font-medium tracking-[0.14em] text-muted uppercase tabular-nums">
                     {String(displayed.length).padStart(2, "0")} /{" "}
                     {String(filtered.length).padStart(2, "0")}
                   </span>
@@ -415,20 +435,20 @@ export function JournalListClient({
                       <span className="font-display text-2xl leading-none font-bold tracking-[-0.03em] text-ink/20 tabular-nums transition-colors duration-300 group-hover:text-accent lg:text-3xl">
                         {formatIndex(archiveStartOffset + idx)}
                       </span>
-                      <span className="text-[10px] font-semibold tracking-[0.16em] text-accent uppercase">
+                      <span className="sb-meta font-semibold tracking-[0.14em] text-accent uppercase">
                         {article.category[lang]}
                       </span>
                     </div>
 
                     {/* Title + Compact 1-2 line Excerpt + Date */}
                     <div className="sm:col-span-6 lg:col-span-7">
-                      <h3 className="font-display text-lg leading-[1.2] font-bold tracking-[-0.01em] text-ink uppercase transition-colors duration-300 group-hover:text-accent sm:text-xl">
+                      <h3 className="font-display text-[20px] leading-[1.18] font-bold tracking-[-0.01em] text-ink uppercase transition-colors duration-300 group-hover:text-accent sm:text-[24px] lg:text-[26px]">
                         {article.title[lang]}
                       </h3>
-                      <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">
+                      <p className="mt-2 line-clamp-2 sb-body-secondary text-muted">
                         {article.excerpt[lang]}
                       </p>
-                      <p className="mt-3 text-[10px] font-medium tracking-[0.16em] text-muted uppercase tabular-nums">
+                      <p className="mt-3 sb-meta font-medium tracking-[0.14em] text-muted uppercase tabular-nums">
                         {article.date[lang]} · {article.readTime[lang]}
                       </p>
                     </div>
@@ -463,7 +483,7 @@ export function JournalListClient({
               <button
                 type="button"
                 onClick={() => setVisibleLimit((prev) => prev + LOAD_MORE_STEP)}
-                className="btn-tactile inline-flex min-h-[48px] items-center gap-2.5 rounded-none border border-ink bg-transparent px-7 py-3 text-xs font-bold tracking-[0.16em] text-ink uppercase hover:border-[#7CCBE0] hover:bg-[#7CCBE0]"
+                className="btn-tactile inline-flex min-h-[48px] items-center gap-2.5 rounded-none border border-ink bg-transparent px-7 py-3 text-xs font-bold tracking-[0.16em] text-ink uppercase hover:border-aqua hover:bg-aqua"
               >
                 <span>
                   {lang === "uk" ? "Показати більше публікацій" : "Load More Essays"}
@@ -479,27 +499,28 @@ export function JournalListClient({
           CHAPTER 2: BOTANICAL ALMANAC (HERITAGE, INGREDIENTS & RITUAL NOTES)
          ================================================================ */}
       <section
+        data-theme="dark"
         data-header-theme="navy"
         className="bg-ink py-11 text-pearl sm:py-18 lg:py-32"
       >
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+        <div className="sb-container">
           <div className="mb-10 flex flex-col justify-between gap-4 border-b border-pearl/12 pb-6 sm:mb-12 lg:mb-16 lg:flex-row lg:items-end">
             <div>
-              <p className="eyebrow inline-flex items-center gap-2.5 text-[#7CCBE0]">
-                <span className="h-[1.5px] w-5 bg-[#7CCBE0]" aria-hidden="true" />
+              <p className="eyebrow inline-flex items-center gap-2.5 text-accent">
+                <span className="h-[1.5px] w-5 bg-accent" aria-hidden="true" />
                 <span>
                   {lang === "uk"
                     ? "Ботанічний альманах · Нотатки ательє"
                     : "Botanical Almanac · Atelier Field Notes"}
                 </span>
               </p>
-              <h2 className="mt-3 font-display text-2xl leading-[1.08] font-bold tracking-[-0.02em] text-pearl uppercase sm:text-4xl lg:text-[2.6rem]">
+              <h2 className="mt-3 sb-section-title font-bold text-pearl uppercase">
                 {lang === "uk"
                   ? "Інгредієнти, традиції та фізіологія шкіри"
                   : "Ingredients, Heritage & Skin Physiology"}
               </h2>
             </div>
-            <span className="text-[11px] font-medium tracking-[0.18em] text-pearl/70 uppercase tabular-nums">
+            <span className="sb-meta font-medium tracking-[0.16em] text-pearl/70 uppercase tabular-nums">
               {activeNote.num} / 0{ALMANAC_NOTES.length}
             </span>
           </div>
@@ -515,13 +536,11 @@ export function JournalListClient({
                     onMouseEnter={() => setActiveNoteIdx(idx)}
                     onFocus={() => setActiveNoteIdx(idx)}
                     onClick={() => setActiveNoteIdx(idx)}
-                    className={`group relative flex w-full items-baseline justify-between gap-4 py-5 text-left transition-opacity duration-300 outline-none ${
-                      isActive ? "opacity-100" : "opacity-45 hover:opacity-85"
-                    }`}
+                    className="group relative flex w-full items-baseline justify-between gap-4 py-5 text-left transition-colors duration-300 outline-none"
                   >
                     <span
                       aria-hidden="true"
-                      className={`pointer-events-none absolute inset-y-3 left-0 w-[2px] bg-[#7CCBE0] transition-opacity duration-300 ${
+                      className={`pointer-events-none absolute inset-y-3 left-0 w-[2px] bg-[var(--sb-aqua-light)] transition-opacity duration-300 ${
                         isActive ? "opacity-100" : "opacity-0"
                       }`}
                     />
@@ -530,17 +549,29 @@ export function JournalListClient({
                         isActive ? "pl-4" : "pl-0"
                       }`}
                     >
-                      <span className="text-[10px] font-semibold tracking-[0.16em] text-[#7CCBE0] uppercase">
+                      <span
+                        className={`sb-meta font-semibold tracking-[0.14em] uppercase transition-colors ${
+                          isActive
+                            ? "text-[var(--sb-aqua-light)]"
+                            : "text-[var(--sb-text-muted)] group-hover:text-[var(--sb-aqua-light)]"
+                        }`}
+                      >
                         {note.num} · {note.topic[lang]}
                       </span>
-                      <p className="mt-1.5 font-display text-base font-bold tracking-[0.02em] text-pearl uppercase sm:text-lg">
+                      <p
+                        className={`mt-1.5 font-display text-base font-bold tracking-[0.02em] uppercase transition-colors sm:text-lg ${
+                          isActive
+                            ? "text-pearl"
+                            : "text-[var(--sb-text-secondary)] group-hover:text-pearl"
+                        }`}
+                      >
                         {note.title[lang]}
                       </p>
                     </div>
                     <ArrowRight
                       className={`h-4 w-4 shrink-0 transition-all duration-300 ${
                         isActive
-                          ? "translate-x-0 text-[#7CCBE0] opacity-100"
+                          ? "translate-x-0 text-aqua opacity-100"
                           : "-translate-x-1 text-pearl/40 opacity-0 group-hover:translate-x-0 group-hover:opacity-70"
                       }`}
                     />
@@ -559,7 +590,7 @@ export function JournalListClient({
                   transition={{ duration: 0.28, ease: LUXURY_EASE }}
                   className="max-w-[60ch]"
                 >
-                  <p className="eyebrow border-l-2 border-[#7CCBE0] pl-3 text-[#7CCBE0]">
+                  <p className="eyebrow border-l-2 border-aqua pl-3 text-aqua">
                     {activeNote.num} · {activeNote.topic[lang]}
                   </p>
                   <h3 className="mt-5 font-display text-2xl leading-[1.15] font-bold tracking-[-0.015em] text-pearl uppercase sm:text-3xl">
@@ -582,7 +613,7 @@ export function JournalListClient({
         data-header-theme="parchment"
         className="border-t border-line bg-parchment py-11 sm:py-16 lg:py-28"
       >
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+        <div className="sb-container">
           <div className="grid items-end gap-8 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-7">
               <p className="eyebrow inline-flex items-center gap-2.5 text-accent">
@@ -591,7 +622,7 @@ export function JournalListClient({
                   {lang === "uk" ? "Від теорії до ритуалу" : "From Reading to Ritual"}
                 </span>
               </p>
-              <h2 className="mt-3 font-display text-2xl leading-[1.08] font-bold tracking-[-0.02em] text-ink uppercase sm:text-4xl lg:text-[2.6rem]">
+              <h2 className="mt-3 sb-section-title font-bold text-ink uppercase">
                 {lang === "uk"
                   ? "Підберіть формули під свій тип і стан шкіри"
                   : "Build a Routine Calibrated to Your Skin"}
@@ -601,14 +632,14 @@ export function JournalListClient({
             <div className="flex flex-col gap-3 sm:flex-row lg:col-span-5 lg:justify-end">
               <Link
                 href="/quiz"
-                className="btn-tactile inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-none bg-ink px-7 py-3.5 text-xs font-bold tracking-[0.16em] text-pearl uppercase hover:bg-[#7CCBE0] hover:text-ink"
+                className="btn-tactile inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-none bg-ink px-7 py-3.5 text-xs font-bold tracking-[0.16em] text-pearl uppercase hover:bg-aqua hover:text-ink"
               >
                 <Sparkles className="h-4 w-4 shrink-0" />
                 <span>{t("home.quizCta")}</span>
               </Link>
               <Link
                 href="/atelier"
-                className="btn-tactile inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-none border border-ink bg-transparent px-7 py-3.5 text-xs font-semibold tracking-[0.16em] text-ink uppercase hover:border-[#7CCBE0] hover:bg-[#7CCBE0]"
+                className="btn-tactile inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-none border border-ink bg-transparent px-7 py-3.5 text-xs font-semibold tracking-[0.16em] text-ink uppercase hover:border-aqua hover:bg-aqua"
               >
                 <span>{t("nav.atelier")}</span>
                 <ArrowRight className="h-4 w-4 shrink-0" />

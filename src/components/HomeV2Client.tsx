@@ -5,7 +5,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   Plus,
-  ShoppingBag,
   Sparkles,
 } from "lucide-react";
 import {
@@ -21,6 +20,7 @@ import {
   LUXURY_EASE,
   MastheadRule,
 } from "@/components/MotionPrimitives";
+import { BoutiqueBagIcon } from "@/components/icons/BoutiqueBagIcon";
 import { Price } from "@/components/Price";
 import { ProductCard } from "@/components/ProductCard";
 import { useStore } from "@/context/StoreContext";
@@ -906,7 +906,7 @@ export function HomeV2Client({
                   }}
                   className="btn-tactile inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-none bg-[#7CCBE0] px-7 py-3.5 text-xs font-bold tracking-[0.14em] text-ink uppercase transition-colors hover:bg-pearl sm:w-auto"
                 >
-                  <ShoppingBag className="h-4 w-4" strokeWidth={1.8} />
+                  <BoutiqueBagIcon className="h-4 w-4" strokeWidth={1.8} />
                   <span>
                     {lang === "uk" ? "Додати весь ритуал" : "Add Full Ritual"}
                   </span>

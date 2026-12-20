@@ -5,7 +5,8 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { Heart, X } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
-import { LUXURY_EASE } from "@/components/MotionPrimitives";
+import { MOTION_DURATION_SEC, MOTION_EASE } from "@/lib/motion";
+import { IconButton } from "@/components/ui";
 
 interface WishlistButtonProps {
   productId: string;
@@ -30,7 +31,7 @@ export function WishlistButton({
   activeClassName = "text-accent",
   inactiveClassName = "text-ink/75 hover:text-accent",
 }: WishlistButtonProps) {
-  const { lang, t, user, isWishlisted, toggleWishlist, openOverlay } =
+  const { lang, user, isWishlisted, toggleWishlist, openOverlay } =
     useStore();
 
   const liked = isWishlisted(productId);
@@ -131,23 +132,30 @@ export function WishlistButton({
 
   return (
     <>
-      <button
+      <IconButton
         ref={buttonRef}
-        type="button"
+        variant="ghost"
+        size="md"
         onClick={handleClick}
         aria-label={
-          liked ? t("common.removedFromWishlist") : t("common.savedToWishlist")
+          liked
+            ? lang === "uk"
+              ? "Видалити з обраного"
+              : "Remove from wishlist"
+            : lang === "uk"
+              ? "Додати в обране"
+              : "Add to wishlist"
         }
         aria-pressed={liked}
         aria-expanded={!user ? promptOpen : undefined}
-        className={`${className} ${liked ? activeClassName : inactiveClassName}`}
+        className={`hover:bg-transparent ${className} ${liked ? activeClassName : inactiveClassName}`}
       >
         <Heart
           className={iconClassName}
           strokeWidth={strokeWidth}
           fill={liked ? "currentColor" : "none"}
         />
-      </button>
+      </IconButton>
 
       {typeof document !== "undefined" &&
         createPortal(
@@ -164,21 +172,21 @@ export function WishlistButton({
                 initial={{ opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.2, ease: LUXURY_EASE }}
+                transition={{ duration: MOTION_DURATION_SEC.normal, ease: MOTION_EASE.out }}
                 style={{
                   position: "fixed",
                   top: coords.top,
                   left: coords.left,
                   width: coords.width,
                 }}
-                className="z-[90] flex items-stretch rounded-none border border-pearl/15 border-l-2 border-l-[#7CCBE0] bg-ink text-pearl shadow-[0_14px_36px_rgba(14,22,30,0.32)]"
+                className="z-[90] flex items-stretch rounded-none border border-pearl/15 border-l-2 border-l-aqua bg-ink text-pearl shadow-[0_14px_36px_rgba(14,22,30,0.32)]"
               >
                 <button
                   type="button"
                   onClick={handleOpenLogin}
                   className="flex min-w-0 flex-1 flex-col justify-center px-3.5 py-2.5 text-left transition-colors hover:bg-pearl/5"
                 >
-                  <span className="text-[10px] font-bold tracking-[0.15em] text-[#7CCBE0] uppercase">
+                  <span className="text-[10px] font-bold tracking-[0.15em] text-aqua uppercase">
                     {lang === "uk" ? "Увійти в кабінет" : "Sign in to account"}
                   </span>
                   <span className="mt-0.5 text-xs leading-snug text-pearl/90">
@@ -188,14 +196,15 @@ export function WishlistButton({
                   </span>
                 </button>
 
-                <button
-                  type="button"
+                <IconButton
+                  variant="inverse"
+                  size="sm"
+                  icon={X}
+                  iconStrokeWidth={1.8}
                   onClick={handleDismiss}
                   aria-label={lang === "uk" ? "Закрити" : "Close"}
-                  className="flex w-10 shrink-0 items-center justify-center border-l border-pearl/15 text-pearl/65 transition-colors hover:bg-pearl/5 hover:text-pearl"
-                >
-                  <X className="h-3.5 w-3.5" strokeWidth={1.8} />
-                </button>
+                  className="h-auto border-0 border-l border-pearl/15 text-pearl/65 hover:bg-pearl/5 hover:text-pearl"
+                />
               </motion.div>
             )}
           </AnimatePresence>,

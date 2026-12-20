@@ -1,6 +1,8 @@
 "use client";
 
-import { ArrowUpRight, Check, Plus, ShoppingBag } from "lucide-react";
+import { ArrowUpRight, Check, Plus } from "lucide-react";
+import { BoutiqueBagIcon } from "@/components/icons/BoutiqueBagIcon";
+import { IconButton } from "@/components/ui";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/context/StoreContext";
@@ -14,7 +16,7 @@ const CATEGORY_RITUAL_LABEL: Record<
 > = {
   face: { uk: "Ритуал обличчя", en: "Face Ritual" },
   body: { uk: "Ритуал тіла", en: "Body Ritual" },
-  hair: { uk: "Догляд за волоссям", en: "Hair Ritual" },
+  hair: { uk: "Ритуал волосся", en: "Hair Ritual" },
 };
 
 interface ProductCardProps {
@@ -28,6 +30,9 @@ interface ProductCardProps {
   heightClassName?: string;
   imageOverride?: string;
   seamlessDark?: boolean;
+  titleOverride?: string;
+  hoverSubtitle?: string;
+  hoverDescription?: string;
   index?: number;
 }
 
@@ -42,6 +47,9 @@ export function ProductCard({
   heightClassName,
   imageOverride,
   seamlessDark = false,
+  titleOverride,
+  hoverSubtitle,
+  hoverDescription,
 }: ProductCardProps) {
   const { lang, t, addProductToCart } = useStore();
   const dark = variant === "dark";
@@ -100,43 +108,43 @@ export function ProductCard({
             loading="lazy"
             decoding="async"
             draggable={false}
-            className={`h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] lg:object-center lg:group-hover:scale-[1.04] ${
-              seamlessDark ? "object-top" : ""
+            className={`sb-motion-img h-full w-full will-change-transform ${
+              seamlessDark
+                ? "object-contain object-top transition-transform duration-[var(--motion-showcase)] ease-[var(--ease-out)] lg:object-center lg:group-hover:translate-y-[4%] lg:group-hover:scale-[1.24] lg:group-has-[:focus-visible]:translate-y-[4%] lg:group-has-[:focus-visible]:scale-[1.24]"
+                : "object-cover transition-transform duration-[var(--motion-showcase)] ease-[var(--ease-out)] lg:object-center lg:group-hover:scale-[1.04]"
             }`}
           />
 
-          {/* Top subtle vignette (hidden at rest on seamlessDark; fades in on hover/focus) */}
-          <div
-            className={`pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b ${
-              seamlessDark
-                ? "from-ink/55 via-ink/20 to-transparent opacity-0 transition-opacity duration-400 lg:group-hover:opacity-100 lg:group-has-[:focus-visible]:opacity-100"
-                : "from-ink/45 via-ink/15 to-transparent transition-opacity duration-400 lg:opacity-0 lg:group-hover:opacity-100 lg:group-has-[:focus-visible]:opacity-100"
-            }`}
-          />
+          {/* Top subtle vignette (omitted on seamlessDark so white caps never turn greyish) */}
+          {!seamlessDark && (
+            <div className="sb-overlay-image-top pointer-events-none absolute inset-x-0 top-0 h-24 transition-opacity duration-[var(--motion-slow)] lg:opacity-0 lg:group-hover:opacity-100 lg:group-has-[:focus-visible]:opacity-100" />
+          )}
 
           {/* Resting short bottom scrim (omitted completely on seamlessDark so dark photos melt 100% seamlessly at rest) */}
           {!seamlessDark && (
             <div
-              className={`pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/90 via-ink/48 to-transparent ${
-                showTypeAtRest ? "h-[42%]" : "h-[36%]"
+              className={`sb-overlay-product-default pointer-events-none absolute inset-x-0 bottom-0 ${
+                showTypeAtRest ? "h-[52%]" : "h-[44%]"
               }`}
             />
           )}
 
-          {/* Expanded hover bottom scrim (appears ONLY on hover/focus when seamlessDark is true) */}
-          <div
-            className={`pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              seamlessDark
-                ? "from-ink/95 via-ink/68 to-transparent opacity-0 lg:group-hover:opacity-100 lg:group-has-[:focus-visible]:opacity-100"
-                : "from-ink/96 via-ink/72 to-transparent lg:opacity-0 lg:group-hover:opacity-100 lg:group-has-[:focus-visible]:opacity-100"
-            }`}
-          />
+          {/* Expanded hover bottom scrim (multi-stop #0F1922 curve on seamlessDark for crisp readability over white glass & dark labels) */}
+          {seamlessDark ? (
+            <div className="sb-overlay-product-seamless pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-[var(--motion-slow)] ease-[var(--ease-out)] lg:delay-[100ms] lg:group-hover:opacity-100 lg:group-has-[:focus-visible]:opacity-100" />
+          ) : (
+            <div className="sb-overlay-product-hover pointer-events-none absolute inset-x-0 bottom-0 h-[66%] transition-opacity duration-[var(--motion-slow)] ease-[var(--ease-out)] lg:opacity-0 lg:group-hover:opacity-100 lg:group-has-[:focus-visible]:opacity-100" />
+          )}
         </div>
 
-        {/* TOP ZONE: High-contrast Dark Navy Editorial Badge (+ stacked 3-line ritual meta on seamlessDark) + Bare Heart */}
+        {/* TOP ZONE: High-contrast Dark Navy Editorial Badge (ХІТ / NEW) + Bare Heart aligned on one horizontal centerline */}
         <div
-          className={`pointer-events-none relative z-20 flex items-start justify-between gap-2 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:-translate-y-3 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-has-[:focus-visible]:translate-y-0 lg:group-has-[:focus-visible]:opacity-100 ${
-            compact ? "p-4 sm:p-5" : "p-4 sm:p-5 lg:p-6"
+          className={`pointer-events-none relative z-20 flex items-center justify-between gap-2 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:-translate-y-3 lg:opacity-0 lg:delay-[100ms] lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-has-[:focus-visible]:translate-y-0 lg:group-has-[:focus-visible]:opacity-100 ${
+            seamlessDark
+              ? "p-4 sm:p-5 lg:px-6 lg:pt-3.5 lg:pb-6"
+              : compact
+                ? "p-4 sm:p-5"
+                : "p-4 sm:p-5 lg:p-6"
           }`}
         >
           <div className="flex flex-col items-start">
@@ -158,36 +166,18 @@ export function ProductCard({
               <span
                 className={`bg-ink/85 leading-none font-semibold text-pearl/90 uppercase ${
                   compact
-                    ? "px-3 py-1.5 text-[11px] tracking-[0.14em]"
-                    : "px-3.5 py-1.5 text-[12px] tracking-[0.14em]"
+                    ? "px-3 py-1.5 text-[13px] tracking-[0.12em] lg:text-[14px]"
+                    : "px-3.5 py-1.5 text-[13px] tracking-[0.12em] lg:text-[14px]"
                 }`}
               >
                 {product.variants[0]?.label[lang]}
               </span>
             ) : null}
-
-            {/* Seamless dark carousel: word-by-word vertical editorial stack directly under the badge */}
-            {seamlessDark && (
-              <div
-                className={`${product.badge ? "mt-3" : ""} flex flex-col gap-0.5 pl-0.5 text-xs leading-[1.3] font-semibold tracking-[0.16em] text-pearl uppercase [text-shadow:0_1px_6px_rgba(15,25,34,0.95),0_0_2px_rgba(15,25,34,0.85)] lg:text-[11px] lg:tracking-[0.18em]`}
-              >
-                {CATEGORY_RITUAL_LABEL[product.category][lang]
-                  .split(" ")
-                  .map((word, wordIdx) => (
-                    <span key={`${word}-${wordIdx}`}>{word}</span>
-                  ))}
-                {product.variants[0] ? (
-                  <span className="mt-0.5 text-accent">
-                    {product.variants[0].label[lang]}
-                  </span>
-                ) : null}
-              </div>
-            )}
           </div>
 
           <WishlistButton
             productId={product.id}
-            className="btn-tactile pointer-events-auto flex h-11 w-11 items-center justify-center drop-shadow-[0_1px_4px_rgba(14,22,30,0.5)] transition-colors"
+            className="btn-tactile pointer-events-auto flex h-[44px] w-[44px] items-center justify-center drop-shadow-[0_1px_4px_rgba(14,22,30,0.5)] transition-colors lg:pointer-events-none lg:group-hover:pointer-events-auto lg:group-focus-within:pointer-events-auto"
             iconClassName="h-5 w-5"
             strokeWidth={1.75}
             activeClassName="text-accent"
@@ -199,10 +189,10 @@ export function ProductCard({
         <div
           className={`pointer-events-none relative z-20 mt-auto ${
             seamlessDark
-              ? "px-4 pt-3 pb-3 [text-shadow:0_1px_8px_rgba(15,25,34,0.92),0_0_2px_rgba(15,25,34,0.8)] sm:px-5 lg:px-6 lg:pt-6 lg:pb-3"
+              ? "sb-shadow-text-on-image px-4 pt-3 pb-3 sm:px-5 lg:px-6 lg:pt-6 lg:pb-3"
               : compact
-                ? "p-4 sm:p-5"
-                : "p-4 sm:p-5 lg:p-6"
+                ? "sb-shadow-text-on-image p-4 sm:p-5"
+                : "sb-shadow-text-on-image p-4 sm:p-5 lg:p-6"
           }`}
         >
           {/* Category / Step Eyebrow (omitted on seamlessDark since it lives cleanly in the top-left 3-line stack under the badge) */}
@@ -224,17 +214,19 @@ export function ProductCard({
             <h3
               className={`block font-display leading-[1.08] text-pearl transition-colors ${
                 seamlessDark
-                  ? "line-clamp-1 font-medium tracking-[0.01em] lg:line-clamp-2"
+                  ? "line-clamp-1 font-medium tracking-[0.01em] lg:line-clamp-2 lg:text-center"
                   : "line-clamp-2 font-semibold"
               } ${
                 compact
-                  ? "text-2xl sm:text-[22px] lg:text-[24px] xl:text-[26px]"
+                  ? "sb-card-title"
                   : fillHeight
                     ? "text-2xl sm:text-2xl lg:text-[32px]"
-                    : "text-[1.45rem] sm:text-[1.65rem] lg:text-[32px]"
+                    : seamlessDark
+                      ? "text-[1.45rem] sm:text-[1.65rem] lg:text-[26px] xl:text-[28px]"
+                      : "text-[1.45rem] sm:text-[1.65rem] lg:text-[32px]"
               }`}
             >
-              {product.line ? product.line[lang] : product.name[lang]}
+              {titleOverride ?? (product.line ? product.line[lang] : product.name[lang])}
             </h3>
           ) : (
             <Link
@@ -242,70 +234,99 @@ export function ProductCard({
               draggable={false}
               className={`pointer-events-auto block font-display leading-[1.08] text-pearl transition-colors ${
                 seamlessDark
-                  ? "line-clamp-1 font-medium tracking-[0.01em] lg:line-clamp-2"
+                  ? "line-clamp-1 font-medium tracking-[0.01em] lg:line-clamp-2 lg:text-center"
                   : "line-clamp-2 font-semibold"
               } ${
                 compact
-                  ? "text-2xl sm:text-[22px] lg:text-[24px] xl:text-[26px]"
+                  ? "sb-card-title"
                   : fillHeight
                     ? "text-2xl sm:text-2xl lg:text-[32px]"
-                    : "text-[1.45rem] sm:text-[1.65rem] lg:text-[32px]"
+                    : seamlessDark
+                      ? "text-[1.45rem] sm:text-[1.65rem] lg:text-[26px] xl:text-[28px]"
+                      : "text-[1.45rem] sm:text-[1.65rem] lg:text-[32px]"
               }`}
             >
-              {product.line ? product.line[lang] : product.name[lang]}
+              {titleOverride ?? (product.line ? product.line[lang] : product.name[lang])}
             </Link>
           )}
 
           {/* Product Type & Volume (always visible at rest in catalog for instant comparison) */}
           {showTypeAtRest && (
-            <p className="mt-1 truncate text-[0.8125rem] font-medium tracking-[0.01em] text-pearl/85 sm:text-sm">
+            <p className="mt-1 truncate text-[15px] font-medium tracking-[0.01em] text-pearl/85 sm:text-[16px]">
               {product.productType[lang]}
               {product.variants[0] ? ` · ${product.variants[0].label[lang]}` : ""}
             </p>
           )}
 
-          {/* Short Tagline (on seamlessDark hidden on mobile so transparent title+price sit cleanly over reflection without covering the bottle; expands on desktop hover) */}
+          {/* Short Tagline (on seamlessDark hidden on mobile; expands on desktop hover at 150ms delay with uniform 2-line height) */}
           <div
             className={`${
               seamlessDark ? "hidden lg:grid" : "grid"
-            } grid-rows-[1fr] transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:grid-rows-[0fr] lg:opacity-0 lg:delay-75 lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100 lg:group-has-[:focus-visible]:grid-rows-[1fr] lg:group-has-[:focus-visible]:opacity-100`}
+            } grid-rows-[1fr] transition-all duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] lg:grid-rows-[0fr] lg:opacity-0 lg:delay-[150ms] lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100 lg:group-has-[:focus-visible]:grid-rows-[1fr] lg:group-has-[:focus-visible]:opacity-100`}
           >
-            <div className="overflow-hidden">
+            <div className={`overflow-hidden ${seamlessDark ? "lg:text-center" : ""}`}>
+              {hoverSubtitle && (
+                <p className="mt-1.5 text-xs font-semibold tracking-[0.14em] text-accent uppercase">
+                  {hoverSubtitle}
+                  {seamlessDark && product.variants[0]
+                    ? ` · ${product.variants[0].label[lang]}`
+                    : ""}
+                </p>
+              )}
               <p
-                className={`mt-1 mb-1 line-clamp-2 text-sm leading-snug text-pearl/85 lg:mt-1.5 lg:min-h-0 lg:leading-relaxed ${
-                  compact ? "lg:mb-6" : "lg:mb-7"
+                className={`${hoverSubtitle ? "mt-1" : "mt-1 lg:mt-1.5"} mb-1 line-clamp-2 text-sm leading-[1.38] text-pearl/88 ${
+                  seamlessDark ? "lg:mb-1 lg:min-h-[2.76em]" : compact ? "lg:mb-6 lg:min-h-0" : "lg:mb-5 lg:min-h-0"
                 }`}
               >
-                {product.shortTagline[lang]}
+                {hoverDescription ?? product.shortTagline[lang]}
               </p>
             </div>
           </div>
 
-          {/* Price (aqua at rest, transitions to white on desktop hover) + Shopping Bag */}
-          <div className="mt-1 flex items-center justify-between gap-3 lg:mt-1.5">
+          {/* Price (on seamlessDark desktop: centered at rest with extra 4px breathing room, glides to bottom-left on hover) */}
+          <div
+            className={`relative mt-1 flex items-center justify-between gap-3 transition-[margin] duration-300 ${
+              seamlessDark
+                ? "lg:mt-2.5 lg:group-hover:mt-1.5 lg:group-has-[:focus-visible]:mt-1.5"
+                : "lg:mt-1.5"
+            }`}
+          >
+            {seamlessDark && (
+              <span
+                aria-hidden="true"
+                className="hidden lg:block lg:flex-1 lg:transition-[flex-grow] lg:duration-400 lg:ease-[cubic-bezier(0.22,1,0.36,1)] lg:group-hover:grow-0 lg:group-has-[:focus-visible]:grow-0"
+              />
+            )}
             <span
               className={`leading-none font-semibold tracking-wide text-accent transition-colors duration-300 lg:group-hover:text-pearl ${
-                compact ? "text-lg lg:text-[19px]" : "text-xl lg:text-xl"
+                compact ? "sb-product-price" : "text-xl lg:text-xl"
               }`}
             >
               <Price value={product.price} lang={lang} />
             </span>
+            {seamlessDark && (
+              <span aria-hidden="true" className="hidden lg:block lg:flex-1" />
+            )}
 
-            <div className="pointer-events-auto flex items-center gap-2 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:-my-3 lg:translate-y-2 lg:opacity-0 lg:delay-75 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-has-[:focus-visible]:translate-y-0 lg:group-has-[:focus-visible]:opacity-100">
+            <div
+              className={`pointer-events-auto flex items-center gap-2 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:pointer-events-none lg:-my-3 lg:translate-y-2 lg:opacity-0 lg:delay-75 lg:group-hover:pointer-events-auto lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-focus-within:pointer-events-auto lg:group-has-[:focus-visible]:pointer-events-auto lg:group-has-[:focus-visible]:translate-y-0 lg:group-has-[:focus-visible]:opacity-100 ${
+                seamlessDark ? "lg:absolute lg:right-0" : ""
+              }`}
+            >
               <button
                 type="button"
                 onClick={handleQuickAdd}
                 aria-label={t("common.addToCart")}
-                className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center drop-shadow-[0_1px_4px_rgba(14,22,30,0.55)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-75 lg:h-11 lg:w-11 ${
+                className={`flex h-[44px] w-[44px] shrink-0 cursor-pointer items-center justify-center drop-shadow-[0_1px_4px_rgba(14,22,30,0.55)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-75 ${
                   justAdded
                     ? "scale-115 text-accent"
                     : "text-accent hover:scale-105 hover:text-pearl"
                 }`}
               >
                 {justAdded ? (
-                  <Check className="h-6 w-6" strokeWidth={2.2} />
+                  <Check className="h-[29px] w-[29px]" strokeWidth={2.2} />
                 ) : (
-                  <ShoppingBag className="h-6 w-6" strokeWidth={1.75} />
+                  <BoutiqueBagIcon className="h-[29px] w-[29px]" strokeWidth={1.75} />
                 )}
               </button>
 
@@ -352,7 +373,7 @@ export function ProductCard({
         <div className="pointer-events-none absolute inset-x-2.5 top-2.5 flex items-start justify-between gap-1.5 sm:inset-x-3 sm:top-3">
           {product.badge ? (
             <span
-              className={`rounded-full px-2.5 py-1 text-[9px] font-bold tracking-[0.14em] uppercase backdrop-blur-md sm:px-3 sm:text-[10px] ${
+              className={`rounded-full px-2.5 py-1 sb-micro font-bold tracking-[0.14em] uppercase backdrop-blur-md sm:px-3 ${
                 product.badge === "bestseller"
                   ? "bg-ink/90 text-accent"
                   : "bg-accent text-ink"
@@ -381,14 +402,15 @@ export function ProductCard({
         </div>
 
         {/* Mobile Floating + Quick-Add Circle (compact, 2-col friendly!) */}
-        <button
-          type="button"
+        <IconButton
+          variant="solid"
+          size="sm"
+          icon={Plus}
+          iconStrokeWidth={2.2}
           onClick={() => addProductToCart(product.id, 1, 0)}
           aria-label={t("common.addToCart")}
-          className="btn-tactile absolute bottom-2.5 right-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-ink text-surface shadow-lg hover:bg-accent hover:text-ink lg:hidden"
-        >
-          <Plus className="h-4 w-4" strokeWidth={2.2} />
-        </button>
+          className="absolute bottom-2.5 right-2.5 rounded-full shadow-lg lg:hidden"
+        />
 
         {/* Desktop Floating Quick-Add Bar on Hover */}
         <div className="pointer-events-none absolute inset-x-3 bottom-3 hidden translate-y-3 opacity-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0 group-hover:opacity-100 lg:block">

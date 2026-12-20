@@ -8,10 +8,10 @@ import {
   Grip,
   Home,
   MapPin,
-  ShoppingBag,
   Sparkles,
   User,
 } from "lucide-react";
+import { BoutiqueBagIcon } from "@/components/icons/BoutiqueBagIcon";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -81,7 +81,7 @@ export function MobileBottomBar() {
                   : "";
 
   const tabCls = (active: boolean) =>
-    `relative flex h-full w-full min-w-0 flex-col items-center justify-center gap-1 px-1 text-[9.5px] font-semibold tracking-[0.06em] uppercase transition-colors ${
+    `relative flex h-full w-full min-w-0 flex-col items-center justify-center gap-1 px-0.5 text-[12px] font-semibold tracking-[0.01em] uppercase transition-colors ${
       active ? "text-accent" : "text-muted hover:text-ink"
     }`;
 
@@ -189,12 +189,12 @@ export function MobileBottomBar() {
             >
               {activeKey === "cart" && activeIndicator}
               <span className="relative">
-                <ShoppingBag
+                <BoutiqueBagIcon
                   className="h-[18px] w-[18px] shrink-0"
                   strokeWidth={1.75}
                 />
                 {cartCount > 0 && (
-                  <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-none bg-[#7CCBE0] px-1 text-[9px] font-bold text-ink">
+                  <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-none bg-aqua px-1 text-[10px] font-bold text-ink">
                     {cartCount}
                   </span>
                 )}
@@ -218,7 +218,7 @@ export function MobileBottomBar() {
                 tabIndex={mode === "more" ? 0 : -1}
                 onClick={() => setMode("shop")}
                 aria-label={labels.back}
-                className="btn-tactile flex h-full w-full flex-col items-center justify-center gap-1 px-1 text-[9.5px] font-semibold tracking-[0.06em] text-ink uppercase transition-colors hover:text-accent"
+                className="btn-tactile flex h-full w-full flex-col items-center justify-center gap-1 px-0.5 text-[12px] font-semibold tracking-[0.01em] text-ink uppercase transition-colors hover:text-accent"
               >
                 <ArrowRight
                   className="h-[18px] w-[18px] shrink-0"
@@ -235,7 +235,7 @@ export function MobileBottomBar() {
                   setMode("shop");
                 }}
                 aria-label={labels.home}
-                className="btn-tactile flex h-full w-full flex-col items-center justify-center gap-1 px-1 text-[9.5px] font-semibold tracking-[0.06em] text-ink uppercase transition-colors hover:text-accent"
+                className="btn-tactile flex h-full w-full flex-col items-center justify-center gap-1 px-0.5 text-[12px] font-semibold tracking-[0.01em] text-ink uppercase transition-colors hover:text-accent"
               >
                 <Home
                   className="h-[18px] w-[18px] shrink-0"
@@ -249,7 +249,7 @@ export function MobileBottomBar() {
                 tabIndex={mode === "more" ? 0 : -1}
                 onClick={() => setMode("shop")}
                 aria-label={labels.home}
-                className="btn-tactile flex h-full w-full flex-col items-center justify-center gap-1 px-1 text-[9.5px] font-semibold tracking-[0.06em] text-accent uppercase transition-colors hover:text-ink"
+                className="btn-tactile flex h-full w-full flex-col items-center justify-center gap-1 px-0.5 text-[12px] font-semibold tracking-[0.01em] text-accent uppercase transition-colors hover:text-ink"
               >
                 <Home
                   className="h-[18px] w-[18px] shrink-0"
@@ -286,7 +286,7 @@ export function MobileBottomBar() {
               }}
               aria-label={labels.more}
               aria-expanded={mode === "more"}
-              className={`btn-tactile flex h-full w-full flex-col items-center justify-center gap-1 px-1 text-[9.5px] font-semibold tracking-[0.06em] uppercase transition-colors ${
+              className={`btn-tactile flex h-full w-full flex-col items-center justify-center gap-1 px-0.5 text-[12px] font-semibold tracking-[0.01em] uppercase transition-colors ${
                 onMoreRoute ? "text-accent" : "text-ink hover:text-accent"
               }`}
             >

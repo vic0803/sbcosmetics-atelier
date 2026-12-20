@@ -15,7 +15,7 @@ export default async function CatalogPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-[1440px] px-5 pt-32 pb-24 text-sm text-muted">
+        <div className="sb-container pt-32 pb-24 text-sm text-muted">
           Loading collection…
         </div>
       }

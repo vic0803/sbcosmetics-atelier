@@ -361,11 +361,11 @@ export function AtelierClient() {
          ================================================================ */}
       <section
         data-header-theme="parchment"
-        className="bg-parchment pt-[104px] lg:pt-[118px]"
+        className="bg-parchment sb-page-top"
       >
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+        <div className="sb-container">
           {/* Monumental single-line display headline */}
-          <h1 className="font-display text-3xl leading-[1.04] font-bold tracking-[-0.025em] text-ink uppercase sm:text-5xl lg:pb-4 lg:text-[3.25rem] xl:text-[3.75rem]">
+          <h1 className="sb-page-title font-bold text-ink uppercase lg:pb-4">
             {prefersReducedMotion ? (
               lang === "uk"
                 ? "Чесна та ботанічна косметика у Львові"
@@ -392,7 +392,7 @@ export function AtelierClient() {
                   <p className="font-display text-lg font-bold tracking-[0.04em] text-ink uppercase tabular-nums sm:text-xl">
                     {fact.value}
                   </p>
-                  <p className="mt-1 text-[11px] leading-snug text-muted">
+                  <p className="mt-1 sb-meta leading-snug text-muted">
                     {fact.label[lang]}
                   </p>
                 </div>
@@ -445,7 +445,7 @@ export function AtelierClient() {
             initial={{ clipPath: "inset(0 100% 0 0)", opacity: 0.2 }}
             animate={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
             transition={{ duration: 0.9, delay: 0.16, ease: LUXURY_EASE }}
-            className="pointer-events-none absolute inset-x-0 top-0 z-10 mx-auto hidden max-w-[1440px] grid-cols-12 items-start gap-12 px-12 pt-7 text-pearl [text-shadow:0_1px_14px_rgba(14,22,30,0.5)] lg:grid"
+            className="sb-container pointer-events-none absolute inset-x-0 top-0 z-10 hidden grid-cols-12 items-start gap-12 pt-7 text-pearl [text-shadow:0_1px_14px_rgba(14,22,30,0.5)] lg:grid"
           >
             <div className="col-span-5 grid grid-cols-3 gap-6">
               {heroFacts.map((fact) => (
@@ -470,10 +470,10 @@ export function AtelierClient() {
 
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-ink/80 via-ink/25 to-transparent sm:h-36" />
 
-          <div className="absolute inset-x-0 bottom-0 z-10 mx-auto flex max-w-[1440px] flex-col gap-3 px-5 pb-5 sm:flex-row sm:items-end sm:justify-between sm:px-8 sm:pb-7 lg:px-12 lg:pb-8">
+          <div className="sb-container absolute inset-x-0 bottom-0 z-10 flex flex-col gap-3 pb-5 sm:flex-row sm:items-end sm:justify-between sm:pb-7 lg:pb-8">
             <div className="flex items-center gap-3 text-pearl">
-              <span className="h-[1.5px] w-5 bg-[#7CCBE0]" aria-hidden="true" />
-              <span className="text-[11px] font-semibold tracking-[0.18em] text-[#7CCBE0] uppercase tabular-nums lg:text-xs">
+              <span className="h-[1.5px] w-5 bg-aqua" aria-hidden="true" />
+              <span className="sb-meta font-semibold tracking-[0.16em] text-aqua uppercase tabular-nums">
                 {ATELIER_SLIDES[activeSlide].num} / 0{ATELIER_SLIDES.length}
               </span>
               <span className="text-pearl/35" aria-hidden="true">·</span>
@@ -484,7 +484,7 @@ export function AtelierClient() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -4 }}
                   transition={{ duration: 0.3, ease: LUXURY_EASE }}
-                  className="text-[11px] font-medium tracking-[0.16em] text-pearl/92 uppercase sm:text-xs"
+                  className="sb-meta font-medium tracking-[0.14em] text-pearl/92 uppercase"
                 >
                   {ATELIER_SLIDES[activeSlide].caption[lang]}
                 </motion.span>
@@ -515,7 +515,7 @@ export function AtelierClient() {
                               ? { duration: 0 }
                               : { duration: SLIDE_DURATION_MS / 1000, ease: "linear" }
                           }
-                          className="absolute inset-0 origin-left bg-[#7CCBE0]"
+                          className="absolute inset-0 origin-left bg-aqua"
                         />
                       )}
                     </span>
@@ -534,7 +534,7 @@ export function AtelierClient() {
         data-header-theme="parchment"
         className="bg-parchment py-11 sm:py-14 lg:pt-12 lg:pb-24"
       >
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+        <div className="sb-container">
           <div className="mb-8 flex items-center justify-between gap-4 border-b border-line pb-4 sm:mb-10 lg:mb-10">
             <p className="eyebrow inline-flex items-center gap-2.5 text-accent">
               <span className="h-[1.5px] w-5 bg-accent" aria-hidden="true" />
@@ -544,7 +544,7 @@ export function AtelierClient() {
                   : "Brand Origin · From Idea to Reality"}
               </span>
             </p>
-            <span className="hidden text-[11px] font-medium tracking-[0.18em] text-muted uppercase tabular-nums sm:inline">
+            <span className="hidden sb-meta font-medium tracking-[0.16em] text-muted uppercase tabular-nums sm:inline">
               {activeOrigin.num} / 0{originChapters.length} — ORIGIN
             </span>
           </div>
@@ -556,7 +556,7 @@ export function AtelierClient() {
           >
             {/* Left Column: Headline + Interactive Auto-Cycling 01–04 Journey Milestones */}
             <div className="lg:col-span-5">
-              <h2 className="font-display text-2xl leading-[1.08] font-bold tracking-[-0.02em] text-ink uppercase sm:text-4xl lg:text-[2.6rem]">
+              <h2 className="sb-section-title font-bold text-ink uppercase">
                 {lang === "uk"
                   ? "Усе почалося з пошуку догляду, якому можна довіряти"
                   : "It Began With a Search for Skincare You Can Trust"}
@@ -578,9 +578,7 @@ export function AtelierClient() {
                         onMouseEnter={() => setActiveOriginIdx(idx)}
                         onFocus={() => setActiveOriginIdx(idx)}
                         onClick={() => setActiveOriginIdx(idx)}
-                        className={`group relative block w-full py-3.5 pl-6 text-left transition-opacity duration-300 outline-none ${
-                          isActive ? "opacity-100" : "opacity-45 hover:opacity-85"
-                        }`}
+                        className="group relative block w-full py-3.5 pl-6 text-left transition-colors duration-300 outline-none"
                       >
                         {/* Active vertical progress bar overlapping the timeline rule */}
                         {isActive && (
@@ -594,25 +592,33 @@ export function AtelierClient() {
                                 ? { duration: 0 }
                                 : { duration: ORIGIN_DURATION_MS / 1000, ease: "linear" }
                             }
-                            className="pointer-events-none absolute inset-y-0 -left-px w-[2px] origin-top bg-[#7CCBE0]"
+                            className="pointer-events-none absolute inset-y-0 -left-px w-[2px] origin-top bg-[var(--sb-aqua-light)]"
                           />
                         )}
                         <span
                           aria-hidden="true"
                           className={`absolute top-5 -left-[3.5px] h-1.5 w-1.5 rounded-none transition-colors duration-300 ${
-                            isActive ? "bg-[#7CCBE0]" : "bg-line-strong group-hover:bg-accent"
+                            isActive ? "bg-[var(--sb-aqua-light)]" : "bg-line-strong group-hover:bg-accent"
                           }`}
                         />
 
                         <div className="flex items-baseline gap-2.5">
-                          <span className="text-[11px] font-semibold tracking-[0.18em] text-accent uppercase tabular-nums">
+                          <span
+                            className={`sb-meta font-semibold tracking-[0.16em] uppercase tabular-nums transition-colors ${
+                              isActive ? "text-accent" : "text-muted group-hover:text-accent"
+                            }`}
+                          >
                             {step.num}
                           </span>
-                          <span className="font-display text-sm font-bold tracking-[0.06em] text-ink uppercase">
+                          <span
+                            className={`font-display text-sm font-bold tracking-[0.06em] uppercase transition-colors ${
+                              isActive ? "text-ink" : "text-ink-soft group-hover:text-ink"
+                            }`}
+                          >
                             {step.title[lang]}
                           </span>
                         </div>
-                        <p className="mt-1 text-xs leading-relaxed text-muted sm:text-[13px]">
+                        <p className="mt-1 sb-body-secondary text-muted">
                           {step.shortNote[lang]}
                         </p>
                       </button>
@@ -634,7 +640,7 @@ export function AtelierClient() {
                   className="max-w-[62ch]"
                 >
                   <p className="eyebrow inline-flex items-center gap-2.5 text-accent tabular-nums">
-                    <span className="h-[1.5px] w-5 bg-[#7CCBE0]" aria-hidden="true" />
+                    <span className="h-[1.5px] w-5 bg-aqua" aria-hidden="true" />
                     <span>
                       {activeOrigin.num} · {activeOrigin.title[lang]}
                     </span>
@@ -648,8 +654,8 @@ export function AtelierClient() {
                     {activeOrigin.body[lang]}
                   </p>
 
-                  <div className="mt-8 border-l-2 border-[#7CCBE0] pl-4">
-                    <p className="text-[10px] font-semibold tracking-[0.16em] text-muted uppercase">
+                  <div className="mt-8 border-l-2 border-aqua pl-4">
+                    <p className="sb-meta font-semibold tracking-[0.14em] text-muted uppercase">
                       {activeOrigin.takeaway.label[lang]}
                     </p>
                     <p className="mt-1 font-display text-sm font-bold tracking-[0.06em] text-ink uppercase">
@@ -664,13 +670,13 @@ export function AtelierClient() {
                   <p className="font-display text-sm font-bold tracking-[0.12em] text-ink uppercase">
                     Sophie Bilynska
                   </p>
-                  <p className="mt-0.5 text-[11px] tracking-[0.14em] text-muted uppercase">
+                  <p className="mt-0.5 sb-meta tracking-[0.12em] text-muted uppercase">
                     {lang === "uk"
                       ? "Засновниця та сертифікований технолог"
                       : "Founder & Certified Technologist"}
                   </p>
                 </div>
-                <span className="text-[11px] font-semibold tracking-[0.18em] text-accent uppercase tabular-nums">
+                <span className="sb-meta font-semibold tracking-[0.16em] text-accent uppercase tabular-nums">
                   LVIV · UKRAINE
                 </span>
               </div>
@@ -686,7 +692,7 @@ export function AtelierClient() {
         data-header-theme="navy"
         className="bg-ink py-11 text-pearl sm:py-20 lg:py-36"
       >
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+        <div className="sb-container">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -695,7 +701,7 @@ export function AtelierClient() {
             className="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-12"
           >
             <div className="lg:col-span-4">
-              <p className="eyebrow border-l-2 border-[#7CCBE0] pl-3 text-[#7CCBE0]">
+              <p className="eyebrow border-l-2 border-aqua pl-3 text-aqua">
                 {lang === "uk" ? "Слово засновниці" : "Founder's Note"}
               </p>
               <p className="mt-5 text-xs font-semibold tracking-[0.18em] text-pearl/70 uppercase">
@@ -724,7 +730,7 @@ export function AtelierClient() {
         data-header-theme="parchment"
         className="bg-parchment py-11 sm:py-16 lg:py-32"
       >
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+        <div className="sb-container">
           <div className="mb-10 flex flex-col justify-between gap-4 sm:mb-12 lg:mb-16 lg:flex-row lg:items-end">
             <div>
               <p className="eyebrow inline-flex items-center gap-2.5 text-accent">
@@ -735,7 +741,7 @@ export function AtelierClient() {
                     : "Laboratory Standards"}
                 </span>
               </p>
-              <h2 className="mt-3 font-display text-2xl leading-[1.08] font-bold tracking-[-0.02em] text-ink uppercase sm:text-4xl lg:text-[2.75rem]">
+              <h2 className="mt-3 sb-section-title font-bold text-ink uppercase">
                 {lang === "uk"
                   ? "Чотири принципи кожної формули"
                   : "Four Principles Behind Every Formula"}
@@ -751,7 +757,7 @@ export function AtelierClient() {
           {/* Desktop (lg+): Left sticky visual + Right interactive typographic list */}
           <div className="hidden lg:grid lg:grid-cols-12 lg:items-start lg:gap-14 xl:gap-20">
             <div className="sticky top-28 lg:col-span-5">
-              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-none bg-paper">
+              <div className="relative aspect-[4/5] max-h-[calc(100svh-140px)] w-full overflow-hidden rounded-none bg-paper">
                 <AnimatePresence initial={false}>
                   <motion.img
                     key={activePillar.image}
@@ -778,7 +784,7 @@ export function AtelierClient() {
                   {activePillar.metrics.map((m) => (
                     <span
                       key={m.value}
-                      className="text-[11px] font-semibold tracking-[0.14em] text-ink uppercase tabular-nums"
+                      className="sb-meta font-semibold tracking-[0.12em] text-ink uppercase tabular-nums"
                     >
                       {m.value}
                     </span>
@@ -808,32 +814,43 @@ export function AtelierClient() {
                   >
                     <span
                       aria-hidden="true"
-                      className={`pointer-events-none absolute inset-y-6 left-0 w-[2px] bg-[#7CCBE0] transition-opacity duration-300 ${
+                      className={`pointer-events-none absolute inset-y-6 left-0 w-[2px] bg-aqua transition-opacity duration-300 ${
                         isActive ? "opacity-100" : "opacity-0"
                       }`}
                     />
 
                     <div
                       className={`transition-all duration-300 ${
-                        isActive
-                          ? "pl-5 opacity-100"
-                          : "pl-0 opacity-45 hover:opacity-80"
+                        isActive ? "pl-5" : "pl-0"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
-                          <span className="eyebrow text-accent tabular-nums">
+                          <span
+                            className={`eyebrow tabular-nums transition-colors ${
+                              isActive ? "text-accent" : "text-muted"
+                            }`}
+                          >
                             {p.num}
                           </span>
                           <span className="h-px w-4 bg-line-strong" aria-hidden="true" />
-                          <p.icon className="h-4 w-4 text-accent" strokeWidth={1.6} />
+                          <p.icon
+                            className={`h-4 w-4 transition-colors ${
+                              isActive ? "text-accent" : "text-muted"
+                            }`}
+                            strokeWidth={1.6}
+                          />
                         </div>
-                        <span className="text-[10px] font-semibold tracking-[0.16em] text-muted uppercase">
+                        <span className="sb-meta font-semibold tracking-[0.14em] text-muted uppercase">
                           {p.tag[lang]}
                         </span>
                       </div>
 
-                      <h3 className="mt-4 font-display text-2xl leading-[1.12] font-bold tracking-[-0.015em] text-ink uppercase xl:text-[1.75rem]">
+                      <h3
+                        className={`mt-4 font-display text-2xl leading-[1.12] font-bold tracking-[-0.015em] uppercase transition-colors xl:text-[1.75rem] ${
+                          isActive ? "text-ink" : "text-ink-soft hover:text-ink"
+                        }`}
+                      >
                         {p.title[lang]}
                       </h3>
                       <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted">
@@ -919,7 +936,7 @@ export function AtelierClient() {
                             {p.metrics.map((m) => (
                               <span
                                 key={m.value}
-                                className="text-[11px] font-semibold tracking-[0.14em] text-ink uppercase tabular-nums"
+                                className="sb-meta font-semibold tracking-[0.12em] text-ink uppercase tabular-nums"
                               >
                                 <span className="text-muted">{m.label[lang]}: </span>
                                 {m.value}
@@ -944,7 +961,7 @@ export function AtelierClient() {
         data-header-theme="paper"
         className="bg-paper py-11 sm:py-16 lg:py-32"
       >
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+        <div className="sb-container">
           <div className="flex flex-col justify-between gap-6 border-b border-line pb-7 lg:flex-row lg:items-end lg:pb-10">
             <div className="max-w-2xl">
               <p className="eyebrow inline-flex items-center gap-2 text-accent">
@@ -955,7 +972,7 @@ export function AtelierClient() {
                     : "Atelier Evolution · Formula Archive"}
                 </span>
               </p>
-              <h2 className="mt-3 font-display text-2xl leading-[1.08] font-bold tracking-[-0.02em] text-ink uppercase sm:text-4xl lg:text-[2.75rem]">
+              <h2 className="mt-3 sb-section-title font-bold text-ink uppercase">
                 {lang === "uk"
                   ? "Як зростали наші формули"
                   : "How Our Formulas Evolved"}
@@ -997,7 +1014,7 @@ export function AtelierClient() {
                     {item.step}
                   </span>
                   <span
-                    className={`text-[10px] font-semibold tracking-[0.16em] uppercase ${
+                    className={`sb-meta font-semibold tracking-[0.14em] uppercase ${
                       item.archived ? "text-muted" : "text-accent"
                     }`}
                   >
@@ -1020,7 +1037,7 @@ export function AtelierClient() {
                   <div className="mt-6 grid grid-cols-2 gap-6 border-t border-line pt-4">
                     {item.highlights.map((h) => (
                       <div key={h.label.en}>
-                        <p className="text-[10px] font-semibold tracking-[0.16em] text-muted uppercase">
+                        <p className="sb-meta font-semibold tracking-[0.14em] text-muted uppercase">
                           {h.label[lang]}
                         </p>
                         <p className="mt-1 font-display text-xs font-bold tracking-[0.05em] text-ink uppercase sm:text-sm">
@@ -1056,7 +1073,7 @@ export function AtelierClient() {
         data-header-theme="parchment"
         className="border-t border-line bg-parchment py-11 sm:py-16 lg:py-28"
       >
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+        <div className="sb-container">
           <div className="grid items-end gap-8 lg:grid-cols-12 lg:gap-12">
             <div className="lg:col-span-7">
               <p className="eyebrow inline-flex items-center gap-2.5 text-accent">
@@ -1065,7 +1082,7 @@ export function AtelierClient() {
                   {lang === "uk" ? "Ваш персональний ритуал" : "Your Personal Ritual"}
                 </span>
               </p>
-              <h2 className="mt-3 font-display text-2xl leading-[1.08] font-bold tracking-[-0.02em] text-ink uppercase sm:text-4xl lg:text-[2.75rem]">
+              <h2 className="mt-3 sb-section-title font-bold text-ink uppercase">
                 {lang === "uk"
                   ? "Знайдіть формули для вашого стану шкіри"
                   : "Discover Formulas Calibrated to Your Skin"}
@@ -1075,14 +1092,14 @@ export function AtelierClient() {
             <div className="flex flex-col gap-3 sm:flex-row lg:col-span-5 lg:justify-end">
               <Link
                 href="/quiz"
-                className="btn-tactile inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-none bg-ink px-7 py-3.5 text-xs font-bold tracking-[0.16em] text-pearl uppercase hover:bg-[#7CCBE0] hover:text-ink"
+                className="btn-tactile inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-none bg-ink px-7 py-3.5 text-xs font-bold tracking-[0.16em] text-pearl uppercase hover:bg-aqua hover:text-ink"
               >
                 <Sparkles className="h-4 w-4 shrink-0" />
                 <span>{t("home.quizCta")}</span>
               </Link>
               <Link
                 href="/catalog"
-                className="btn-tactile inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-none border border-ink bg-transparent px-7 py-3.5 text-xs font-semibold tracking-[0.16em] text-ink uppercase hover:border-[#7CCBE0] hover:bg-[#7CCBE0]"
+                className="btn-tactile inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-none border border-ink bg-transparent px-7 py-3.5 text-xs font-semibold tracking-[0.16em] text-ink uppercase hover:border-aqua hover:bg-aqua"
               >
                 <span>{t("hero.ctaPrimary")}</span>
                 <ArrowRight className="h-4 w-4 shrink-0" />

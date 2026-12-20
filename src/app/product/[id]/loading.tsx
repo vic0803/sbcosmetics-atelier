@@ -4,7 +4,7 @@ export default function ProductLoading() {
       data-header-theme="parchment"
       className="min-h-[100dvh] bg-parchment pt-[124px] pb-24 lg:pt-[148px]"
     >
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+      <div className="mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-12">
         <div className="h-4 w-56 animate-pulse bg-line/60" />
         <div className="mt-4 h-px w-full bg-line" />
         <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:gap-12">

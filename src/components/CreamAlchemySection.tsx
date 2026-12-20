@@ -1,6 +1,8 @@
 "use client";
 
-import { ArrowRight, ShoppingBag } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { BoutiqueBagIcon } from "@/components/icons/BoutiqueBagIcon";
+import { Button, ButtonLink } from "@/components/ui";
 import { useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -133,7 +135,7 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
       for (let i = 0; i < CHAPTERS.length; i++) {
         const el = chapterRefs.current[i];
         if (el) {
-          el.style.opacity = i === idx ? "1" : "0.38";
+          el.style.opacity = i === idx ? "1" : "0.74";
         }
       }
       const bar = activeBarRef.current;
@@ -187,12 +189,41 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
     ) => {
       if (!el) return;
       const t = easeOutCubic(clamp01((p - start) / (end - start)));
-      el.style.opacity = String(1 - t);
+      el.style.opacity = String(Math.max(0, 1 - t * 1.35));
       el.style.transform = `translate3d(0, ${(-t * liftPx).toFixed(1)}px, 0)`;
     };
 
-    const tick = () => {
+    // Non-linear cinematic scrub curve: silky slow-motion fall + generous 8% finale hold on the finished cream jar
+    const mapDesktopScrollToVideo = (p: number): number => {
+      const stops: [number, number][] = [
+        [0.0, 0.0],
+        [0.05, 0.08], // 0–5%: jar + intro text
+        [0.27, 0.36], // 5–27%: ingredients rising
+        [0.42, 0.49], // 27–42%: full bouquet revealed
+        [0.49, 0.52], // 42–49%: cinematic mid-air pause
+        [0.71, 0.67], // 49–71%: silky slow-motion fall into the jar
+        [0.83, 0.84], // 71–83%: splash & velvety cream formation
+        [0.92, 1.0], // 83–92%: finished jar + finale settle
+      ];
+      if (p <= 0) return 0;
+      if (p >= 0.92) return 1; // 92–100%: dedicated hold on finished cream composition
+      for (let i = 1; i < stops.length; i++) {
+        const [p0, v0] = stops[i - 1];
+        const [p1, v1] = stops[i];
+        if (p <= p1) {
+          const localT = (p - p0) / (p1 - p0);
+          return v0 + (v1 - v0) * localT;
+        }
+      }
+      return 1;
+    };
+
+    let lastTickTs = 0;
+
+    const tick = (now = performance.now()) => {
       rafId = 0;
+      const dt = lastTickTs > 0 ? Math.min(0.05, Math.max(0.004, (now - lastTickTs) / 1000)) : 1 / 60;
+      lastTickTs = now;
 
       // 1. SINGLE DOM READ FIRST (prevents forced synchronous layout / thrashing on 4K & mobile)
       const sectionTop = section.getBoundingClientRect().top;
@@ -209,49 +240,49 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
         hintRef.current.style.opacity = String(Math.max(0, 1 - p * 8));
       }
 
-      // Intro lines dissolve cleanly bottom -> middle -> top:
-      // - Desktop: 54px upward float at p: 0.03 -> 0.23
-      // - Mobile: gentle 12px lift + crisp dissolve (0.04 -> 0.22) so lines melt before rising ingredients reach them
+      // Intro lines dissolve cleanly bottom -> middle -> top with gentle 14px lift so lines NEVER overlap each other
       if (isDesktop) {
-        applyLineFloatUp(introLine3Ref.current, p, 0.03, 0.13, 54);
-        applyLineFloatUp(introLine2Ref.current, p, 0.08, 0.18, 54);
-        applyLineFloatUp(introLine1Ref.current, p, 0.13, 0.23, 54);
+        applyLineFloatUp(introLine3Ref.current, p, 0.03, 0.11, 14);
+        applyLineFloatUp(introLine2Ref.current, p, 0.08, 0.16, 14);
+        applyLineFloatUp(introLine1Ref.current, p, 0.13, 0.21, 14);
       } else {
-        applyLineFloatUp(introLine3Ref.current, p, 0.04, 0.12, 12);
-        applyLineFloatUp(introLine2Ref.current, p, 0.09, 0.17, 12);
-        applyLineFloatUp(introLine1Ref.current, p, 0.14, 0.22, 12);
+        applyLineFloatUp(introLine3Ref.current, p, 0.04, 0.11, 12);
+        applyLineFloatUp(introLine2Ref.current, p, 0.09, 0.16, 12);
+        applyLineFloatUp(introLine1Ref.current, p, 0.14, 0.21, 12);
       }
 
       // Finale text choreography:
-      // - Desktop (lg+): pure opacity fade-in at top-[15%] with ZERO JS counter-translation so it exits
-      //   at native compositor 120Hz with zero jitter/jumping on 4K displays.
-      // - Mobile (< 1024px): fades in vertically (+16px -> 0) and enables CTA button clicks once visible.
+      // - Desktop (lg+): fades in smoothly at p = 0.82 -> 0.92 as cream settles, then holds 92–100%
+      // - Mobile (< 1024px): fades in vertically (+16px -> 0) and toggles inert so hidden CTAs never steal keyboard focus.
       if (finaleBlockRef.current) {
         if (isDesktop) {
-          const fadeIn = easeOutCubic(clamp01((p - 0.74) / 0.18));
+          const fadeIn = easeOutCubic(clamp01((p - 0.82) / 0.1));
           finaleBlockRef.current.style.opacity = String(fadeIn);
           finaleBlockRef.current.style.transform = "translate3d(0, 0, 0)";
+          finaleBlockRef.current.inert = false;
         } else {
           const ft = easeOutCubic(clamp01((p - 0.64) / 0.16));
+          const isVisible = ft > 0.5;
           finaleBlockRef.current.style.opacity = String(ft);
           finaleBlockRef.current.style.transform = `translate3d(0, ${((1 - ft) * 16).toFixed(1)}px, 0)`;
-          finaleBlockRef.current.style.pointerEvents =
-            ft > 0.5 ? "auto" : "none";
+          finaleBlockRef.current.style.pointerEvents = isVisible
+            ? "auto"
+            : "none";
+          finaleBlockRef.current.inert = !isVisible;
         }
       }
 
-      // Desktop-only 4-pillar indicator (zero React re-renders)
+      // Desktop-only 4-pillar indicator synced to the rebalanced cinematic phases (zero React re-renders)
       if (isDesktop) {
-        const nextChapter = p < 0.22 ? 0 : p < 0.45 ? 1 : p < 0.68 ? 2 : 3;
+        const nextChapter = p < 0.23 ? 0 : p < 0.44 ? 1 : p < 0.68 ? 2 : 3;
         applyChapterVisuals(nextChapter);
       }
 
-      // Smooth damped video scrubbing:
-      // - Desktop: completes at p = 0.96 (tiny 4% breath after finale text finishes at 0.92, then releases immediately)
-      // - Mobile: unchanged (completes at p = 0.85)
+      // Refresh-rate-normalized damped video scrubbing (feels identical on 60Hz & 120Hz displays)
       if (Number.isFinite(video.duration) && video.duration > 0) {
-        const videoEndP = isDesktop ? 0.96 : 0.85;
-        const videoP = clamp01(p / videoEndP);
+        const videoP = isDesktop
+          ? mapDesktopScrollToVideo(p)
+          : clamp01(p / 0.85);
         targetTime = videoP * Math.max(0, video.duration - 0.04);
 
         const diff = targetTime - smoothedTime;
@@ -259,7 +290,8 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
           smoothedTime = targetTime;
           seekVideo(smoothedTime);
         } else {
-          smoothedTime += diff * 0.28;
+          const alpha = 1 - Math.exp(-9.5 * dt);
+          smoothedTime += diff * alpha;
           seekVideo(smoothedTime);
           rafId = window.requestAnimationFrame(tick);
         }
@@ -316,7 +348,7 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
       {/* ==================== MOBILE-ONLY TOP EDITORIAL INTRO (BEFORE SCROLL-SCRUBBED VIDEO) ==================== */}
       <div
         data-header-theme="paper"
-        className="bg-[#F5F2EB] px-5 pt-10 pb-2 text-[#0F1922] lg:hidden"
+        className="bg-ivory px-5 pt-10 pb-2 text-ink lg:hidden"
       >
         <p className="eyebrow inline-flex items-center gap-2.5 text-accent">
           <span className="h-[1.5px] w-6 bg-accent" aria-hidden="true" />
@@ -339,7 +371,7 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
           />
         </div>
 
-        <h2 className="font-display text-[1.75rem] leading-[1.06] font-bold tracking-[-0.02em] text-[#0F1922] uppercase">
+        <h2 className="font-display text-[1.75rem] leading-[1.06] font-bold tracking-[-0.02em] text-ink uppercase">
           {lang === "uk"
             ? "Від чистих активів до шовковистого крему"
             : "From Pure Actives to Velvety Cream"}
@@ -348,10 +380,10 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
         <div className="mt-5 space-y-3.5">
           {CHAPTERS.map((ch) => (
             <div key={ch.num} className="border-l-2 border-accent pl-3.5">
-              <p className="font-display text-[1rem] leading-snug font-bold tracking-[0.05em] text-[#0F1922] uppercase">
+              <p className="font-display text-[1rem] leading-snug font-bold tracking-[0.05em] text-ink uppercase">
                 {ch.title[lang]}
               </p>
-              <p className="mt-0.5 text-[1.02rem] leading-[1.25] text-[#243445]">
+              <p className="mt-0.5 text-[1.02rem] leading-[1.25] text-ink-soft">
                 {ch.desc[lang]}
               </p>
             </div>
@@ -363,20 +395,36 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
         ref={sectionRef}
         id="formula-alchemy"
         data-header-theme="paper"
-        className={`relative bg-[#F5F2EB] text-[#0F1922] ${
+        className={`relative bg-ivory text-ink ${
           prefersReducedMotion
             ? "h-auto"
-            : "h-[210svh] lg:h-[225svh] screen-4k:h-[calc(100svh+1000px)]"
+            : "h-[210svh] lg:h-[calc(100svh-100px+clamp(1800px,225svh,2700px))]"
         }`}
       >
         <div
           ref={stickyRef}
-          className="sticky top-0 flex h-[100dvh] w-full items-end overflow-clip bg-[#F5F2EB] pt-[108px] pb-[84px] lg:top-[100px] lg:h-[calc(100svh-100px)] lg:items-center lg:pt-3 lg:pb-2.5"
+          className="sticky top-0 flex h-[100dvh] w-full items-end overflow-clip bg-ivory pt-[108px] pb-[84px] lg:top-[100px] lg:h-[calc(100svh-100px)] lg:items-center lg:py-4"
         >
-        <div className="relative z-10 mx-auto grid h-full min-h-0 w-full max-w-[1440px] grid-cols-1 lg:grid-cols-12 lg:items-start lg:gap-6 lg:px-12 screen-4k:max-w-[min(94vw,1920px)] screen-4k:gap-10">
-          {/* LEFT COLUMN (Desktop): Borderless Editorial Storytelling, Buttons Level with Travertine Base */}
-          <div className="hidden lg:col-span-6 lg:flex lg:h-[calc(100svh-122px)] lg:max-h-[860px] lg:flex-col lg:justify-between lg:pt-2 lg:pb-[calc(min(100svh-122px,860px)*0.0352)] screen-4k:col-span-5 screen-4k:max-h-none screen-4k:pt-10 screen-4k:pb-[calc((100svh-122px)*0.043)]">
-            <div>
+        <div className="cream-stage relative z-10 h-full">
+        <div className="mx-auto grid h-full min-h-0 w-full grid-cols-1 lg:grid-cols-[minmax(0,58%)_minmax(0,42%)] lg:items-center lg:gap-8 xl:grid-cols-[minmax(0,48%)_minmax(0,52%)] xl:gap-14">
+          {/* LEFT COLUMN (Desktop): Zero nested scroll; fluid typography controlled cleanly in globals.css; spatula swatch above eyebrow on >=1800x1200 */}
+          <div className="cream-tall-col hidden lg:flex lg:flex-col lg:justify-center">
+            <div className="cream-text-col">
+              {/* Tall-screen-only (>=1800x1200) flat silky cosmetic spatula smear ABOVE the eyebrow (keeps eyebrow + heading united) */}
+              <div className="cream-tall-media mb-6 w-full max-w-[460px]">
+                <img
+                  src={assetPath("/assets/products/day-cream-swatch.jpg")}
+                  alt={
+                    lang === "uk"
+                      ? "Шовковиста текстура щоденного зволожувального крему Sophie Bilynska"
+                      : "Silky texture swatch of Sophie Bilynska Daily Hydrating Cream"
+                  }
+                  loading="lazy"
+                  decoding="async"
+                  className="h-auto w-full object-contain object-left"
+                />
+              </div>
+
               <p className="eyebrow inline-flex items-center gap-2.5 text-accent">
                 <span className="h-[1.5px] w-6 bg-accent" aria-hidden="true" />
                 <span>
@@ -386,27 +434,22 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
                 </span>
               </p>
 
-              {/* Desktop editorial still-life inset seamlessly blended on #F5F2EB */}
-              <div className="mt-2.5 mb-3 flex justify-center screen-4k:mt-6 screen-4k:mb-5 screen-4k:justify-start">
-                <img
-                  src={assetPath("/assets/products/day-cream-open-wide.jpg")}
-                  alt={
-                    lang === "uk"
-                      ? "Відкритий щоденний зволожувальний крем Sophie Bilynska з алое та пшеницею"
-                      : "Open Sophie Bilynska Daily Hydrating Cream jar with aloe vera and wheat"
-                  }
-                  className="h-[28svh] max-h-[260px] w-auto object-contain screen-4k:h-[24svh] screen-4k:max-h-[340px]"
-                />
-              </div>
-
-              <h2 className="font-display text-[1.8rem] leading-[1.03] font-bold tracking-[-0.02em] text-[#0F1922] uppercase xl:text-[2.02rem] screen-4k:text-[2.95rem]">
-                {lang === "uk"
-                  ? "Від чистих активів до шовковистого крему"
-                  : "From Pure Actives to Velvety Cream"}
+              <h2 className="cream-heading mt-3 font-display font-bold tracking-[-0.02em] text-ink uppercase">
+                {lang === "uk" ? (
+                  <>
+                    <span className="block xl:whitespace-nowrap">Від чистих активів до</span>
+                    <span className="block xl:whitespace-nowrap">шовковистого крему</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="block xl:whitespace-nowrap">From Pure Actives to</span>
+                    <span className="block xl:whitespace-nowrap">Velvety Cream</span>
+                  </>
+                )}
               </h2>
 
               {/* 4 Formula Pillars — Pure GPU Sliding Accent Bar (Zero React Re-renders / Zero Layout Projection) */}
-              <div className="relative mt-4 space-y-2.5 screen-4k:mt-7 screen-4k:space-y-4">
+              <div className="cream-pillars relative">
                 <span
                   ref={activeBarRef}
                   aria-hidden="true"
@@ -418,52 +461,51 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
                     ref={(el) => {
                       chapterRefs.current[idx] = el;
                     }}
-                    style={{ opacity: idx === 0 ? 1 : 0.38 }}
+                    style={{ opacity: idx === 0 ? 1 : 0.74 }}
                     className="pl-4 transition-opacity duration-300"
                   >
-                    <p className="font-display text-[1.05rem] leading-tight font-bold tracking-[0.06em] text-[#0F1922] uppercase screen-4k:text-[1.16rem] screen-4k:leading-snug">
+                    <p className="cream-pillar-title font-display font-bold tracking-[0.06em] text-ink uppercase">
                       {ch.title[lang]}
                     </p>
-                    <p className="mt-0.5 max-w-[590px] text-[1.11rem] leading-[1.15] text-[#243445] screen-4k:text-[1.2rem] screen-4k:leading-[1.35]">
+                    <p className="cream-pillar-desc mt-1 text-ink-soft">
                       {ch.desc[lang]}
                     </p>
                   </div>
                 ))}
               </div>
-            </div>
 
-            {/* Direct CTA + Price: Always Side-by-Side on One Row, Level with the Travertine Stone Slab */}
-            <div className="flex flex-nowrap items-center gap-3 pt-4">
-              <Link
-                href={`/product/${creamId}`}
-                className="btn-tactile inline-flex min-h-[48px] shrink-0 items-center gap-2 whitespace-nowrap bg-[#0F1922] px-5 py-3 text-xs font-bold tracking-[0.14em] text-pearl uppercase transition-colors hover:bg-accent hover:text-[#0F1922] xl:px-6"
-              >
-                <span>
+              {/* Direct CTA + Price: Always Side-by-Side on One Row, Guaranteed Visible Without Nested Scroll */}
+              <div className="cream-cta-row flex flex-nowrap items-center gap-3.5">
+                <ButtonLink
+                  href={`/product/${creamId}`}
+                  variant="primary"
+                  size="md"
+                  iconRight={ArrowRight}
+                  className="shrink-0 whitespace-nowrap"
+                >
                   {lang === "uk" ? "Переглянути крем" : "Explore Cream"}
-                </span>
-                <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={2} />
-              </Link>
+                </ButtonLink>
 
-              <button
-                type="button"
-                onClick={() => {
-                  addProductToCart(creamId);
-                  openOverlay("cart");
-                }}
-                className="btn-tactile inline-flex min-h-[48px] shrink-0 items-center gap-2 whitespace-nowrap border border-[#0F1922]/35 px-5 py-3 text-xs font-bold tracking-[0.14em] text-[#0F1922] uppercase transition-colors hover:border-[#0F1922] hover:bg-[#0F1922] hover:text-pearl xl:px-6"
-              >
-                <ShoppingBag className="h-4 w-4 shrink-0" strokeWidth={1.8} />
-                <span>
+                <Button
+                  variant="secondary"
+                  size="md"
+                  iconLeft={BoutiqueBagIcon}
+                  onClick={() => {
+                    addProductToCart(creamId);
+                    openOverlay("cart");
+                  }}
+                  className="shrink-0 whitespace-nowrap"
+                >
                   {lang === "uk" ? "У кошик · " : "Add · "}
                   <Price value={creamPrice} lang={lang} />
-                </span>
-              </button>
+                </Button>
+              </div>
             </div>
           </div>
 
-          {/* RIGHT COLUMN (Desktop: Exact 3:4 Video Directly Below 100px Header, Tight Bottom Margin) & UNCROPPED BOTTOM-ANCHORED 3:4 (Mobile) */}
-          <div className="relative flex h-full min-h-0 w-full items-end justify-center lg:col-span-6 lg:items-start lg:justify-end screen-4k:col-span-7">
-            <div className="relative aspect-[3/4] max-h-full w-full max-w-[460px] bg-[#F5F2EB] lg:h-[calc(100svh-122px)] lg:max-h-[860px] lg:max-w-full lg:w-auto lg:overflow-clip screen-4k:max-h-none">
+          {/* RIGHT COLUMN (Desktop: Centered Hero 3:4 Video Stage inside the 960px max composition) & UNCROPPED BOTTOM-ANCHORED 3:4 (Mobile) */}
+          <div className="relative flex h-full min-h-0 w-full items-end justify-center lg:items-center lg:justify-center">
+            <div className="relative aspect-[3/4] max-h-full w-full max-w-[460px] bg-ivory lg:h-[calc(100%-8px)] lg:max-w-full lg:w-auto lg:overflow-clip">
               <video
                 ref={videoRef}
                 src={
@@ -485,10 +527,10 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
 
               {/* ==================== OVER-VIDEO MAGIC TEXT LAYER (CENTERED IN EMPTY UPPER ZONE ABOVE JAR) ==================== */}
               {/* 1. Opening 3 lines — dissolve bottom -> middle -> top as ingredients rise */}
-              <div className="pointer-events-none absolute inset-x-0 top-[2%] z-20 flex flex-col items-center px-5 text-center lg:top-[28%] lg:px-6 screen-4k:top-[20%] screen-4k:px-10">
+              <div className="pointer-events-none absolute inset-x-0 top-[2%] z-20 flex flex-col items-center px-5 text-center lg:top-[22%] lg:px-6 2xl:px-10">
                 <p
                   ref={introLine1Ref}
-                  className="font-display text-[2.1rem] leading-[1.05] font-bold tracking-[0.06em] text-[#0F1922] uppercase will-change-transform sm:text-4xl lg:text-[2.1rem] lg:leading-[1.12] screen-4k:text-[4.25rem] screen-4k:leading-[1.02]"
+                  className="font-display text-[2.1rem] leading-[1.05] font-bold tracking-[0.06em] text-ink uppercase will-change-transform sm:text-4xl lg:text-[clamp(2.1rem,3.6svh,4rem)] lg:leading-[1.04]"
                 >
                   {lang === "uk" ? (
                     <>
@@ -508,7 +550,7 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
                 </p>
                 <p
                   ref={introLine2Ref}
-                  className="mt-3 font-display text-[1.45rem] leading-[1.12] font-semibold tracking-[0.14em] text-accent uppercase will-change-transform sm:text-2xl lg:mt-2 lg:text-2xl lg:leading-[1.2] screen-4k:mt-4 screen-4k:text-[2.65rem] screen-4k:leading-[1.1] screen-4k:tracking-[0.12em]"
+                  className="mt-3 font-display text-[1.45rem] leading-[1.12] font-semibold tracking-[0.14em] text-accent uppercase will-change-transform sm:text-2xl lg:mt-2.5 lg:text-[clamp(1.4rem,2.3svh,2.5rem)] lg:leading-[1.12]"
                 >
                   {lang === "uk" ? (
                     <>
@@ -528,30 +570,40 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
                 </p>
                 <p
                   ref={introLine3Ref}
-                  className="mt-3.5 text-[1.05rem] font-semibold tracking-[0.22em] text-[#243445] uppercase will-change-transform sm:text-base lg:mt-2 lg:text-sm screen-4k:mt-5 screen-4k:text-[1.45rem] screen-4k:tracking-[0.26em]"
+                  className="mt-3.5 text-[1.05rem] font-semibold tracking-[0.22em] text-ink-soft uppercase will-change-transform sm:text-base lg:mt-3 lg:text-[clamp(0.92rem,1.35svh,1.4rem)] lg:tracking-[0.24em]"
                 >
                   {lang === "uk" ? "Ручна робота" : "Handcrafted"}
                 </p>
               </div>
 
               {/* 2. Finale reveal:
-                  - Desktop (lg+): pure CSS position:sticky inside the upper-sky track above the jar rim (overflow-clip allows native 120Hz GPU sticking with ZERO JS jitter on 4K!)
+                  - Desktop (lg+): pure CSS position:sticky nestled closer to the open cream jar (~40-56px above jar rim)
                   - Mobile (< 1024px): absolute positioned calmly above the jar with stacked CTA buttons */}
-              <div className="pointer-events-none absolute inset-x-0 -top-[2%] z-20 lg:top-0 lg:h-[52%] lg:pt-[15%] screen-4k:h-[50%] screen-4k:pt-[14%]">
+              <div className="pointer-events-none absolute inset-x-0 -top-[2%] z-20 lg:top-0 lg:h-[58%] lg:pt-[27%]">
                 <div
                   ref={finaleBlockRef}
                   style={{ opacity: prefersReducedMotion ? 1 : 0 }}
-                  className="pointer-events-none flex flex-col items-center px-5 text-center will-change-[opacity,transform] lg:sticky lg:top-[128px] lg:px-6 screen-4k:top-[136px] screen-4k:px-10"
+                  className="pointer-events-none flex flex-col items-center px-5 text-center will-change-[opacity,transform] lg:sticky lg:top-[22svh] lg:px-6 2xl:px-10"
                 >
-                  <span className="text-xs font-bold tracking-[0.22em] text-accent uppercase screen-4k:text-[1.15rem]">
+                  <span className="text-xs font-bold tracking-[0.22em] text-accent uppercase lg:text-[clamp(0.8rem,1.1svh,1.12rem)]">
                     {lang === "uk" ? "Формула готова" : "Signature Formula"}
                   </span>
-                  <p className="mt-3 font-display text-[1.45rem] leading-[1.3] font-bold tracking-[0.03em] text-[#0F1922] uppercase sm:text-[1.75rem] lg:mt-2 lg:text-[2.05rem] lg:leading-[1.08] screen-4k:mt-3 screen-4k:text-[3.2rem] screen-4k:leading-[1.05]">
-                    {lang === "uk"
-                      ? "Щоденний зволожувальний крем"
-                      : "Daily Hydrating Cream"}
+                  <p className="mt-3 font-display text-[1.45rem] leading-[1.3] font-bold tracking-[0.03em] text-ink uppercase sm:text-[1.75rem] lg:mt-2.5 lg:text-[clamp(1.85rem,2.7svh,2.85rem)] lg:leading-[1.06]">
+                    {lang === "uk" ? (
+                      <>
+                        Щоденний
+                        <br />
+                        зволожувальний крем
+                      </>
+                    ) : (
+                      <>
+                        Daily
+                        <br />
+                        Hydrating Cream
+                      </>
+                    )}
                   </p>
-                  <p className="mt-2.5 text-xs font-semibold tracking-[0.16em] text-[#243445] uppercase sm:text-sm lg:mt-2 screen-4k:mt-3.5 screen-4k:text-[1.3rem]">
+                  <p className="mt-2.5 text-xs font-semibold tracking-[0.16em] text-ink-soft uppercase sm:text-sm lg:mt-2.5 lg:text-[clamp(0.85rem,1.2svh,1.25rem)]">
                     {lang === "uk" ? "Оксамитовий фініш" : "Velvet Satin Finish"}
                   </p>
 
@@ -559,7 +611,7 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
                   <div className="mt-10 flex w-full max-w-[272px] flex-col gap-5 lg:hidden">
                     <Link
                       href={`/product/${creamId}`}
-                      className="btn-tactile inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap bg-[#0F1922] px-5 py-3 text-xs font-bold tracking-[0.14em] text-pearl uppercase transition-colors hover:bg-accent hover:text-[#0F1922]"
+                      className="btn-tactile inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap bg-ink px-5 py-3 text-xs font-bold tracking-[0.14em] text-pearl uppercase transition-colors hover:bg-accent hover:text-ink"
                     >
                       <span>
                         {lang === "uk" ? "Переглянути крем" : "Explore Cream"}
@@ -573,9 +625,9 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
                         addProductToCart(creamId);
                         openOverlay("cart");
                       }}
-                      className="btn-tactile inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap border border-[#0F1922]/35 bg-[#F5F2EB]/95 px-5 py-3 text-xs font-bold tracking-[0.14em] text-[#0F1922] uppercase transition-colors hover:border-[#0F1922] hover:bg-[#0F1922] hover:text-pearl"
+                      className="btn-tactile inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap border border-ink/35 bg-ivory/95 px-5 py-3 text-xs font-bold tracking-[0.14em] text-ink uppercase transition-colors hover:border-ink hover:bg-ink hover:text-pearl"
                     >
-                      <ShoppingBag
+                      <BoutiqueBagIcon
                         className="h-4 w-4 shrink-0"
                         strokeWidth={1.8}
                       />
@@ -592,13 +644,14 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
               {!prefersReducedMotion && (
                 <span
                   ref={hintRef}
-                  className="pointer-events-none absolute bottom-3 left-1/2 z-20 hidden -translate-x-1/2 text-[11px] font-semibold tracking-[0.22em] text-[#0F1922]/70 uppercase lg:block"
+                  className="pointer-events-none absolute bottom-3 left-1/2 z-20 hidden -translate-x-1/2 text-[11px] font-semibold tracking-[0.22em] text-ink/70 uppercase lg:block"
                 >
                   {lang === "uk" ? "Гортайте вниз ↓" : "Scroll to explore ↓"}
                 </span>
               )}
             </div>
           </div>
+        </div>
         </div>
 
         {/* Full-width bottom mineral-aqua progress hairline */}

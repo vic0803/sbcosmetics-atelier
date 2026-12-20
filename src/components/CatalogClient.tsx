@@ -26,6 +26,8 @@ import { assetPath } from "@/lib/assets";
 import type { Lang } from "@/lib/format";
 import { Price } from "./Price";
 import { ReleaseNewsletterSheet } from "./ReleaseNewsletterSheet";
+import { Badge, Button } from "./ui";
+import { useRovingTabs } from "@/hooks/useRovingTabs";
 
 type FilterKind = "all" | Category | "sets";
 type CatalogSlide<T> = T | { id: string; kind: "coming-soon"; variant: FilterKind };
@@ -105,11 +107,11 @@ function MobileCatalogCarousel<T>({
 
   const isOnComingSoon = activeIdx >= realCount;
   const counterNode = isOnComingSoon ? (
-    <span className="text-[10.5px] font-bold tracking-[0.14em] text-accent uppercase">
+    <span className="sb-meta font-bold tracking-[0.14em] text-accent uppercase">
       {soonLabel}
     </span>
   ) : (
-    <span className="text-[11px] font-bold tracking-[0.14em] text-muted tabular-nums">
+    <span className="sb-meta font-bold tracking-[0.14em] text-muted tabular-nums">
       <span className="text-ink">{activeIdx + 1}</span> / {realCount}
     </span>
   );
@@ -193,7 +195,7 @@ function EditorialBundleCard({
   onAdd: () => void;
 }) {
   return (
-    <article className="group relative flex aspect-[4/5] w-full flex-col justify-between overflow-hidden rounded-none border-0 bg-espresso md:aspect-[3/4]">
+    <article className="group relative flex aspect-[4/5] min-h-[380px] w-full flex-col justify-between overflow-hidden rounded-none border-0 bg-espresso md:aspect-[3/4] md:min-h-[400px]">
       <img
         src={bundle.image}
         alt={bundle.name[lang]}
@@ -208,22 +210,20 @@ function EditorialBundleCard({
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[64%] bg-gradient-to-t from-ink/96 via-ink/74 to-transparent transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:opacity-0 lg:group-hover:opacity-100" />
 
       <div className="relative z-10 flex items-center justify-between p-4 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] sm:p-5 lg:-translate-y-3 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100">
-        <span className="border-l-2 border-accent bg-ink/95 px-3 py-1.5 text-[11px] leading-none font-bold tracking-[0.16em] text-accent uppercase sm:text-[12px]">
-          {bundle.badge[lang]}
-        </span>
+        <Badge variant="hit">{bundle.badge[lang]}</Badge>
       </div>
 
       <div className="relative z-10 mt-auto p-4 sm:p-5">
-        <h2 className="line-clamp-2 font-display text-2xl leading-[1.08] font-semibold text-pearl lg:text-[26px]">
+        <h2 className="line-clamp-2 sb-card-title leading-[1.08] font-semibold text-pearl">
           {bundle.name[lang]}
         </h2>
 
         <div className="grid grid-rows-[1fr] transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:grid-rows-[0fr] lg:opacity-0 lg:delay-75 lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100">
           <div className="overflow-hidden">
-            <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed font-medium text-accent/95 lg:text-[13px]">
+            <p className="mt-1.5 line-clamp-2 sb-body-secondary font-medium text-accent/95">
               {bundle.subtitle[lang]}
             </p>
-            <p className="mt-1 mb-2 line-clamp-2 text-xs leading-relaxed text-pearl/78 lg:mb-6 lg:text-[13px]">
+            <p className="mt-1 mb-2 line-clamp-2 sb-body-secondary text-pearl/78 lg:mb-6">
               {bundle.description[lang]}
             </p>
           </div>
@@ -349,7 +349,7 @@ function ComingSoonTile({
   const opensNewsletter = variant !== "sets" && Boolean(onFollowRelease);
 
   return (
-    <article className="group relative flex aspect-[4/5] w-full flex-col justify-between overflow-hidden rounded-none border-0 bg-espresso md:aspect-[3/4]">
+    <article className="group relative flex aspect-[4/5] min-h-[380px] w-full flex-col justify-between overflow-hidden rounded-none border-0 bg-espresso md:aspect-[3/4] md:min-h-[400px]">
       <img
         src={assetPath("/assets/editorial/campaign-atelier.jpg")}
         alt={
@@ -365,22 +365,22 @@ function ComingSoonTile({
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-espresso via-ink/75 to-ink/55" />
 
       <div className="relative z-10 flex items-center justify-between p-4 sm:p-5">
-        <span className="border-l-2 border-accent bg-ink/95 px-3 py-1.5 text-[11px] leading-none font-bold tracking-[0.16em] text-accent uppercase sm:text-[12px]">
-          Coming Soon
-        </span>
+        <Badge variant="comingSoon">
+          {lang === "uk" ? "Незабаром" : "Coming Soon"}
+        </Badge>
         <Sparkles className="h-4 w-4 text-accent/80" strokeWidth={1.75} />
       </div>
 
       <div className="relative z-10 mt-auto p-4 sm:p-5">
-        <p className="mb-1.5 text-[11px] font-semibold tracking-[0.16em] text-accent uppercase lg:text-xs">
+        <p className="mb-1.5 sb-meta font-semibold tracking-[0.14em] text-accent uppercase">
           {copy.eyebrow[lang]}
         </p>
 
-        <h2 className="font-display text-2xl leading-[1.08] font-semibold text-pearl sm:text-[22px] lg:text-[24px] xl:text-[26px]">
+        <h2 className="sb-card-title leading-[1.08] font-semibold text-pearl">
           {copy.title[lang]}
         </h2>
 
-        <p className="mt-2 mb-5 text-[0.8125rem] leading-relaxed text-pearl/80 lg:text-sm">
+        <p className="mt-2 mb-5 sb-body-secondary text-pearl/80">
           {copy.description[lang]}
         </p>
 
@@ -391,7 +391,7 @@ function ComingSoonTile({
             aria-label={copy.cta[lang]}
             className="group/cta flex w-full items-center justify-between gap-3 border-t border-pearl/12 pt-3.5 text-left"
           >
-            <span className="text-xs font-semibold tracking-[0.14em] text-accent uppercase transition-colors group-hover/cta:text-pearl">
+            <span className="sb-button-text font-semibold tracking-[0.12em] text-accent uppercase transition-colors group-hover/cta:text-pearl">
               {copy.cta[lang]}
             </span>
 
@@ -405,7 +405,7 @@ function ComingSoonTile({
             aria-label={copy.ariaLabel[lang]}
             className="group/cta flex w-full items-center justify-between gap-3 border-t border-pearl/12 pt-3.5"
           >
-            <span className="text-[11px] font-semibold tracking-[0.14em] text-accent uppercase transition-colors group-hover/cta:text-pearl">
+            <span className="sb-button-text font-semibold tracking-[0.12em] text-accent uppercase transition-colors group-hover/cta:text-pearl">
               {copy.cta[lang]}
             </span>
 
@@ -567,6 +567,20 @@ export function CatalogClient({
     { key: "sets", label: t("common.sets"), count: BUNDLES.length },
   ];
 
+  const filterKeys = filters.map((f) => f.key);
+  const mobileFilterTabs = useRovingTabs({
+    keys: filterKeys,
+    activeKey: activeFilter,
+    onSelect: setFilter,
+    idPrefix: "catalog-mobile-filter",
+  });
+  const desktopFilterTabs = useRovingTabs({
+    keys: filterKeys,
+    activeKey: activeFilter,
+    onSelect: setFilter,
+    idPrefix: "catalog-desktop-filter",
+  });
+
   const renderMobileProductSlide = (item: CatalogSlide<Product>, idx: number) =>
     "kind" in item ? (
       <ComingSoonTile
@@ -602,8 +616,8 @@ export function CatalogClient({
     );
 
   return (
-    <div data-header-theme="parchment" className="bg-parchment pt-[104px] pb-8 lg:pt-[124px] lg:pb-20">
-      <section className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+    <div data-header-theme="parchment" className="bg-parchment sb-page-top pb-8 lg:pb-20">
+      <section className="sb-container">
         {/* Compact Editorial Headline + Subtitle stacked on left; Quiz CTA flush right on desktop */}
         <div className="flex flex-col gap-2.5 pb-3 sm:pb-4 md:flex-row md:items-end md:justify-between md:gap-8 md:pb-5">
           <div className="min-w-0">
@@ -670,17 +684,16 @@ export function CatalogClient({
                 <div key={f.key} className="flex shrink-0 justify-center">
                   <button
                     type="button"
-                    role="tab"
-                    aria-selected={active}
+                    {...mobileFilterTabs.getTabProps(f.key)}
                     onClick={() => setFilter(f.key)}
-                    className={`relative inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-1 text-xs font-bold tracking-[0.12em] uppercase transition-colors ${
-                      active ? "text-ink" : "text-ink-soft/60 hover:text-ink"
+                    className={`relative inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-1 text-xs tracking-[0.12em] uppercase transition-colors ${
+                      active ? "font-bold text-ink" : "font-medium text-ink-soft hover:text-ink"
                     }`}
                   >
                     <span>{f.label}</span>
                     <span
                       className={`text-[11px] font-semibold tabular-nums transition-colors ${
-                        active ? "text-accent" : "text-muted/75"
+                        active ? "text-accent" : "text-muted"
                       }`}
                     >
                       {f.count}
@@ -818,23 +831,22 @@ export function CatalogClient({
                   <button
                     key={f.key}
                     type="button"
-                    role="tab"
-                    aria-selected={active}
+                    {...desktopFilterTabs.getTabProps(f.key)}
                     onClick={() => setFilter(f.key)}
                     className={`group/cat relative flex items-center justify-between py-2.5 text-left transition-colors duration-200 ${
                       active
-                        ? "text-ink"
-                        : "text-ink-soft/55 hover:text-ink"
+                        ? "font-bold text-ink"
+                        : "font-medium text-ink-soft hover:text-ink"
                     }`}
                   >
-                    <span className="text-sm font-bold tracking-[0.12em] uppercase">
+                    <span className="text-sm tracking-[0.12em] uppercase">
                       {f.label}
                     </span>
                     <span
                       className={`text-xs font-semibold tabular-nums transition-colors ${
                         active
                           ? "text-accent"
-                          : "text-muted/70 group-hover/cat:text-ink/70"
+                          : "text-muted group-hover/cat:text-ink"
                       }`}
                     >
                       {f.count}
@@ -871,7 +883,7 @@ export function CatalogClient({
             className="min-w-0"
           >
             {activeFilter === "sets" ? (
-              <div className="grid grid-cols-2 gap-5 lg:grid-cols-3 lg:gap-5 xl:gap-6">
+              <div className="grid grid-cols-2 gap-[var(--sb-grid-gap)] xl:grid-cols-3">
                 {BUNDLES.map((bundle) => (
                   <EditorialBundleCard
                     key={bundle.id}
@@ -893,16 +905,17 @@ export function CatalogClient({
                 <p className="font-display text-2xl font-bold text-ink">
                   {t("catalog.empty")}
                 </p>
-                <button
-                  type="button"
+                <Button
+                  variant="primary"
+                  size="md"
                   onClick={() => setFilter("all")}
-                  className="btn-tactile mt-5 inline-flex min-h-[46px] items-center justify-center rounded-none bg-ink px-7 py-3 text-xs font-bold tracking-[0.16em] text-surface uppercase hover:bg-accent hover:text-ink"
+                  className="mt-5"
                 >
                   {t("catalog.reset")}
-                </button>
+                </Button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-5 lg:grid-cols-3 lg:gap-5 xl:gap-6">
+              <div className="grid grid-cols-2 gap-[var(--sb-grid-gap)] xl:grid-cols-3">
                 {filteredProducts.map((product, idx) => (
                   <ProductCard
                     key={product.id}
@@ -911,7 +924,7 @@ export function CatalogClient({
                     density="compact"
                     showTypeAtRest
                     wholeCardLink
-                    heightClassName="aspect-[3/4]"
+                    heightClassName="aspect-[3/4] min-h-[380px] lg:min-h-[400px]"
                     index={idx}
                   />
                 ))}

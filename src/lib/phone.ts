@@ -63,8 +63,21 @@ export function normalizeUaPhoneE164(raw: string): string {
 }
 
 /**
+ * Validates strictly Ukrainian mobile numbers (+380 + valid 2-digit UA operator code + 7 digits).
+ * Rejects non-Ukrainian international numbers (required for Nova Poshta Ukraine recipients).
+ */
+export function isStrictUaMobilePhone(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed) return false;
+  const parsed = parsePhoneNumberFromString(trimmed, "UA");
+  if (!parsed || parsed.country !== "UA") return false;
+  const nat = parsed.nationalNumber;
+  return nat.length === 9 && UA_MOBILE_PREFIXES.has(nat.slice(0, 2));
+}
+
+/**
  * Validates Ukrainian mobile numbers strictly (operator code check) and
- * international numbers via libphonenumber-js.
+ * international numbers via libphonenumber-js (for contact/inquiry forms).
  */
 export function isValidUaPhone(raw: string): boolean {
   const trimmed = raw.trim();
@@ -77,3 +90,5 @@ export function isValidUaPhone(raw: string): boolean {
   }
   return isValidPhoneNumber(parsed.number);
 }
+
+export const isValidInternationalPhone = isValidUaPhone;

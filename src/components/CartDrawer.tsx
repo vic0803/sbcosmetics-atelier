@@ -15,6 +15,7 @@ import {
 import { formatPrice, type Lang } from "@/lib/format";
 import { Price } from "./Price";
 import { SlideSheet } from "./SlideSheet";
+import { Button, ButtonLink, IconButton } from "./ui";
 
 function formatItemCount(count: number, lang: Lang): string {
   if (lang === "en") {
@@ -193,14 +194,17 @@ export function CartDrawer() {
               </div>
             </div>
 
-            <Link
+            <ButtonLink
               href="/checkout"
               onClick={closeOverlay}
-              className="btn-tactile mt-4 flex min-h-[54px] w-full items-center justify-center gap-3 rounded-none bg-[#7CCBE0] px-6 py-4 text-xs font-bold tracking-[0.14em] text-ink uppercase hover:bg-ink hover:text-pearl"
+              variant="accent"
+              size="lg"
+              fullWidth
+              iconRight={ArrowRight}
+              className="mt-4"
             >
-              <span>{t("cart.checkout")}</span>
-              <ArrowRight className="h-4 w-4" strokeWidth={1.8} />
-            </Link>
+              {t("cart.checkout")}
+            </ButtonLink>
           </div>
         ) : undefined
       }
@@ -225,28 +229,32 @@ export function CartDrawer() {
             </p>
 
             <div className="mt-6 flex flex-col gap-2.5">
-              <Link
+              <ButtonLink
                 href="/catalog"
                 onClick={closeOverlay}
-                className="btn-tactile flex min-h-[50px] w-full items-center justify-center gap-2 rounded-none bg-[#7CCBE0] px-5 py-3.5 text-xs font-bold tracking-[0.14em] text-ink uppercase hover:bg-ink hover:text-pearl"
+                variant="accent"
+                size="lg"
+                fullWidth
+                iconRight={ArrowRight}
               >
-                <span>{t("hero.ctaPrimary")}</span>
-                <ArrowRight className="h-4 w-4" strokeWidth={1.8} />
-              </Link>
-              <Link
+                {t("hero.ctaPrimary")}
+              </ButtonLink>
+              <ButtonLink
                 href="/quiz"
                 onClick={closeOverlay}
-                className="btn-tactile flex min-h-[46px] w-full items-center justify-center rounded-none border border-parchment-line px-5 py-3 text-xs font-semibold tracking-[0.14em] text-ink uppercase hover:border-ink"
+                variant="secondary"
+                size="md"
+                fullWidth
               >
                 {t("hero.ctaSecondary")}
-              </Link>
+              </ButtonLink>
             </div>
           </div>
 
           {/* 2 Signature Bestsellers for quick-add */}
           {emptyBestsellers.length > 0 && (
             <div className="mt-8 border-t border-parchment-line pt-6">
-              <p className="text-[10px] font-semibold tracking-[0.18em] text-muted uppercase">
+              <p className="sb-meta font-semibold tracking-[0.16em] text-muted uppercase">
                 {t("cart.emptyBestsellers")}
               </p>
               <ul className="mt-4 divide-y divide-parchment-line">
@@ -287,7 +295,7 @@ export function CartDrawer() {
                       <button
                         type="button"
                         onClick={() => addProductToCart(prod.id, 1, 0)}
-                        className="btn-tactile shrink-0 rounded-none border border-parchment-line px-3.5 py-2 text-[11px] font-semibold tracking-[0.14em] text-ink uppercase hover:border-ink hover:bg-ink hover:text-pearl"
+                        className="btn-tactile shrink-0 rounded-none border border-parchment-line px-3.5 py-2 sb-meta font-semibold tracking-[0.12em] text-ink uppercase hover:border-ink hover:bg-ink hover:text-pearl"
                       >
                         + {t("common.quickAdd")}
                       </button>
@@ -380,24 +388,25 @@ export function CartDrawer() {
                     <div className="flex min-w-0 flex-1 flex-col">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <span className="text-[10px] font-semibold tracking-[0.16em] text-accent uppercase">
+                          <span className="sb-meta font-semibold tracking-[0.14em] text-accent uppercase">
                             {bundle.badge[lang]}
                           </span>
                           <p className="mt-0.5 font-display text-base leading-snug font-bold tracking-[-0.01em] text-ink">
                             {bundle.name[lang]}
                           </p>
-                          <p className="mt-0.5 line-clamp-1 text-xs text-muted">
+                          <p className="mt-0.5 line-clamp-1 text-[15px] text-muted">
                             {bundle.subtitle[lang]}
                           </p>
                         </div>
-                        <button
-                          type="button"
+                        <IconButton
+                          variant="ghost"
+                          size="md"
+                          icon={X}
+                          iconStrokeWidth={1.7}
                           onClick={() => removeCartItem("bundle", bundle.id, 0)}
                           aria-label={t("cart.removeItem")}
-                          className="-mr-2.5 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-none text-muted/70 transition-colors hover:text-ink"
-                        >
-                          <X className="h-4 w-4" strokeWidth={1.7} />
-                        </button>
+                          className="-mr-2.5 -mt-2 text-muted/70"
+                        />
                       </div>
 
                       <div className="mt-auto flex items-end justify-between gap-3 pt-4">
@@ -429,12 +438,12 @@ export function CartDrawer() {
 
                         <div className="text-right">
                           {item.qty > 1 && (
-                            <p className="text-[11px] text-muted tabular-nums">
+                            <p className="text-[14px] text-muted tabular-nums">
                               <Price value={bundle.bundlePrice} lang={lang} /> /{" "}
                               {t("cart.perUnit")}
                             </p>
                           )}
-                          <p className="text-sm font-semibold text-ink tabular-nums">
+                          <p className="text-[17px] font-semibold text-ink tabular-nums sm:text-[18px]">
                             <Price value={bundle.bundlePrice * item.qty} lang={lang} />
                           </p>
                         </div>
@@ -489,13 +498,16 @@ export function CartDrawer() {
                             ? product.line[lang]
                             : product.name[lang]}
                         </Link>
-                        <p className="mt-0.5 truncate text-xs text-muted">
+                        <p className="mt-0.5 truncate text-[15px] text-muted">
                           {product.productType[lang]}
                           {variant ? ` · ${variant.label[lang]}` : ""}
                         </p>
                       </div>
-                      <button
-                        type="button"
+                      <IconButton
+                        variant="ghost"
+                        size="md"
+                        icon={X}
+                        iconStrokeWidth={1.7}
                         onClick={() =>
                           removeCartItem(
                             "product",
@@ -504,10 +516,8 @@ export function CartDrawer() {
                           )
                         }
                         aria-label={t("cart.removeItem")}
-                        className="-mr-2.5 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-none text-muted/70 transition-colors hover:text-ink"
-                      >
-                        <X className="h-4 w-4" strokeWidth={1.7} />
-                      </button>
+                        className="-mr-2.5 -mt-2 text-muted/70"
+                      />
                     </div>
 
                     <div className="mt-auto flex items-end justify-between gap-3 pt-4">
@@ -549,11 +559,11 @@ export function CartDrawer() {
 
                       <div className="text-right">
                         {item.qty > 1 && (
-                          <p className="text-[11px] text-muted tabular-nums">
+                          <p className="text-[14px] text-muted tabular-nums">
                             <Price value={unitPrice} lang={lang} /> / {t("cart.perUnit")}
                           </p>
                         )}
-                        <p className="text-sm font-semibold text-ink tabular-nums">
+                        <p className="text-[17px] font-semibold text-ink tabular-nums sm:text-[18px]">
                           <Price value={unitPrice * item.qty} lang={lang} />
                         </p>
                       </div>
@@ -622,14 +632,16 @@ export function CartDrawer() {
                             }}
                             aria-label={t("cart.promoPlaceholder")}
                             placeholder={t("cart.promoPlaceholder")}
-                            className="min-w-0 flex-1 rounded-none border border-parchment-line bg-transparent px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-ink"
+                            className="min-w-0 flex-1 rounded-none border border-[var(--sb-border-control)] bg-transparent px-3.5 py-2.5 text-sm text-ink placeholder:text-[var(--sb-text-placeholder)] focus:border-[var(--sb-focus-ring)]"
                           />
-                          <button
+                          <Button
                             type="submit"
-                            className="btn-tactile shrink-0 rounded-none border border-ink px-4 py-2.5 text-[11px] font-semibold tracking-[0.14em] text-ink uppercase hover:bg-ink hover:text-pearl"
+                            variant="secondary"
+                            size="sm"
+                            className="shrink-0"
                           >
                             {t("cart.promoApply")}
-                          </button>
+                          </Button>
                         </form>
                         {promoError && (
                           <p className="mt-2 text-xs text-muted">
@@ -647,7 +659,7 @@ export function CartDrawer() {
           {/* Editorial Ritual Upsell — No Box */}
           {upsellProduct && (
             <div className="border-t border-parchment-line pt-5">
-              <p className="text-[10px] font-semibold tracking-[0.18em] text-muted uppercase">
+              <p className="sb-meta font-semibold tracking-[0.16em] text-muted uppercase">
                 {t("cart.upsellTitle")}
               </p>
               <div className="mt-3.5 flex items-center gap-3.5">
@@ -682,7 +694,7 @@ export function CartDrawer() {
                 <button
                   type="button"
                   onClick={() => addProductToCart(upsellProduct.id, 1, 0)}
-                  className="btn-tactile shrink-0 rounded-none border border-parchment-line px-3.5 py-2 text-[11px] font-semibold tracking-[0.14em] text-ink uppercase hover:border-ink hover:bg-ink hover:text-pearl"
+                  className="btn-tactile shrink-0 rounded-none border border-parchment-line px-3.5 py-2 sb-meta font-semibold tracking-[0.12em] text-ink uppercase hover:border-ink hover:bg-ink hover:text-pearl"
                 >
                   + {t("common.quickAdd")}
                 </button>

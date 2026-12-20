@@ -16,7 +16,14 @@ import { getNovaPoshtaMode } from "@/lib/nova-poshta";
 import { autoCreateShipmentAndNotify } from "@/lib/order-automation";
 import { createOrderTrackingToken } from "@/lib/order-token";
 import { processPendingOutboxEvents } from "@/lib/outbox-processor";
-import { isValidUaPhone, normalizeUaPhoneE164 } from "@/lib/phone";
+import { isStrictUaMobilePhone, normalizeUaPhoneE164 } from "@/lib/phone";
+import {
+  emailFieldSchema,
+  extractFieldErrors,
+  uaPhoneFieldSchema,
+  ukFirstNameSchema,
+  ukLastNameSchema,
+} from "@/lib/validation";
 import { prisma } from "@/lib/prisma";
 import {
   getGuestToken,
@@ -27,10 +34,10 @@ import {
 
 const createOrderSchema = z.object({
   idempotencyKey: z.string().trim().min(6).max(128),
-  firstName: z.string().trim().min(1).max(80),
-  lastName: z.string().trim().min(1).max(80),
-  email: z.string().trim().email().max(160),
-  phone: z.string().trim().min(7).max(40),
+  firstName: ukFirstNameSchema,
+  lastName: ukLastNameSchema,
+  email: emailFieldSchema,
+  phone: uaPhoneFieldSchema,
   deliveryType: z.enum(["branch", "locker", "courier"]).default("branch"),
   city: z.string().trim().min(1).max(120),
   cityRef: z.string().trim().max(64).optional().nullable(),
@@ -73,7 +80,11 @@ export async function POST(request: Request) {
   const parsed = createOrderSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "VALIDATION_ERROR", details: parsed.error.flatten() },
+      {
+        error: "VALIDATION_ERROR",
+        fieldErrors: extractFieldErrors(parsed.error),
+        details: parsed.error.flatten(),
+      },
       { status: 400 }
     );
   }
@@ -83,11 +94,11 @@ export async function POST(request: Request) {
     phone: normalizeUaPhoneE164(parsed.data.phone),
   };
 
-  if (!isValidUaPhone(data.phone)) {
+  if (!isStrictUaMobilePhone(data.phone)) {
     return NextResponse.json(
       {
-        error: "INVALID_DELIVERY",
-        message: "Вкажіть коректний український мобільний номер (напр. +380 63 123 45 67)",
+        error: "VALIDATION_ERROR",
+        fieldErrors: { phone: "phone.uaInvalid" },
       },
       { status: 400 }
     );
@@ -97,43 +108,42 @@ export async function POST(request: Request) {
   if (getNovaPoshtaMode() === "live") {
     if (!data.cityRef?.trim()) {
       return NextResponse.json(
-        { error: "INVALID_DELIVERY", message: "Оберіть місто зі списку Нової Пошти" },
+        { error: "VALIDATION_ERROR", fieldErrors: { city: "city.required" } },
         { status: 400 }
       );
     }
     if (data.deliveryType === "courier") {
       if (!data.streetRef?.trim()) {
         return NextResponse.json(
-          { error: "INVALID_DELIVERY", message: "Оберіть вулицю зі списку Нової Пошти" },
+          { error: "VALIDATION_ERROR", fieldErrors: { street: "street.required" } },
           { status: 400 }
         );
       }
-      if (!data.buildingNumber?.trim() || !isValidBuildingNumber(data.buildingNumber)) {
+      if (!data.buildingNumber?.trim()) {
         return NextResponse.json(
-          {
-            error: "INVALID_DELIVERY",
-            message: "Номер будинку має починатися з цифри (напр. 15, 6а, 12/2)",
-          },
+          { error: "VALIDATION_ERROR", fieldErrors: { building: "building.required" } },
+          { status: 400 }
+        );
+      }
+      if (!isValidBuildingNumber(data.buildingNumber)) {
+        return NextResponse.json(
+          { error: "VALIDATION_ERROR", fieldErrors: { building: "building.invalid" } },
           { status: 400 }
         );
       }
       if (data.flat?.trim() && !isValidFlatNumber(data.flat)) {
         return NextResponse.json(
-          {
-            error: "INVALID_DELIVERY",
-            message: "Номер квартири має починатися з цифри (напр. 4, 1а)",
-          },
+          { error: "VALIDATION_ERROR", fieldErrors: { flat: "flat.invalid" } },
           { status: 400 }
         );
       }
     } else if (!data.branchRef?.trim()) {
       return NextResponse.json(
         {
-          error: "INVALID_DELIVERY",
-          message:
-            data.deliveryType === "locker"
-              ? "Оберіть поштомат зі списку Нової Пошти"
-              : "Оберіть відділення зі списку Нової Пошти",
+          error: "VALIDATION_ERROR",
+          fieldErrors: {
+            branch: data.deliveryType === "locker" ? "locker.required" : "branch.required",
+          },
         },
         { status: 400 }
       );

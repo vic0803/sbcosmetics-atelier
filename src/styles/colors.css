@@ -1,0 +1,131 @@
+/* ============================================================================
+ * Sophie Bilynska Cosmetics — 3-Tier Color & Contrast Token System
+ *
+ * Single source of truth for the entire storefront palette.
+ * Level 1: Physical Brand Palette (--sb-*)
+ * Level 2: Semantic Surface, Text, Control & Focus Tokens (WCAG 2.2 AA)
+ *          explicitly switched via [data-theme="dark"] / [data-theme="light"]
+ * Level 3: Standardized Image Overlays & Text Shadows
+ * ============================================================================ */
+
+:root,
+[data-theme="light"] {
+  /* Level 1: Physical Brand Palette */
+  --sb-navy: #0f1922;
+  --sb-navy-soft: #243445;
+  --sb-slate: #5b656e;
+  --sb-white: #ffffff;
+  --sb-porcelain: #fdfcfb;
+  --sb-ivory: #f5f2eb;
+  --sb-paper: #f4efe9;
+  --sb-sand: #eae3da;
+
+  --sb-aqua-dark: #24738b;
+  --sb-aqua-light: #7ccbe0;
+  --sb-aqua-soft: #e8f3f6;
+
+  --sb-bronze: #b58e58;
+  --sb-bronze-light: #e4c99a;
+  --sb-sage: #3f5246;
+  --sb-danger: #b91c1c;
+  --sb-danger-hover: #991b1b;
+  --sb-danger-bg: #fef2f2;
+
+  --sb-line: #dfd7cd;
+  --sb-line-soft: #eceae6;
+  --sb-line-strong: #c6bcb0;
+  --sb-control-border: #7b838a;
+  --sb-control-border-dark: #82939f;
+
+  /* Level 2: Semantic Tokens (Light Surface Default — WCAG 2.2 AA verified) */
+  --sb-text-primary: var(--sb-navy);            /* 17.33:1 on #FDFCFB */
+  --sb-text-secondary: var(--sb-navy-soft);     /* 12.40:1 on #FDFCFB */
+  --sb-text-muted: var(--sb-slate);             /*  5.80:1 on #FDFCFB */
+  --sb-text-accent: var(--sb-aqua-dark);        /*  5.25:1 on #FDFCFB */
+  --sb-text-placeholder: var(--sb-slate);       /*  5.80:1 on #FDFCFB */
+
+  --sb-bg-canvas: var(--sb-porcelain);
+  --sb-border-control: var(--sb-control-border); /* 3.76:1 on #FDFCFB */
+  --sb-focus-ring: var(--sb-aqua-dark);          /* 5.25:1 on #FDFCFB */
+
+  --accent: var(--sb-aqua-dark);
+  --accent-soft: var(--sb-aqua-soft);
+}
+
+/* Explicit Dark Theme Sections (full semantic + focus ring switch on #0F1922) */
+[data-theme="dark"],
+[data-header-theme="navy"],
+[data-header-theme="sapphire"] {
+  --sb-text-primary: var(--sb-white);           /* 17.70:1 on #0F1922 */
+  --sb-text-secondary: #dce3e8;                 /* 13.80:1 on #0F1922 */
+  --sb-text-muted: #aab8c3;                     /*  8.80:1 on #0F1922 */
+  --sb-text-accent: var(--sb-aqua-light);       /*  9.70:1 on #0F1922 */
+  --sb-text-placeholder: #aab8c3;
+
+  --sb-bg-canvas: var(--sb-navy);
+  --sb-border-control: var(--sb-control-border-dark);
+  --sb-focus-ring: var(--sb-aqua-light);        /*  9.70:1 on #0F1922 */
+
+  --accent: var(--sb-aqua-light);
+  --accent-soft: rgba(124, 203, 224, 0.14);
+}
+
+/* Dark card / container surfaces (never hijack outer focus-ring of <button>/<a> sitting on light pages) */
+.bg-ink:not(button):not(a),
+.bg-espresso:not(button):not(a),
+.bg-ink\/72:not(button):not(a),
+.bg-espresso\/72:not(button):not(a) {
+  --sb-text-primary: var(--sb-white);
+  --sb-text-secondary: #dce3e8;
+  --sb-text-muted: #aab8c3;
+  --sb-text-accent: var(--sb-aqua-light);
+  --accent: var(--sb-aqua-light);
+  --accent-soft: rgba(124, 203, 224, 0.14);
+}
+
+/* Level 3: Standardized Image Overlays & Text Shadows */
+.sb-overlay-image-top {
+  background-image: linear-gradient(
+    to bottom,
+    rgba(15, 25, 34, 0.48) 0%,
+    rgba(15, 25, 34, 0.14) 55%,
+    transparent 100%
+  );
+}
+
+.sb-overlay-product-default {
+  background-image: linear-gradient(
+    to top,
+    rgba(15, 25, 34, 0.92) 0%,
+    rgba(15, 25, 34, 0.56) 52%,
+    transparent 100%
+  );
+}
+
+.sb-overlay-product-hover {
+  background-image: linear-gradient(
+    to top,
+    rgba(15, 25, 34, 0.96) 0%,
+    rgba(15, 25, 34, 0.74) 56%,
+    transparent 100%
+  );
+}
+
+.sb-overlay-product-seamless {
+  background-image: linear-gradient(
+    to bottom,
+    rgba(15, 25, 34, 0) 0%,
+    rgba(15, 25, 34, 0) 45%,
+    rgba(15, 25, 34, 0.22) 55%,
+    rgba(15, 25, 34, 0.58) 65%,
+    rgba(15, 25, 34, 0.88) 74%,
+    rgba(15, 25, 34, 0.97) 82%,
+    var(--sb-navy) 92%
+  );
+}
+
+.sb-shadow-text-on-image {
+  text-shadow:
+    0 1px 8px rgba(15, 25, 34, 0.92),
+    0 0 2px rgba(15, 25, 34, 0.8);
+}

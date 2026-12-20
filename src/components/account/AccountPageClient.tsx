@@ -608,7 +608,7 @@ export function AccountPageClient({
     return (
       <section
         data-header-theme="parchment"
-        className="min-h-screen bg-parchment pt-[124px] pb-24 pb-safe-nav lg:pt-[144px]"
+        className="min-h-screen bg-parchment sb-page-top pb-24 pb-safe-nav"
       >
         <div className="mx-auto max-w-[520px] px-5 sm:px-8">
           <AuthPanel />
@@ -655,7 +655,7 @@ export function AccountPageClient({
       {/* ==================== TAB 1: ORDERS (ПОТОЧНЕ ЗАМОВЛЕННЯ + ІСТОРІЯ ЗАМОВЛЕНЬ) ==================== */}
       {activeTab === "orders" && (
         <div className="space-y-8">
-          <h1 className="font-display text-[26px] font-semibold tracking-[-0.02em] text-ink">
+          <h1 className="sb-subsection-title font-semibold text-ink">
             {t("account.tabOrders")}
           </h1>
 
@@ -880,7 +880,7 @@ export function AccountPageClient({
                                   {order.date}
                                 </span>
                               </div>
-                              <p className="mt-0.5 text-[13px] text-muted tabular-nums">
+                              <p className="mt-0.5 sb-label text-muted tabular-nums">
                                 № {order.id}
                               </p>
                             </div>
@@ -1029,7 +1029,7 @@ export function AccountPageClient({
       {/* ==================== TAB 2: WISHLIST (COMPACT HORIZONTAL CARDS, SYNCED WITH SITE) ==================== */}
       {activeTab === "wishlist" && (
         <div className="space-y-6">
-          <h1 className="font-display text-[26px] font-semibold tracking-[-0.02em] text-ink">
+          <h1 className="sb-subsection-title font-semibold text-ink">
             {t("account.tabWishlist")}
           </h1>
 
@@ -1118,7 +1118,7 @@ export function AccountPageClient({
       {/* ==================== TAB 3: PERSONAL RITUAL ==================== */}
       {activeTab === "ritual" && (
         <div className="space-y-6">
-          <h1 className="font-display text-[26px] font-semibold tracking-[-0.02em] text-ink">
+          <h1 className="sb-subsection-title font-semibold text-ink">
             {t("account.tabRitual")}
           </h1>
 
@@ -1211,7 +1211,7 @@ export function AccountPageClient({
       {/* ==================== TAB 4: GIFT CERTIFICATES ==================== */}
       {activeTab === "certificates" && (
         <div className="space-y-7">
-          <h1 className="font-display text-[26px] font-semibold tracking-[-0.02em] text-ink">
+          <h1 className="sb-subsection-title font-semibold text-ink">
             {lang === "uk" ? "Подарункові сертифікати" : "Gift Certificates"}
           </h1>
 
@@ -1300,7 +1300,7 @@ export function AccountPageClient({
       {/* ==================== TAB 5: PERSONAL INFO (КОНТАКТИ + ДОСТАВКА) ==================== */}
       {activeTab === "profile" && (
         <div className="space-y-8">
-          <h1 className="font-display text-[26px] font-semibold tracking-[-0.02em] text-ink">
+          <h1 className="sb-subsection-title font-semibold text-ink">
             {t("account.tabProfile")}
           </h1>
 
@@ -1512,7 +1512,7 @@ export function AccountPageClient({
       <div className={mobileView === "hub" ? "block lg:hidden" : "hidden"}>
         {!embedded && (
           <div className="pb-5">
-            <h1 className="font-display text-[26px] font-semibold tracking-[-0.02em] text-ink">
+            <h1 className="sb-subsection-title font-semibold text-ink">
               {displayName}
             </h1>
             <p className="mt-1 text-sm text-muted">{user.email}</p>
@@ -1744,7 +1744,7 @@ export function AccountPageClient({
   return (
     <section
       data-header-theme="parchment"
-      className="min-h-screen bg-parchment pt-[112px] pb-24 pb-safe-nav lg:pt-[132px]"
+      className="min-h-screen bg-parchment sb-page-top pb-24 pb-safe-nav"
     >
       <div className="mx-auto max-w-[960px] px-4 sm:px-6 lg:px-10">{cabinetInner}</div>
     </section>

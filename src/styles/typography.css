@@ -1,0 +1,122 @@
+/* ============================================================================
+ * Sophie Bilynska Cosmetics — Centralized Storefront Typography System
+ *
+ * Calibrated directly in px + vw so fluid sizes stay immune to responsive
+ * html font-size steps (16.5px / 17.5px / 18px) and never trigger Tailwind v4
+ * xl:/min-[...] cascade conflicts or viewport-height font-size jumps.
+ * ============================================================================ */
+
+:root {
+  /* Display & Section Headings */
+  --sb-font-page-title: clamp(34px, 2.2vw + 27px, 72px);
+  --sb-font-section-title-large: clamp(34px, 2vw + 26px, 72px);
+  --sb-font-section-title: clamp(32px, 1.65vw + 25.5px, 64px);
+  --sb-font-section-title-compact: clamp(30px, 1.25vw + 25px, 54px);
+  --sb-font-subsection-title: clamp(24px, 0.55vw + 22px, 36px);
+
+  /* Product & Commerce */
+  --sb-font-card-title: clamp(22px, 0.3vw + 20.5px, 28px);
+  --sb-font-product-price: clamp(18px, 0.3vw + 16.5px, 24px);
+
+  /* Editorial & Body Copy */
+  --sb-font-lead: clamp(18px, 0.22vw + 17px, 22px);
+  --sb-font-body: clamp(16px, 0.2vw + 15.2px, 20px);
+  --sb-font-secondary: clamp(15px, 0.16vw + 14.1px, 18px);
+
+  /* UI Labels, Controls & Metadata */
+  --sb-font-eyebrow: clamp(13px, 0.2vw + 12.2px, 17px);
+  --sb-font-label: clamp(14px, 0.1vw + 13.5px, 16px);
+  --sb-font-button: clamp(14px, 0.12vw + 13.5px, 16px);
+  --sb-font-meta: clamp(12px, 0.12vw + 11.6px, 14px);
+  --sb-font-micro: clamp(11px, 0.08vw + 10.8px, 13px);
+}
+
+.sb-page-title {
+  font-family: var(--font-display);
+  font-size: var(--sb-font-page-title);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+
+.sb-section-title-large {
+  font-family: var(--font-display);
+  font-size: var(--sb-font-section-title-large);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+
+.sb-section-title {
+  font-family: var(--font-display);
+  font-size: var(--sb-font-section-title);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+
+.sb-section-title-compact {
+  font-family: var(--font-display);
+  font-size: var(--sb-font-section-title-compact);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+}
+
+.sb-subsection-title {
+  font-family: var(--font-display);
+  font-size: var(--sb-font-subsection-title);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.sb-card-title {
+  font-family: var(--font-display);
+  font-size: var(--sb-font-card-title);
+  line-height: 1.18;
+}
+
+.sb-product-price {
+  font-size: var(--sb-font-product-price);
+  line-height: 1.2;
+}
+
+.sb-lead {
+  font-size: var(--sb-font-lead);
+  line-height: 1.5;
+}
+
+.sb-body {
+  font-size: var(--sb-font-body);
+  line-height: 1.55;
+}
+
+.sb-body-secondary {
+  font-size: var(--sb-font-secondary);
+  line-height: 1.5;
+}
+
+.sb-eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--sb-font-eyebrow);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 1.25;
+}
+
+.sb-label {
+  font-size: var(--sb-font-label);
+  line-height: 1.35;
+}
+
+.sb-button-text {
+  font-size: var(--sb-font-button);
+  line-height: 1.2;
+}
+
+.sb-meta {
+  font-size: var(--sb-font-meta);
+  line-height: 1.35;
+}
+
+.sb-micro {
+  font-size: var(--sb-font-micro);
+  line-height: 1.3;
+}

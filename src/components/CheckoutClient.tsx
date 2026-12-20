@@ -27,20 +27,23 @@ import {
   type NovaPoshtaSelectOption,
 } from "@/components/delivery/NovaPoshtaSelect";
 import { PhoneCountryInput } from "@/components/ui/PhoneCountryInput";
+import { FormField } from "@/components/forms/FormField";
+import { Button, ButtonLink } from "@/components/ui";
 import { useStore, type OrderRecord } from "@/context/StoreContext";
 import { BUNDLES } from "@/data/bundles";
 import {
   formatCourierAddress,
-  isValidBuildingNumber,
-  isValidFlatNumber,
   splitCourierAddress,
 } from "@/lib/courier-address";
 import { formatPrice } from "@/lib/format";
 import { Price } from "./Price";
+import { normalizeUaPhoneE164 } from "@/lib/phone";
 import {
-  isValidUaPhone,
-  normalizeUaPhoneE164,
-} from "@/lib/phone";
+  checkoutFormSchema,
+  extractFieldErrors,
+  resolveValidationMessage,
+  type ValidationErrorCode,
+} from "@/lib/validation";
 
 const POPULAR_CITIES = [
   "Львів",
@@ -422,104 +425,34 @@ export function CheckoutClient() {
     if (cartItems.length === 0 || submitting) return;
 
     setSubmitError("");
-    const nextErrors: {
-      firstName?: string;
-      lastName?: string;
-      email?: string;
-      phone?: string;
-      city?: string;
-      branch?: string;
-      street?: string;
-      building?: string;
-      flat?: string;
-    } = {};
+    const parsed = checkoutFormSchema.safeParse({
+      firstName,
+      lastName,
+      email,
+      phone,
+      deliveryType,
+      city,
+      cityRef,
+      branch,
+      branchRef,
+      streetName,
+      streetRef,
+      buildingNumber,
+      flat,
+    });
 
-    const ukNameRe = /^[А-ЩЬЮЯҐЄІЇа-щьюяґєії'’\-\s]{2,60}$/;
-    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-    const trimmedFirst = firstName.trim();
-    if (!trimmedFirst) {
-      nextErrors.firstName =
-        lang === "uk" ? "Вкажіть ім'я отримувача" : "Enter recipient first name";
-    } else if (!ukNameRe.test(trimmedFirst)) {
-      nextErrors.firstName =
-        lang === "uk"
-          ? "Вкажіть ім'я українською (як у паспорті або Дії для Нової Пошти)"
-          : "Enter first name in Ukrainian Cyrillic (required by Nova Poshta)";
-    }
-
-    const trimmedLast = lastName.trim();
-    if (!trimmedLast) {
-      nextErrors.lastName =
-        lang === "uk"
-          ? "Вкажіть прізвище отримувача"
-          : "Enter recipient last name";
-    } else if (!ukNameRe.test(trimmedLast)) {
-      nextErrors.lastName =
-        lang === "uk"
-          ? "Вкажіть прізвище українською (як у паспорті або Дії для Нової Пошти)"
-          : "Enter last name in Ukrainian Cyrillic (required by Nova Poshta)";
-    }
-
-    const trimmedEmail = email.trim();
-    if (!trimmedEmail || !emailRe.test(trimmedEmail)) {
-      nextErrors.email =
-        lang === "uk"
-          ? "Вкажіть коректну адресу електронної пошти"
-          : "Enter a valid email address";
-    }
-
-    if (!phone.trim()) {
-      nextErrors.phone =
-        lang === "uk" ? "Вкажіть номер телефону" : "Enter phone number";
-    } else if (!isValidUaPhone(phone)) {
-      nextErrors.phone =
-        lang === "uk"
-          ? "Вкажіть коректний український мобільний номер (напр. +380 63 123 45 67)"
-          : "Enter a valid Ukrainian mobile phone (e.g. +380 63 123 45 67)";
-    }
-
-    const effectiveCity = city.trim();
-    if (!effectiveCity || !cityRef) {
-      nextErrors.city =
-        lang === "uk"
-          ? "Оберіть місто зі списку Нової Пошти"
-          : "Select a city from the Nova Poshta list";
-    }
-
-    let effectiveBranch = branch.trim();
-    if (deliveryType === "courier") {
-      if (!streetName.trim() || !streetRef) {
-        nextErrors.street =
-          lang === "uk"
-            ? "Оберіть вулицю зі списку Нової Пошти"
-            : "Select a street from the Nova Poshta list";
-      }
-      if (!buildingNumber.trim() || !isValidBuildingNumber(buildingNumber)) {
-        nextErrors.building =
-          lang === "uk"
-            ? "Номер будинку має починатися з цифри (напр. 15, 6а, 12/2)"
-            : "Building must start with a digit (e.g. 15, 6a, 12/2)";
-      }
-      if (flat.trim() && !isValidFlatNumber(flat)) {
-        nextErrors.flat =
-          lang === "uk"
-            ? "Номер квартири має починатися з цифри (напр. 4, 1а)"
-            : "Apartment must start with a digit (e.g. 4, 1a)";
-      }
-      effectiveBranch = formatCourierAddress(streetName, buildingNumber, flat);
-    } else if (!effectiveBranch || !branchRef) {
-      nextErrors.branch =
-        deliveryType === "locker"
-          ? lang === "uk"
-            ? "Оберіть поштомат зі списку Нової Пошти"
-            : "Select a parcel locker from the Nova Poshta list"
-          : lang === "uk"
-            ? "Оберіть відділення зі списку Нової Пошти"
-            : "Select a branch from the Nova Poshta list";
-    }
-
-    if (Object.keys(nextErrors).length > 0) {
+    if (!parsed.success) {
+      const nextErrors = extractFieldErrors<
+        | "firstName"
+        | "lastName"
+        | "email"
+        | "phone"
+        | "city"
+        | "branch"
+        | "street"
+        | "building"
+        | "flat"
+      >(parsed.error);
       setDeliveryErrors(nextErrors);
       const firstIdMap: Array<[keyof typeof nextErrors, string]> = [
         ["firstName", "chk-first-name"],
@@ -542,6 +475,12 @@ export function CheckoutClient() {
       }
       return;
     }
+
+    const effectiveCity = city.trim();
+    const effectiveBranch =
+      deliveryType === "courier"
+        ? formatCourierAddress(streetName, buildingNumber, flat)
+        : branch.trim();
 
     setDeliveryErrors({});
     setSubmitting(true);
@@ -580,6 +519,7 @@ export function CheckoutClient() {
       const payload = (await res.json().catch(() => ({}))) as {
         error?: string;
         message?: string;
+        fieldErrors?: Partial<Record<string, ValidationErrorCode>>;
         orderNumber?: string;
         totalUah?: number;
         trackingNumber?: string;
@@ -588,6 +528,9 @@ export function CheckoutClient() {
       };
 
       if (!res.ok) {
+        if (payload.fieldErrors && Object.keys(payload.fieldErrors).length > 0) {
+          setDeliveryErrors(payload.fieldErrors);
+        }
         if (payload.error === "OUT_OF_STOCK") {
           setSubmitError(
             lang === "uk"
@@ -684,9 +627,9 @@ export function CheckoutClient() {
   };
 
   const inputClass =
-    "w-full min-h-[52px] rounded-none border-0 border-b border-line-strong/80 bg-transparent px-0 py-3 text-[17px] text-ink placeholder:text-muted/60 transition-colors hover:border-ink/60 focus:border-ink focus:outline-none";
+    "w-full min-h-[52px] rounded-none border-0 border-b border-[var(--sb-border-control)] bg-transparent px-0 py-3 text-[17px] text-ink placeholder:text-[var(--sb-text-placeholder)] transition-colors hover:border-ink focus:border-[var(--sb-focus-ring)] focus:outline-none";
   const labelClass =
-    "mb-1.5 block text-[13px] font-semibold tracking-[0.11em] text-muted uppercase";
+    "mb-1.5 block sb-label font-semibold tracking-[0.09em] text-[var(--sb-text-secondary)] uppercase";
 
   if (placedOrder) {
     const paymentLabelMap = {
@@ -734,7 +677,7 @@ export function CheckoutClient() {
     return (
       <div
         data-header-theme="parchment"
-        className="min-h-[80vh] bg-parchment pt-28 pb-24 lg:pt-36"
+        className="min-h-[80vh] bg-parchment sb-page-top-breadcrumb pb-24"
       >
         <div className="mx-auto max-w-3xl px-5 sm:px-8">
           {/* Header: Status left + Order number copyable right */}
@@ -779,7 +722,7 @@ export function CheckoutClient() {
           {/* Section 1: Ordered items (each item on its own line) */}
           <section className="mt-9">
             <div className="flex items-baseline justify-between gap-4 pb-3.5">
-              <h2 className="text-[11px] font-semibold tracking-[0.16em] text-muted uppercase">
+              <h2 className="sb-meta font-semibold tracking-[0.15em] text-muted uppercase">
                 {lang === "uk" ? "Ваше замовлення" : "Your Order"}
               </h2>
               {totalItemsCount > 0 && (
@@ -894,7 +837,7 @@ export function CheckoutClient() {
 
           {/* Section 2: Delivery & Waybill (placed below order items) */}
           <section className="mt-9">
-            <h2 className="pb-3.5 text-[11px] font-semibold tracking-[0.16em] text-muted uppercase">
+            <h2 className="pb-3.5 sb-meta font-semibold tracking-[0.15em] text-muted uppercase">
               {lang === "uk" ? "Доставка та деталі" : "Delivery & Details"}
             </h2>
 
@@ -983,38 +926,38 @@ export function CheckoutClient() {
           {/* Clean Action Hierarchy: Primary + Secondary + Quiet Catalog Link */}
           <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             {placedOrder.trackingUrl && (
-              <Link
+              <ButtonLink
                 href={placedOrder.trackingUrl}
-                className="btn-tactile flex min-h-[50px] items-center justify-center gap-2.5 rounded-none bg-ink px-7 py-3.5 text-xs font-bold tracking-[0.14em] whitespace-nowrap text-pearl uppercase hover:bg-ink-soft"
+                variant="primary"
+                size="lg"
+                iconRight={ArrowRight}
+                className="whitespace-nowrap"
               >
-                <span>
-                  {lang === "uk" ? "Відстежити замовлення" : "Track Order"}
-                </span>
-                <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={1.8} />
-              </Link>
+                {lang === "uk" ? "Відстежити замовлення" : "Track Order"}
+              </ButtonLink>
             )}
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="lg"
               onClick={() => openOverlay("account")}
-              className="btn-tactile flex min-h-[50px] items-center justify-center gap-2 rounded-none border border-ink px-7 py-3.5 text-xs font-semibold tracking-[0.14em] whitespace-nowrap text-ink uppercase hover:bg-ink hover:text-pearl"
+              className="whitespace-nowrap"
             >
-              <span>
-                {user
-                  ? lang === "uk"
-                    ? "Відкрити в кабінеті"
-                    : "View in Account"
-                  : lang === "uk"
-                    ? "Увійти в кабінет"
-                    : "Sign In to Account"}
-              </span>
-            </button>
-            <Link
+              {user
+                ? lang === "uk"
+                  ? "Відкрити в кабінеті"
+                  : "View in Account"
+                : lang === "uk"
+                  ? "Увійти в кабінет"
+                  : "Sign In to Account"}
+            </Button>
+            <ButtonLink
               href="/catalog"
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 px-2 py-2 text-xs font-semibold tracking-[0.14em] whitespace-nowrap text-muted uppercase transition-colors hover:text-ink sm:ml-auto"
+              variant="link"
+              iconLeft={ArrowLeft}
+              className="whitespace-nowrap text-muted hover:text-ink sm:ml-auto"
             >
-              <ArrowLeft className="h-3.5 w-3.5 shrink-0" strokeWidth={1.7} />
-              <span>{t("checkout.backCatalog")}</span>
-            </Link>
+              {t("checkout.backCatalog")}
+            </ButtonLink>
           </div>
         </div>
       </div>
@@ -1028,14 +971,14 @@ export function CheckoutClient() {
   return (
     <div
       data-header-theme="parchment"
-      className="min-h-[85vh] bg-parchment pt-24 pb-28 sm:pt-28 lg:pt-32 lg:pb-24"
+      className="min-h-[85vh] bg-parchment sb-page-top-breadcrumb pb-28 lg:pb-24"
     >
       <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
         {/* Quiet Breadcrumb / Back link */}
         <div className="pb-6">
           <Link
             href="/catalog"
-            className="inline-flex items-center gap-2 text-[11px] font-medium tracking-[0.14em] text-muted uppercase transition-colors hover:text-ink"
+            className="inline-flex items-center gap-2 sb-meta font-medium tracking-[0.12em] text-muted uppercase transition-colors hover:text-ink"
           >
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.7} />
             <span>{t("checkout.backCatalog")}</span>
@@ -1064,7 +1007,7 @@ export function CheckoutClient() {
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/catalog"
-                className="btn-tactile flex min-h-[50px] items-center justify-center gap-2 rounded-none bg-[#7CCBE0] px-7 py-3.5 text-xs font-bold tracking-[0.14em] text-ink uppercase hover:bg-ink hover:text-pearl"
+                className="btn-tactile flex min-h-[50px] items-center justify-center gap-2 rounded-none bg-aqua px-7 py-3.5 text-xs font-bold tracking-[0.14em] text-ink uppercase hover:bg-ink hover:text-pearl"
               >
                 <span>{t("hero.ctaPrimary")}</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={1.8} />
@@ -1081,10 +1024,10 @@ export function CheckoutClient() {
           <form
             onSubmit={handleSubmit}
             noValidate
-            className="mt-10 grid gap-12 lg:grid-cols-12 lg:items-start lg:gap-14"
+            className="mt-10 grid min-w-0 grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start lg:gap-14"
           >
             {/* Left: 3 Open Editorial Steps (Zero White Boxes) */}
-            <div className="space-y-10 lg:col-span-7">
+            <div className="min-w-0 space-y-10 lg:col-span-7">
               {/* Quiet Auth Prompt if not signed in */}
               {!user && (
                 <div className="flex flex-col items-start justify-between gap-4 border-b border-parchment-line pb-6 sm:flex-row sm:items-center">
@@ -1099,13 +1042,14 @@ export function CheckoutClient() {
                         : "Sign in with an email code or Google to save tracking and receipts in your Account."}
                     </p>
                   </div>
-                  <button
-                    type="button"
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     onClick={() => openOverlay("account")}
-                    className="btn-tactile shrink-0 rounded-none border border-parchment-line px-4 py-2.5 text-[11px] font-semibold tracking-[0.14em] text-ink uppercase hover:border-ink hover:bg-ink hover:text-pearl"
+                    className="shrink-0"
                   >
                     {lang === "uk" ? "Увійти" : "Sign In"}
-                  </button>
+                  </Button>
                 </div>
               )}
 
@@ -1120,85 +1064,85 @@ export function CheckoutClient() {
                   </h2>
                 </div>
 
-                <div className="mt-7 grid gap-x-8 gap-y-7 sm:grid-cols-2 sm:pl-9">
-                  <div>
-                    <label htmlFor="chk-first-name" className={labelClass}>
-                      {lang === "uk" ? "Ім'я *" : "First Name *"}
-                    </label>
-                    <input
-                      id="chk-first-name"
-                      type="text"
-                      autoComplete="given-name"
-                      value={firstName}
-                      onChange={(e) => {
-                        setFirstName(e.target.value);
-                        setDeliveryErrors((prev) => ({ ...prev, firstName: undefined }));
-                      }}
-                      placeholder={lang === "uk" ? "Олена" : "Olena"}
-                      className={`${inputClass} ${
-                        deliveryErrors.firstName
-                          ? "border-red-600 focus:border-red-600"
-                          : ""
-                      }`}
-                    />
-                    {deliveryErrors.firstName && (
-                      <p className="mt-1.5 text-sm font-medium text-red-700">
-                        {deliveryErrors.firstName}
-                      </p>
+                <div className="mt-7 grid min-w-0 grid-cols-1 gap-x-8 gap-y-7 sm:grid-cols-2 sm:pl-9">
+                  <FormField
+                    id="chk-first-name"
+                    label={lang === "uk" ? "Ім'я" : "First Name"}
+                    required
+                    labelClassName={labelClass}
+                    error={resolveValidationMessage(deliveryErrors.firstName, lang)}
+                  >
+                    {(a11y) => (
+                      <input
+                        {...a11y}
+                        type="text"
+                        autoComplete="given-name"
+                        value={firstName}
+                        onChange={(e) => {
+                          setFirstName(e.target.value);
+                          setDeliveryErrors((prev) => ({ ...prev, firstName: undefined }));
+                        }}
+                        placeholder={lang === "uk" ? "Олена" : "Olena"}
+                        className={`${inputClass} ${
+                          deliveryErrors.firstName
+                            ? "border-[var(--sb-danger)] focus:border-[var(--sb-danger)]"
+                            : ""
+                        }`}
+                      />
                     )}
-                  </div>
-                  <div>
-                    <label htmlFor="chk-last-name" className={labelClass}>
-                      {lang === "uk" ? "Прізвище *" : "Last Name *"}
-                    </label>
-                    <input
-                      id="chk-last-name"
-                      type="text"
-                      autoComplete="family-name"
-                      value={lastName}
-                      onChange={(e) => {
-                        setLastName(e.target.value);
-                        setDeliveryErrors((prev) => ({ ...prev, lastName: undefined }));
-                      }}
-                      placeholder={lang === "uk" ? "Коваленко" : "Kovalenko"}
-                      className={`${inputClass} ${
-                        deliveryErrors.lastName
-                          ? "border-red-600 focus:border-red-600"
-                          : ""
-                      }`}
-                    />
-                    {deliveryErrors.lastName && (
-                      <p className="mt-1.5 text-sm font-medium text-red-700">
-                        {deliveryErrors.lastName}
-                      </p>
+                  </FormField>
+                  <FormField
+                    id="chk-last-name"
+                    label={lang === "uk" ? "Прізвище" : "Last Name"}
+                    required
+                    labelClassName={labelClass}
+                    error={resolveValidationMessage(deliveryErrors.lastName, lang)}
+                  >
+                    {(a11y) => (
+                      <input
+                        {...a11y}
+                        type="text"
+                        autoComplete="family-name"
+                        value={lastName}
+                        onChange={(e) => {
+                          setLastName(e.target.value);
+                          setDeliveryErrors((prev) => ({ ...prev, lastName: undefined }));
+                        }}
+                        placeholder={lang === "uk" ? "Коваленко" : "Kovalenko"}
+                        className={`${inputClass} ${
+                          deliveryErrors.lastName
+                            ? "border-[var(--sb-danger)] focus:border-[var(--sb-danger)]"
+                            : ""
+                        }`}
+                      />
                     )}
-                  </div>
-                  <div>
-                    <label htmlFor="chk-email" className={labelClass}>
-                      Email *
-                    </label>
-                    <input
-                      id="chk-email"
-                      type="email"
-                      autoComplete="email"
-                      value={email}
-                      onChange={(e) => {
-                        setEmail(e.target.value);
-                        setDeliveryErrors((prev) => ({ ...prev, email: undefined }));
-                      }}
-                      placeholder="name@example.com"
-                      className={`${inputClass} ${
-                        deliveryErrors.email
-                          ? "border-red-600 focus:border-red-600"
-                          : ""
-                      }`}
-                    />
-                    {deliveryErrors.email && (
-                      <p className="mt-1.5 text-sm font-medium text-red-700">
-                        {deliveryErrors.email}
-                      </p>
+                  </FormField>
+                  <FormField
+                    id="chk-email"
+                    label="Email"
+                    required
+                    labelClassName={labelClass}
+                    error={resolveValidationMessage(deliveryErrors.email, lang)}
+                  >
+                    {(a11y) => (
+                      <input
+                        {...a11y}
+                        type="email"
+                        autoComplete="email"
+                        value={email}
+                        onChange={(e) => {
+                          setEmail(e.target.value);
+                          setDeliveryErrors((prev) => ({ ...prev, email: undefined }));
+                        }}
+                        placeholder="name@example.com"
+                        className={`${inputClass} ${
+                          deliveryErrors.email
+                            ? "border-[var(--sb-danger)] focus:border-[var(--sb-danger)]"
+                            : ""
+                        }`}
+                      />
                     )}
-                  </div>
+                  </FormField>
                   <div>
                     <label htmlFor="chk-phone" className={labelClass}>
                       {lang === "uk" ? "Телефон *" : "Phone *"}
@@ -1208,7 +1152,7 @@ export function CheckoutClient() {
                       variant="underline"
                       value={phone}
                       lang={lang}
-                      error={deliveryErrors.phone}
+                      error={resolveValidationMessage(deliveryErrors.phone, lang)}
                       onChange={(nextVal) => {
                         setPhone(nextVal);
                         setDeliveryErrors((prev) => ({ ...prev, phone: undefined }));
@@ -1247,9 +1191,9 @@ export function CheckoutClient() {
                   </span>
                 </div>
 
-                <div className="sm:pl-9">
+                <div className="min-w-0 sm:pl-9">
                 {/* Editorial Underline Delivery Tabs (Consistent with Underline Inputs) */}
-                <div className="mt-7 flex gap-8 border-b border-parchment-line">
+                <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 border-b border-parchment-line sm:gap-x-8">
                   {(
                     [
                       { id: "branch", uk: "Відділення", en: "Branch" },
@@ -1265,7 +1209,13 @@ export function CheckoutClient() {
                         onClick={() => {
                           setDeliveryType(opt.id);
                           setBranchSchedule(null);
-                          setDeliveryErrors({});
+                          setDeliveryErrors((prev) => ({
+                            ...prev,
+                            branch: undefined,
+                            street: undefined,
+                            building: undefined,
+                            flat: undefined,
+                          }));
                           const savedForType = addresses.find(
                             (a) => a.deliveryType === opt.id
                           );
@@ -1334,7 +1284,7 @@ export function CheckoutClient() {
                         lang === "uk" ? "Пошук міст…" : "Searching cities…"
                       }
                       fetchOptions={fetchCityOptions}
-                      error={deliveryErrors.city}
+                      error={resolveValidationMessage(deliveryErrors.city, lang)}
                       onSelect={(opt) => {
                         setCity(opt.data.name);
                         setCityRef(opt.data.ref);
@@ -1440,7 +1390,7 @@ export function CheckoutClient() {
                           }
                           disabled={!cityRef}
                           fetchOptions={fetchStreetOptions}
-                          error={deliveryErrors.street}
+                          error={resolveValidationMessage(deliveryErrors.street, lang)}
                           onSelect={(opt) => {
                             setStreetName(opt.data.fullName);
                             setStreetRef(opt.data.ref);
@@ -1469,16 +1419,18 @@ export function CheckoutClient() {
                                 building: undefined,
                               }));
                             }}
+                          aria-invalid={Boolean(deliveryErrors.building) || undefined}
+                          aria-describedby={deliveryErrors.building ? "chk-building-error" : undefined}
                             placeholder={lang === "uk" ? "Напр. 15А" : "e.g. 15A"}
                             className={`${inputClass} ${
                               deliveryErrors.building
-                                ? "border-red-600 focus:border-red-600"
+                                ? "border-[var(--sb-danger)] focus:border-[var(--sb-danger)]"
                                 : ""
                             }`}
                           />
                           {deliveryErrors.building && (
-                            <p className="mt-1.5 text-sm font-medium text-red-700">
-                              {deliveryErrors.building}
+                            <p id="chk-building-error" role="alert" className="mt-1.5 text-sm font-medium text-[var(--sb-danger)]">
+                              {resolveValidationMessage(deliveryErrors.building, lang)}
                             </p>
                           )}
                         </div>
@@ -1497,18 +1449,20 @@ export function CheckoutClient() {
                                 flat: undefined,
                               }));
                             }}
+                          aria-invalid={Boolean(deliveryErrors.flat) || undefined}
+                          aria-describedby={deliveryErrors.flat ? "chk-flat-error" : undefined}
                             placeholder={
                               lang === "uk" ? "Необов'язково" : "Optional"
                             }
                             className={`${inputClass} ${
                               deliveryErrors.flat
-                                ? "border-red-600 focus:border-red-600"
+                                ? "border-[var(--sb-danger)] focus:border-[var(--sb-danger)]"
                                 : ""
                             }`}
                           />
                           {deliveryErrors.flat && (
-                            <p className="mt-1.5 text-sm font-medium text-red-700">
-                              {deliveryErrors.flat}
+                            <p id="chk-flat-error" role="alert" className="mt-1.5 text-sm font-medium text-[var(--sb-danger)]">
+                              {resolveValidationMessage(deliveryErrors.flat, lang)}
                             </p>
                           )}
                         </div>
@@ -1564,7 +1518,7 @@ export function CheckoutClient() {
                             }
                             disabled={!cityRef}
                             fetchOptions={fetchWarehouseOptions}
-                            error={deliveryErrors.branch}
+                            error={resolveValidationMessage(deliveryErrors.branch, lang)}
                             onSelect={(opt) => {
                               setBranch(opt.data.description);
                               setBranchRef(opt.data.ref);
@@ -1733,7 +1687,7 @@ export function CheckoutClient() {
             </div>
 
             {/* Right: Dedicated Sticky Order Summary Column (mirrors PDP Buy Column) */}
-            <aside className="border-t border-parchment-line pt-10 lg:sticky lg:top-28 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
+            <aside className="min-w-0 border-t border-parchment-line pt-10 lg:sticky lg:top-28 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
               <div className="flex items-baseline justify-between gap-4">
                 <h2 className="font-display text-base font-bold tracking-[0.14em] text-ink uppercase">
                   {lang === "uk" ? "Ваше замовлення" : "Order Summary"}
@@ -1877,12 +1831,12 @@ export function CheckoutClient() {
                             }}
                             aria-label={t("cart.promoPlaceholder")}
                             placeholder={t("cart.promoPlaceholder")}
-                            className="min-w-0 flex-1 rounded-none border border-parchment-line bg-transparent px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-ink"
+                            className="min-w-0 flex-1 rounded-none border border-[var(--sb-border-control)] bg-transparent px-3.5 py-2.5 text-sm text-ink placeholder:text-[var(--sb-text-placeholder)] focus:border-[var(--sb-focus-ring)]"
                           />
                           <button
                             type="button"
                             onClick={handleApplyPromo}
-                            className="btn-tactile shrink-0 rounded-none border border-ink px-4 py-2.5 text-[11px] font-semibold tracking-[0.14em] text-ink uppercase hover:bg-ink hover:text-pearl"
+                            className="btn-tactile shrink-0 rounded-none border border-ink px-4 py-2.5 sb-meta font-semibold tracking-[0.12em] text-ink uppercase hover:bg-ink hover:text-pearl"
                           >
                             {t("cart.promoApply")}
                           </button>
@@ -1942,7 +1896,7 @@ export function CheckoutClient() {
                 </div>
 
                 {!freeShipping && (
-                  <p className="pt-1 text-[11px] text-muted tabular-nums">
+                  <p className="pt-1 text-[14px] text-muted tabular-nums">
                     {lang === "uk"
                       ? `До безкоштовної доставки ще ${formatPrice(remaining, lang)}`
                       : `Add ${formatPrice(remaining, lang)} more for free shipping`}
@@ -1966,22 +1920,23 @@ export function CheckoutClient() {
               )}
 
               {/* Signature Primary CTA */}
-              <button
+              <Button
                 type="submit"
-                disabled={submitting}
-                className="btn-tactile mt-6 flex min-h-[54px] w-full items-center justify-center gap-3 rounded-none bg-[#7CCBE0] px-6 py-4 text-xs font-bold tracking-[0.14em] text-ink uppercase hover:bg-ink hover:text-pearl disabled:cursor-not-allowed disabled:opacity-60"
+                variant="accent"
+                size="lg"
+                fullWidth
+                iconLeft={Lock}
+                loading={submitting}
+                className="mt-6"
               >
-                <Lock className="h-3.5 w-3.5" strokeWidth={1.8} />
-                <span>
-                  {submitting
-                    ? lang === "uk"
-                      ? "Оформлюємо замовлення..."
-                      : "Placing order..."
-                    : t("checkout.placeOrder")}
-                </span>
-              </button>
+                {submitting
+                  ? lang === "uk"
+                    ? "Оформлюємо замовлення..."
+                    : "Placing order..."
+                  : t("checkout.placeOrder")}
+              </Button>
 
-              <p className="mt-3.5 text-center text-[11px] text-muted">
+              <p className="mt-3.5 text-center text-[13px] text-muted">
                 {t("pdp.trustShipping")} · {t("pdp.trustBatch")}
               </p>
             </aside>

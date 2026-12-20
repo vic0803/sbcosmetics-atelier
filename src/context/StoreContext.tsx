@@ -165,6 +165,7 @@ interface StoreContextValue {
   openOverlay: (overlay: Exclude<OverlayKind, null>) => void;
   toggleOverlay: (overlay: Exclude<OverlayKind, null>) => void;
   closeOverlay: () => void;
+  consumeOverlayTrigger: () => HTMLElement | null;
   showToast: (msg: string) => void;
 }
 
@@ -968,11 +969,40 @@ export function StoreProvider({
     []
   );
 
-  const openOverlay = useCallback((o: Exclude<OverlayKind, null>) => setActiveOverlay(o), []);
-  const toggleOverlay = useCallback(
-    (o: Exclude<OverlayKind, null>) => setActiveOverlay((c) => (c === o ? null : o)),
-    []
+  const overlayTriggerRef = useRef<HTMLElement | null>(null);
+
+  const captureOverlayTrigger = useCallback(() => {
+    if (
+      typeof document !== "undefined" &&
+      document.activeElement instanceof HTMLElement &&
+      document.activeElement !== document.body
+    ) {
+      overlayTriggerRef.current = document.activeElement;
+    }
+  }, []);
+
+  const openOverlay = useCallback(
+    (o: Exclude<OverlayKind, null>) => {
+      captureOverlayTrigger();
+      setActiveOverlay(o);
+    },
+    [captureOverlayTrigger]
   );
+  const toggleOverlay = useCallback(
+    (o: Exclude<OverlayKind, null>) => {
+      setActiveOverlay((c) => {
+        if (c === o) return null;
+        captureOverlayTrigger();
+        return o;
+      });
+    },
+    [captureOverlayTrigger]
+  );
+  const consumeOverlayTrigger = useCallback(() => {
+    const el = overlayTriggerRef.current;
+    overlayTriggerRef.current = null;
+    return el;
+  }, []);
   const closeOverlay = useCallback(() => setActiveOverlay(null), []);
 
   const cartCount = useMemo(
@@ -1049,6 +1079,7 @@ export function StoreProvider({
       openOverlay,
       toggleOverlay,
       closeOverlay,
+      consumeOverlayTrigger,
       showToast,
     }),
     [
@@ -1098,6 +1129,7 @@ export function StoreProvider({
       openOverlay,
       toggleOverlay,
       closeOverlay,
+      consumeOverlayTrigger,
       showToast,
     ]
   );

@@ -238,17 +238,17 @@ export function PhoneCountryInput({
           isUnderline
             ? `flex min-h-[52px] w-full items-center border-0 border-b bg-transparent transition-colors ${
                 error
-                  ? "border-red-600"
+                  ? "border-danger"
                   : focused || open
                     ? "border-ink"
-                    : "border-line-strong/80 hover:border-ink/60"
+                    : "border-[var(--sb-border-control)] hover:border-ink"
               }`
             : `flex min-h-[46px] w-full items-stretch border bg-surface transition-colors ${
                 error
-                  ? "border-red-600"
+                  ? "border-danger"
                   : focused || open
                     ? "border-ink"
-                    : "border-parchment-line hover:border-ink/50"
+                    : "border-[var(--sb-border-control)] hover:border-ink"
               }`
         }
       >
@@ -281,8 +281,11 @@ export function PhoneCountryInput({
         <input
           id={id}
           type="tel"
+          size={1}
           inputMode="tel"
           autoComplete="tel"
+          aria-invalid={Boolean(error) || undefined}
+          aria-describedby={error && id ? `${id}-error` : undefined}
           value={displayLocal}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
@@ -290,14 +293,18 @@ export function PhoneCountryInput({
           placeholder={country === "UA" ? "63 123 45 67" : "000 000 000"}
           className={
             isUnderline
-              ? "min-w-0 flex-1 bg-transparent py-3 pl-3.5 pr-1 text-[17px] text-ink tabular-nums placeholder:text-muted/65 focus:outline-none"
-              : "min-w-0 flex-1 bg-transparent px-3.5 py-2.5 text-sm text-ink tabular-nums placeholder:text-muted/65 focus:outline-none"
+              ? "min-w-0 flex-1 bg-transparent py-3 pl-3.5 pr-1 text-[17px] text-ink tabular-nums placeholder:text-[var(--sb-text-placeholder)] focus:outline-none"
+              : "min-w-0 flex-1 bg-transparent px-3.5 py-2.5 text-sm text-ink tabular-nums placeholder:text-[var(--sb-text-placeholder)] focus:outline-none"
           }
         />
       </div>
 
       {error && (
-        <p className={`mt-1.5 font-medium text-red-700 ${isUnderline ? "text-sm" : "text-xs"}`}>
+        <p
+          id={id ? `${id}-error` : undefined}
+          role="alert"
+          className={`mt-1.5 font-medium text-danger ${isUnderline ? "text-sm" : "text-xs"}`}
+        >
           {error}
         </p>
       )}

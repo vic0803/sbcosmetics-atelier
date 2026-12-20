@@ -121,17 +121,17 @@ export function NovaPoshtaSelect<T>({
     variant === "underline"
       ? `flex min-h-[52px] w-full items-center justify-between gap-3 rounded-none border-0 border-b bg-transparent px-0 py-3 text-left text-[17px] transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-45 ${
           error
-            ? "border-red-600"
+            ? "border-danger"
             : open
-              ? "border-ink"
-              : "border-line-strong/80 hover:border-ink/60"
+              ? "border-[var(--sb-focus-ring)]"
+              : "border-[var(--sb-border-control)] hover:border-ink"
         }`
       : `flex min-h-[48px] w-full items-center justify-between gap-3 rounded-none border bg-surface px-4 py-3 text-left text-sm transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${
           error
-            ? "border-red-600"
+            ? "border-danger"
             : open
-              ? "border-ink"
-              : "border-parchment-line hover:border-ink/50"
+              ? "border-[var(--sb-focus-ring)]"
+              : "border-[var(--sb-border-control)] hover:border-ink"
         }`;
 
   return (
@@ -146,9 +146,10 @@ export function NovaPoshtaSelect<T>({
         }}
         aria-expanded={open}
         aria-haspopup="listbox"
+        aria-describedby={error && id ? `${id}-error` : undefined}
         className={triggerClass}
       >
-        <span className={`min-w-0 flex-1 truncate ${value ? "text-ink" : "text-muted/75"}`}>
+        <span className={`min-w-0 flex-1 truncate ${value ? "text-ink" : "text-[var(--sb-text-placeholder)]"}`}>
           {value || placeholder}
         </span>
         <span className="flex shrink-0 items-center gap-2">
@@ -165,7 +166,11 @@ export function NovaPoshtaSelect<T>({
       </button>
 
       {error && (
-        <p className={`mt-1.5 font-medium text-red-700 ${variant === "underline" ? "text-sm" : "text-xs"}`}>
+        <p
+          id={id ? `${id}-error` : undefined}
+          role="alert"
+          className={`mt-1.5 font-medium text-danger ${variant === "underline" ? "text-sm" : "text-xs"}`}
+        >
           {error}
         </p>
       )}

@@ -13,9 +13,10 @@ import {
   Home,
   Minus,
   Plus,
-  ShoppingBag,
   X,
 } from "lucide-react";
+import { BoutiqueBagIcon } from "@/components/icons/BoutiqueBagIcon";
+import { Badge, Button, IconButton } from "@/components/ui";
 import {
   getCategoryLabel,
   getRitualPairings,
@@ -260,9 +261,9 @@ export function ProductDetailClient({ product }: { product: Product }) {
   return (
     <div
       data-header-theme="parchment"
-      className="bg-parchment pt-[100px] pb-7 lg:pt-[128px] lg:pb-20"
+      className="bg-parchment sb-page-top-breadcrumb pb-7 lg:pb-20"
     >
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+      <div className="mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-12">
         {/* Breadcrumb Strip (strictly single-line on mobile) */}
         <motion.div
           initial={{ clipPath: "inset(0 100% 0 0)", opacity: 0.2 }}
@@ -272,7 +273,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
         >
           <nav
             aria-label="Breadcrumb"
-            className="flex min-w-0 flex-nowrap items-center gap-1.5 overflow-hidden text-[11px] font-medium tracking-[0.12em] text-muted uppercase sm:gap-2 sm:text-xs sm:tracking-[0.14em]"
+            className="flex min-w-0 flex-nowrap items-center gap-1.5 overflow-hidden text-[12px] font-medium tracking-[0.11em] text-muted uppercase sm:gap-2 sm:text-[13px] sm:tracking-[0.13em]"
           >
             <Link
               href="/"
@@ -346,9 +347,12 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 </div>
 
                 {product.badge && (
-                  <span className="pointer-events-none absolute top-4 left-4 border-l-2 border-accent bg-ink/90 px-3 py-1.5 text-[11px] leading-none font-bold tracking-[0.16em] text-accent uppercase">
+                  <Badge
+                    variant={product.badge === "bestseller" ? "hit" : "new"}
+                    className="pointer-events-none absolute top-4 left-4"
+                  >
                     {badgeLabel}
-                  </span>
+                  </Badge>
                 )}
 
                 {galleryCount > 1 && (
@@ -491,9 +495,12 @@ export function ProductDetailClient({ product }: { product: Product }) {
                     </AnimatePresence>
 
                     {product.badge && (
-                      <span className="pointer-events-none absolute top-5 left-5 z-10 border-l-2 border-accent bg-ink/90 px-3.5 py-1.5 text-[11px] leading-none font-bold tracking-[0.18em] text-accent uppercase">
+                      <Badge
+                        variant={product.badge === "bestseller" ? "hit" : "new"}
+                        className="pointer-events-none absolute top-5 left-5 z-10"
+                      >
                         {badgeLabel}
-                      </span>
+                      </Badge>
                     )}
                   </div>
                 </div>
@@ -501,16 +508,16 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 {galleryCount > 1 && (
                   <div className="mt-4 flex items-center justify-between gap-4 pt-1">
                     <div className="flex items-center gap-2.5">
-                      <button
-                        type="button"
+                      <IconButton
+                        variant="ghost"
+                        size="sm"
+                        icon={ArrowLeft}
+                        iconStrokeWidth={1.75}
                         onClick={() => selectImage(activeImage - 1, -1)}
                         aria-label={
                           lang === "uk" ? "Попереднє фото" : "Previous image"
                         }
-                        className="btn-tactile flex h-8 w-8 items-center justify-center text-ink/75 transition-colors hover:text-accent"
-                      >
-                        <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
-                      </button>
+                      />
 
                       <div className="flex items-center gap-1.5">
                         {galleryImages.map((src, idx) => {
@@ -535,16 +542,16 @@ export function ProductDetailClient({ product }: { product: Product }) {
                         })}
                       </div>
 
-                      <button
-                        type="button"
+                      <IconButton
+                        variant="ghost"
+                        size="sm"
+                        icon={ArrowRight}
+                        iconStrokeWidth={1.75}
                         onClick={() => selectImage(activeImage + 1, 1)}
                         aria-label={
                           lang === "uk" ? "Наступне фото" : "Next image"
                         }
-                        className="btn-tactile flex h-8 w-8 items-center justify-center text-ink/75 transition-colors hover:text-accent"
-                      >
-                        <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
-                      </button>
+                      />
                     </div>
 
                     <span className="text-xs font-medium tracking-[0.16em] text-muted tabular-nums">
@@ -574,7 +581,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 <p className="text-xs font-semibold tracking-[0.18em] text-accent uppercase">
                   {lang === "uk" ? "Про засіб" : "About Formula"}
                 </p>
-                <p className="mt-2.5 text-sm leading-relaxed text-ink-soft lg:text-[0.95rem]">
+                <p className="mt-2.5 sb-body leading-relaxed text-ink-soft">
                   {product.shortTagline[lang]}
                 </p>
 
@@ -582,7 +589,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   {freeFrom[lang].map((item) => (
                     <div
                       key={item}
-                      className="flex items-center gap-2 text-[0.8125rem] font-medium text-ink-soft"
+                      className="flex items-center gap-2 sb-label font-medium text-ink-soft"
                     >
                       <span className="h-1.5 w-1.5 shrink-0 bg-accent" />
                       <span>{item}</span>
@@ -603,7 +610,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
           <div className="lg:col-span-6 lg:pt-1">
             {/* 1. Title + Wishlist Heart */}
             <div className="flex items-start justify-between gap-4">
-              <h1 className="font-display text-3xl leading-[1.02] font-bold tracking-[-0.02em] text-ink uppercase sm:text-4xl lg:text-[42px]">
+              <h1 className="font-display text-[32px] leading-[1.02] font-bold tracking-[-0.02em] text-ink uppercase sm:text-[40px] lg:text-[48px]">
                 <CurtainReveal delay={0.08}>
                   {product.line ? product.line[lang] : product.name[lang]}
                 </CurtainReveal>
@@ -651,8 +658,8 @@ export function ProductDetailClient({ product }: { product: Product }) {
                         aria-pressed={active}
                         className={`btn-tactile min-h-[44px] rounded-none border px-4 py-2.5 text-xs font-medium tracking-[0.06em] transition-colors ${
                           active
-                            ? "border-ink bg-ink text-pearl hover:border-[#7CCBE0] hover:bg-[#7CCBE0] hover:text-ink"
-                            : "border-line bg-surface text-ink hover:border-[#7CCBE0] hover:bg-[#7CCBE0] hover:text-ink"
+                            ? "border-ink bg-ink text-pearl hover:border-aqua hover:bg-aqua hover:text-ink"
+                            : "border-line bg-surface text-ink hover:border-aqua hover:bg-aqua hover:text-ink"
                         }`}
                       >
                         <span>{v.label[lang]}</span>
@@ -706,17 +713,15 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   </AnimatePresence>
                 </div>
 
-                <button
-                  type="button"
+                <Button
+                  variant="accent"
+                  size="md"
+                  iconRight={BoutiqueBagIcon}
                   onClick={handleAdd}
-                  className="btn-tactile flex min-h-[48px] min-w-0 flex-1 items-center justify-center gap-3 rounded-none bg-[#7CCBE0] px-5 py-3 text-sm font-bold tracking-[0.12em] text-ink uppercase hover:bg-ink hover:text-pearl"
+                  className="min-w-0 flex-1"
                 >
-                  <span>{lang === "uk" ? "Додати у кошик" : "Add to Bag"}</span>
-                  <ShoppingBag
-                    className="h-[18px] w-[18px] shrink-0"
-                    strokeWidth={1.75}
-                  />
-                </button>
+                  {lang === "uk" ? "Додати у кошик" : "Add to Bag"}
+                </Button>
               </div>
             </div>
 
@@ -752,10 +757,10 @@ export function ProductDetailClient({ product }: { product: Product }) {
                     key={row.label.en}
                     className="grid grid-cols-12 items-baseline gap-3 py-3"
                   >
-                    <dt className="col-span-4 text-xs font-semibold tracking-[0.14em] text-muted uppercase">
+                    <dt className="col-span-4 sb-label font-semibold tracking-[0.12em] text-muted uppercase">
                       {row.label[lang]}
                     </dt>
-                    <dd className="col-span-8 text-ink">{row.value[lang]}</dd>
+                    <dd className="col-span-8 sb-body-secondary text-ink">{row.value[lang]}</dd>
                   </div>
                 ))}
               </dl>
@@ -785,7 +790,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 <p className="text-xs font-semibold tracking-[0.18em] text-accent uppercase">
                   {t("pdp.inci")}
                 </p>
-                <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 font-mono text-[0.8125rem] leading-relaxed text-muted">
+                <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 font-mono text-[14px] leading-relaxed text-muted lg:text-[15px]">
                   {ingredientsList.map((ing) => (
                     <li key={ing} className="flex items-start gap-2">
                       <span className="mt-1.5 h-1 w-1 shrink-0 bg-line-strong" />
@@ -825,7 +830,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                         {freeFrom[lang].map((item) => (
                           <div
                             key={item}
-                            className="flex items-center gap-2 text-[0.8125rem] font-medium text-ink-soft"
+                            className="flex items-center gap-2 sb-label font-medium text-ink-soft"
                           >
                             <span className="h-1.5 w-1.5 shrink-0 bg-accent" />
                             <span>{item}</span>
@@ -848,7 +853,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                       {usageSteps[lang].map((step, idx) => (
                         <li key={step} className="flex items-start gap-3">
                           {usageSteps[lang].length > 1 && (
-                            <span className="mt-0.5 text-[11px] font-semibold tracking-[0.14em] text-accent tabular-nums">
+                            <span className="mt-0.5 text-[12px] font-semibold tracking-[0.14em] text-accent tabular-nums">
                               {String(idx + 1).padStart(2, "0")}
                             </span>
                           )}
@@ -871,10 +876,10 @@ export function ProductDetailClient({ product }: { product: Product }) {
                           key={row.label.en}
                           className="grid grid-cols-12 items-baseline gap-3 py-2.5 first:pt-0 last:pb-0"
                         >
-                          <dt className="col-span-5 text-xs font-semibold tracking-[0.12em] text-muted uppercase">
+                          <dt className="col-span-5 sb-label font-semibold tracking-[0.1em] text-muted uppercase">
                             {row.label[lang]}
                           </dt>
-                          <dd className="col-span-7 text-ink">
+                          <dd className="col-span-7 sb-body-secondary text-ink">
                             {row.value[lang]}
                           </dd>
                         </div>
@@ -886,7 +891,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   key: "inci",
                   title: lang === "uk" ? "Склад" : "Ingredients (INCI)",
                   content: (
-                    <ul className="grid grid-cols-1 gap-y-1.5 font-mono text-[0.8125rem] leading-relaxed text-muted sm:grid-cols-2 sm:gap-x-4">
+                    <ul className="grid grid-cols-1 gap-y-1.5 font-mono text-[14px] leading-relaxed text-muted sm:grid-cols-2 sm:gap-x-4">
                       {ingredientsList.map((ing) => (
                         <li key={ing} className="flex items-start gap-2">
                           <span className="mt-1.5 h-1 w-1 shrink-0 bg-line-strong" />
@@ -906,18 +911,18 @@ export function ProductDetailClient({ product }: { product: Product }) {
                         setOpenMobileSection(isOpen ? "" : sec.key)
                       }
                       aria-expanded={isOpen}
-                      className="flex min-h-[52px] w-full items-center justify-between py-3.5 text-left text-[0.8125rem] font-semibold tracking-[0.15em] text-ink uppercase transition-colors hover:text-accent"
+                      className="flex min-h-[52px] w-full items-center justify-between py-3.5 text-left text-[15px] font-semibold tracking-[0.13em] text-ink uppercase transition-colors hover:text-accent"
                     >
                       <span>{sec.title}</span>
                       <ChevronDown
-                        className={`h-4 w-4 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        className={`h-4 w-4 shrink-0 transition-transform duration-[var(--motion-medium)] ease-[var(--ease-out)] ${
                           isOpen ? "rotate-180 text-accent" : "text-muted"
                         }`}
                         strokeWidth={1.75}
                       />
                     </button>
                     <div
-                      className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      className={`grid transition-[grid-template-rows,opacity] duration-[var(--motion-medium)] ease-[var(--ease-out)] ${
                         isOpen
                           ? "grid-rows-[1fr] opacity-100"
                           : "grid-rows-[0fr] opacity-0"
@@ -936,10 +941,10 @@ export function ProductDetailClient({ product }: { product: Product }) {
       </div>
 
       {/* DARK ARCHITECTURAL BAND: Active Ingredients */}
-      <section className="mt-8 bg-ink pt-9 pb-7 text-pearl lg:mt-20 lg:py-20">
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-          <p className="inline-flex items-center gap-2.5 text-xs font-semibold tracking-[0.18em] text-[#7CCBE0] uppercase">
-            <span className="h-[1.5px] w-6 bg-[#7CCBE0]" />
+      <section data-theme="dark" className="mt-8 bg-ink pt-9 pb-7 text-pearl lg:mt-20 lg:py-20">
+        <div className="mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-12">
+          <p className="inline-flex items-center gap-2.5 text-xs font-semibold tracking-[0.18em] text-aqua uppercase">
+            <span className="h-[1.5px] w-6 bg-aqua" />
             <span>{lang === "uk" ? "Формула" : "Formula"}</span>
           </p>
           <h2 className="mt-2.5 font-display text-2xl leading-[1.06] font-bold tracking-[-0.015em] text-pearl uppercase sm:text-3xl lg:text-4xl">
@@ -957,10 +962,10 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 className="flex flex-col border-l border-pearl/20 pl-5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold tracking-[0.16em] text-[#7CCBE0] uppercase">
+                  <span className="text-xs font-semibold tracking-[0.16em] text-aqua uppercase">
                     {act.role[lang]}
                   </span>
-                  <span className="text-xs font-medium tracking-[0.14em] text-pearl/45 tabular-nums">
+                  <span className="text-xs font-medium tracking-[0.14em] text-[var(--sb-text-muted)] tabular-nums">
                     {String(idx + 1).padStart(2, "0")}
                   </span>
                 </div>
@@ -978,7 +983,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
 
       {/* Complete the Ritual Pairings */}
       {pairings.length > 0 && (
-        <section className="mx-auto mt-8 max-w-[1440px] px-5 sm:px-8 lg:mt-20 lg:px-12">
+        <section className="mx-auto mt-8 max-w-[1600px] px-5 sm:px-8 lg:mt-20 lg:px-12">
           <p className="eyebrow inline-flex items-center gap-2.5 text-ink/75">
             <span className="h-[1.5px] w-6 bg-accent" />
             <span>{t("pdp.pairSub")}</span>
@@ -1038,7 +1043,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
             className={`relative h-[60px] shrink-0 overflow-hidden rounded-none border shadow-[0_12px_32px_rgba(22,33,44,0.14)] backdrop-blur-xl transition-[width,background-color,border-color] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
               mobileDockMode === "buy"
                 ? "w-[calc(100%-68px)] border-line-strong/80 bg-surface/95"
-                : "w-[88px] border-[#7CCBE0] bg-[#7CCBE0]"
+                : "w-[88px] border-aqua bg-aqua"
             }`}
           >
             <div
@@ -1049,7 +1054,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   : "pointer-events-none opacity-0"
               }`}
             >
-              <div className="inline-flex shrink-0 items-center">
+              <div className="hidden shrink-0 items-center min-[400px]:inline-flex">
                 <button
                   type="button"
                   tabIndex={mobileDockMode === "buy" ? 0 : -1}
@@ -1077,9 +1082,9 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 </button>
               </div>
 
-              <div className="w-[88px] shrink-0 text-center">
+              <div className="w-[82px] shrink-0 text-center">
                 {product.variants.length > 1 && variant && (
-                  <p className="truncate text-[9px] font-semibold tracking-[0.12em] text-muted uppercase">
+                  <p className="truncate text-[11px] font-semibold tracking-[0.1em] text-muted uppercase">
                     {variant.label[lang]}
                   </p>
                 )}
@@ -1092,9 +1097,9 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 type="button"
                 tabIndex={mobileDockMode === "buy" ? 0 : -1}
                 onClick={handleAdd}
-                className="btn-tactile flex h-[44px] min-w-0 flex-1 items-center justify-center rounded-none bg-[#7CCBE0] px-2.5 text-center text-[10.5px] leading-tight font-bold tracking-[0.08em] text-ink uppercase hover:bg-ink hover:text-pearl"
+                className="btn-tactile flex h-[44px] min-w-0 flex-1 items-center justify-center rounded-none bg-aqua px-2.5 text-center text-[14px] leading-tight font-bold tracking-[0.06em] text-ink uppercase hover:bg-ink hover:text-pearl"
               >
-                <span>{lang === "uk" ? "Додати у кошик" : "Add to Bag"}</span>
+                <span className="truncate">{lang === "uk" ? "У кошик" : "Add to Bag"}</span>
               </button>
             </div>
 
@@ -1103,16 +1108,16 @@ export function ProductDetailClient({ product }: { product: Product }) {
               onClick={handleAdd}
               aria-hidden={mobileDockMode !== "nav"}
               tabIndex={mobileDockMode === "nav" ? 0 : -1}
-              className={`absolute inset-0 flex h-full w-full flex-col items-center justify-center gap-0.5 px-1.5 text-center leading-tight font-bold tracking-[0.08em] text-ink uppercase transition-opacity duration-200 ${
+              className={`absolute inset-0 flex h-full w-full flex-col items-center justify-center gap-0.5 px-1.5 text-center leading-tight font-bold tracking-[0.04em] text-ink uppercase transition-opacity duration-200 ${
                 mobileDockMode === "nav"
                   ? "opacity-100 delay-100"
                   : "pointer-events-none opacity-0"
               }`}
             >
-              <span className="text-[10px]">
+              <span className="text-[13px]">
                 {lang === "uk" ? "Додати" : "Add to"}
               </span>
-              <span className="text-[9.5px]">
+              <span className="text-[12px]">
                 {lang === "uk" ? "у кошик" : "bag"}
                 {qty > 1 ? ` ×${qty}` : ""}
               </span>
@@ -1133,7 +1138,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
               }
               aria-hidden={mobileDockMode !== "buy"}
               tabIndex={mobileDockMode === "buy" ? 0 : -1}
-              className={`absolute inset-0 flex h-full w-full flex-col items-center justify-center gap-1 text-[9.5px] font-semibold tracking-[0.06em] text-ink uppercase transition-opacity duration-200 hover:text-accent ${
+              className={`absolute inset-0 flex h-full w-full flex-col items-center justify-center gap-1 text-[12px] font-semibold tracking-[0.01em] text-ink uppercase transition-opacity duration-200 hover:text-accent ${
                 mobileDockMode === "buy"
                   ? "opacity-100 delay-100"
                   : "pointer-events-none opacity-0"
@@ -1156,10 +1161,10 @@ export function ProductDetailClient({ product }: { product: Product }) {
               <Link
                 href="/"
                 tabIndex={mobileDockMode === "nav" ? 0 : -1}
-                className="flex h-full flex-col items-center justify-center gap-1 text-[9px] font-semibold tracking-[0.05em] text-muted uppercase transition-colors hover:text-ink"
+                className="flex h-full flex-col items-center justify-center gap-1 px-0.5 text-[12px] font-semibold tracking-[0.01em] text-muted uppercase transition-colors hover:text-ink"
               >
                 <Home className="h-[18px] w-[18px]" strokeWidth={1.65} />
-                <span className="leading-none">
+                <span className="truncate leading-none">
                   {lang === "uk" ? "Головна" : "Home"}
                 </span>
               </Link>
@@ -1167,10 +1172,10 @@ export function ProductDetailClient({ product }: { product: Product }) {
               <Link
                 href="/catalog"
                 tabIndex={mobileDockMode === "nav" ? 0 : -1}
-                className="flex h-full flex-col items-center justify-center gap-1 text-[9px] font-semibold tracking-[0.05em] text-muted uppercase transition-colors hover:text-ink"
+                className="flex h-full flex-col items-center justify-center gap-1 px-0.5 text-[12px] font-semibold tracking-[0.01em] text-muted uppercase transition-colors hover:text-ink"
               >
                 <Grid2x2 className="h-[18px] w-[18px]" strokeWidth={1.65} />
-                <span className="leading-none">
+                <span className="truncate leading-none">
                   {lang === "uk" ? "Каталог" : "Catalog"}
                 </span>
               </Link>
@@ -1179,20 +1184,20 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 type="button"
                 onClick={() => openOverlay("cart")}
                 tabIndex={mobileDockMode === "nav" ? 0 : -1}
-                className="relative flex h-full flex-col items-center justify-center gap-1 text-[9px] font-semibold tracking-[0.05em] text-muted uppercase transition-colors hover:text-ink"
+                className="relative flex h-full flex-col items-center justify-center gap-1 px-0.5 text-[12px] font-semibold tracking-[0.01em] text-muted uppercase transition-colors hover:text-ink"
               >
                 <span className="relative inline-flex">
-                  <ShoppingBag
+                  <BoutiqueBagIcon
                     className="h-[18px] w-[18px]"
                     strokeWidth={1.65}
                   />
                   {cartCount > 0 && (
-                    <span className="absolute -top-1.5 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-none bg-[#7CCBE0] px-1 text-[9px] leading-none font-bold text-ink tabular-nums">
+                    <span className="absolute -top-1.5 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-none bg-aqua px-1 text-[10px] leading-none font-bold text-ink tabular-nums">
                       {cartCount}
                     </span>
                   )}
                 </span>
-                <span className="leading-none">
+                <span className="truncate leading-none">
                   {lang === "uk" ? "Кошик" : "Bag"}
                 </span>
               </button>

@@ -21,7 +21,7 @@ export function ContactsClient() {
   return (
     <section
       data-header-theme="parchment"
-      className="min-h-[100dvh] bg-parchment pt-[104px] pb-32 lg:pt-[124px] lg:pb-24"
+      className="min-h-[100dvh] bg-parchment sb-page-top pb-32 lg:pb-24"
     >
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         {/* Clean Single-Line Display Headline + Subtitle (matching Catalog, Ritual, Atelier, Journal) */}

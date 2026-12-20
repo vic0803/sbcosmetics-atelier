@@ -13,7 +13,7 @@ export function Price({ value, lang = "uk", prefix, className }: PriceProps) {
       {prefix}
       {formatPriceNumber(value, lang)}
       {"\u202F"}
-      <span className="text-[0.7em] font-normal">₴</span>
+      <span className="text-[max(0.82em,12px)] font-normal">₴</span>
     </span>
   );
 }

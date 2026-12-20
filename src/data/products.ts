@@ -557,7 +557,7 @@ const RAW_PRODUCTS: Product[] = [
     category: "face",
     ritualStep: "cleanse",
     stepNumber: "01",
-    badge: null,
+    badge: "bestseller",
     rating: 4.82,
     reviews: 73,
     image: "/assets/products/face-foam.jpg",

@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowLeft, ShoppingBag } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { BoutiqueBagIcon } from "@/components/icons/BoutiqueBagIcon";
 import Link from "next/link";
 import { useStore } from "@/context/StoreContext";
 import type { JournalArticle } from "@/data/journal";
@@ -15,7 +16,7 @@ export function JournalArticleClient({ article }: { article: JournalArticle }) {
   return (
     <article
       data-header-theme="parchment"
-      className="min-h-[100dvh] bg-parchment pt-[124px] pb-24 lg:pt-[148px] lg:pb-28"
+      className="min-h-[100dvh] bg-parchment sb-page-top-breadcrumb pb-24 lg:pb-28"
     >
       <div className="mx-auto max-w-[1040px] px-5 sm:px-8 lg:px-12">
         {/* Top Back Link + Category Meta */}
@@ -28,7 +29,7 @@ export function JournalArticleClient({ article }: { article: JournalArticle }) {
             <span>{t("home.journalAll")}</span>
           </Link>
 
-          <div className="flex items-center gap-3 text-[11px] font-semibold tracking-[0.16em] uppercase tabular-nums">
+          <div className="flex items-center gap-3 sb-meta font-semibold tracking-[0.14em] uppercase tabular-nums">
             <span className="text-accent">{article.category[lang]}</span>
             <span className="text-line-strong" aria-hidden="true">·</span>
             <span className="text-muted">{article.date[lang]}</span>
@@ -111,9 +112,9 @@ export function JournalArticleClient({ article }: { article: JournalArticle }) {
                     <button
                       type="button"
                       onClick={() => addProductToCart(p.id, 1, 0)}
-                      className="btn-tactile mt-3.5 inline-flex min-h-[40px] items-center gap-2 rounded-none bg-ink px-4 py-2 text-[11px] font-bold tracking-[0.14em] text-pearl uppercase hover:bg-[#7CCBE0] hover:text-ink"
+                      className="btn-tactile mt-3.5 inline-flex min-h-[40px] items-center gap-2 rounded-none bg-ink px-4 py-2 sb-meta font-bold tracking-[0.12em] text-pearl uppercase hover:bg-aqua hover:text-ink"
                     >
-                      <ShoppingBag className="h-3.5 w-3.5" />
+                      <BoutiqueBagIcon className="h-3.5 w-3.5" />
                       <span>{t("common.addToCart")}</span>
                     </button>
                   </div>

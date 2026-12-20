@@ -1,6 +1,8 @@
 "use client";
 
-import { ShoppingBag, User } from "lucide-react";
+import { User } from "lucide-react";
+import { BoutiqueBagIcon } from "@/components/icons/BoutiqueBagIcon";
+import { IconButton } from "@/components/ui";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -189,7 +191,7 @@ export function Header({
             {[0, 1, 2, 3].map((i) => (
               <span key={i} className="inline-flex shrink-0 items-center">
                 <span className="whitespace-nowrap px-6 sm:px-9">{promoText}</span>
-                <span className="text-[#7CCBE0]/65" aria-hidden="true">
+                <span className="text-aqua/65" aria-hidden="true">
                   ✦
                 </span>
               </span>
@@ -205,12 +207,12 @@ export function Header({
         );
 
         return (
-          <div className="announcement-marquee-wrap isolate flex h-8 w-full items-center overflow-hidden bg-ink text-[10px] font-medium tracking-[0.12em] text-pearl/92 uppercase [contain:layout_paint] sm:text-[11px] sm:tracking-[0.14em]">
+          <div className="announcement-marquee-wrap isolate flex h-[var(--sb-announcement-height)] w-full items-center overflow-hidden bg-ink text-[11px] font-medium tracking-[0.11em] text-pearl/92 uppercase [contain:layout_paint] sm:text-[12px] sm:tracking-[0.13em] xl:text-[13px]">
             {safeHref ? (
               <Link
                 href={safeHref}
                 aria-label={promoText}
-                className="flex h-full w-full items-center overflow-hidden transition-colors hover:text-[#7CCBE0]"
+                className="flex h-full w-full items-center overflow-hidden transition-colors hover:text-aqua"
               >
                 {marqueeContent}
               </Link>
@@ -223,7 +225,7 @@ export function Header({
 
       {/* Act 0B: Translucent Section-Adaptive Navigation Bar (isolated compositor layer to prevent backdrop-filter flicker under marquee) */}
       <div className={`isolate ${scrolled ? "transition-colors duration-300 " : ""}${navBarClass}`}>
-        <div className="grid h-[64px] w-full grid-cols-3 items-center px-4 sm:px-6 lg:h-[68px] lg:grid-cols-[1fr_auto_1fr] lg:px-8 xl:px-10">
+        <div className="grid h-[var(--sb-nav-height)] w-full grid-cols-3 items-center px-4 sm:px-6 lg:grid-cols-[1fr_auto_1fr] lg:px-8 xl:px-10">
           {/* Left: Desktop Monogram + Wordmark (spacer on mobile to keep wordmark centered) */}
           <div className="flex items-center gap-2.5">
             <Link
@@ -322,7 +324,7 @@ export function Header({
           {/* Right: UA / EN on all screens; Account + Bag on desktop only (mobile Bag lives in MobileBottomBar) */}
           <div className="flex items-center justify-end gap-3 lg:gap-4">
             {/* Minimalist slash UA / EN switcher (44px touch targets on mobile) */}
-            <div className="flex items-center gap-0.5 text-[12px] font-semibold tracking-[0.1em] uppercase lg:gap-1.5 lg:text-[13px]">
+            <div className="flex items-center gap-0.5 text-[13px] font-semibold tracking-[0.1em] uppercase lg:gap-1.5 lg:text-[14px]">
               <button
                 type="button"
                 onClick={() => setLang("uk")}
@@ -357,14 +359,13 @@ export function Header({
             </div>
 
             {/* Desktop Account icon: always opens the wide desktop Account slide-over panel */}
-            <button
-              type="button"
+            <IconButton
+              size="sm"
+              variant={isDarkTheme ? "inverse" : "ghost"}
               onClick={() => openOverlay("account")}
               aria-label={t("nav.account")}
-              className={`btn-tactile relative hidden h-10 w-10 items-center justify-center rounded-none lg:flex ${
-                isDarkTheme
-                  ? "text-pearl hover:bg-pearl/10"
-                  : "text-ink hover:bg-ink/5"
+              className={`relative hidden border-0 lg:flex ${
+                isDarkTheme ? "hover:bg-pearl/10 hover:text-pearl" : ""
               }`}
             >
               <User className="h-[19px] w-[19px]" strokeWidth={1.7} />
@@ -376,7 +377,7 @@ export function Header({
                   }`}
                 />
               )}
-            </button>
+            </IconButton>
 
             {/* Desktop Cart trigger (sharp 90° architectural button matching global design system) */}
             <button
@@ -389,11 +390,11 @@ export function Header({
                   : "border-ink bg-ink text-surface hover:border-accent hover:bg-accent hover:text-ink"
               }`}
             >
-              <ShoppingBag className="h-[15px] w-[15px]" strokeWidth={1.8} />
-              <span className="text-[12px] font-semibold tracking-[0.12em] uppercase">
+              <BoutiqueBagIcon className="h-[16px] w-[16px]" strokeWidth={1.8} />
+              <span className="text-[14px] font-semibold tracking-[0.1em] uppercase">
                 {t("nav.cart")}
               </span>
-              <span className="flex h-5 min-w-5 items-center justify-center rounded-none bg-accent px-1.5 text-[10px] font-bold text-ink transition-colors group-hover:bg-ink group-hover:text-pearl">
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-none bg-accent px-1.5 text-[12px] font-bold text-ink transition-colors group-hover:bg-ink group-hover:text-pearl">
                 {cartCount}
               </span>
             </button>

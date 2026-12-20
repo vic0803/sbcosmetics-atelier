@@ -4,6 +4,13 @@ import { useEffect, useState } from "react";
 import { Check, Mail, Sparkles } from "lucide-react";
 import { SlideSheet } from "./SlideSheet";
 import { useStore } from "@/context/StoreContext";
+import { FormField } from "@/components/forms/FormField";
+import {
+  extractFieldErrors,
+  newsletterFormSchema,
+  resolveValidationMessage,
+  type ValidationErrorCode,
+} from "@/lib/validation";
 
 const STORAGE_KEY = "sb_release_newsletter_v1";
 
@@ -52,10 +59,6 @@ function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
-function isValidEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
-}
-
 export interface ReleaseNewsletterSheetProps {
   open: boolean;
   onClose: () => void;
@@ -76,14 +79,16 @@ export function ReleaseNewsletterSheet({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<
+    Partial<Record<"email" | "name" | "consent", ValidationErrorCode>>
+  >({});
 
   // Sync persisted state & prefill user profile whenever sheet opens
   useEffect(() => {
     if (!open) return;
     const loaded = readStoredState();
     setStore(loaded);
-    setError(null);
+    setFieldErrors({});
 
     if (user?.email) {
       setEmail(user.email);
@@ -112,26 +117,20 @@ export function ReleaseNewsletterSheet({
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setError(null);
+    setFieldErrors({});
 
-    const trimmedEmail = email.trim();
-    if (!isValidEmail(trimmedEmail)) {
-      setError(
-        lang === "uk"
-          ? "Введіть коректну адресу електронної пошти"
-          : "Please enter a valid email address"
+    const parsed = newsletterFormSchema.safeParse({
+      email,
+      name,
+      consent,
+    });
+    if (!parsed.success) {
+      setFieldErrors(
+        extractFieldErrors<"email" | "name" | "consent">(parsed.error)
       );
       return;
     }
-
-    if (!consent) {
-      setError(
-        lang === "uk"
-          ? "Підтвердіть згоду на отримання розсилки"
-          : "Please confirm your consent to receive release emails"
-      );
-      return;
-    }
+    const trimmedEmail = parsed.data.email;
 
     const norm = normalizeEmail(trimmedEmail);
     const alreadyExists = store.entries.some(
@@ -188,7 +187,7 @@ export function ReleaseNewsletterSheet({
     writeStoredState(nextState);
     setStore(nextState);
     setConsent(false);
-    setError(null);
+    setFieldErrors({});
     if (!user?.email) {
       setEmail("");
       setName("");
@@ -276,71 +275,81 @@ export function ReleaseNewsletterSheet({
             </p>
           </div>
 
-          <div>
-            <label
-              htmlFor="release-newsletter-name"
-              className="block text-[11px] font-semibold tracking-[0.15em] text-muted uppercase"
-            >
-              {lang === "uk" ? "Імʼя (необовʼязково)" : "Name (optional)"}
-            </label>
-            <input
-              id="release-newsletter-name"
-              type="text"
-              autoComplete="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder={lang === "uk" ? "Софія" : "Sophie"}
-              className="mt-2 w-full rounded-none border border-parchment-line bg-surface px-4 py-3 text-sm text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none"
-            />
-          </div>
+          <FormField
+            id="release-newsletter-name"
+            label={lang === "uk" ? "Імʼя (необовʼязково)" : "Name (optional)"}
+            labelClassName="block sb-label font-semibold tracking-[0.12em] text-muted uppercase"
+            error={resolveValidationMessage(fieldErrors.name, lang)}
+          >
+            {(a11y) => (
+              <input
+                {...a11y}
+                type="text"
+                autoComplete="name"
+                value={name}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (fieldErrors.name) setFieldErrors((p) => ({ ...p, name: undefined }));
+                }}
+                placeholder={lang === "uk" ? "Софія" : "Sophie"}
+                className="mt-2 w-full rounded-none border border-[var(--sb-border-control)] bg-surface px-4 py-3 text-sm text-ink placeholder:text-[var(--sb-text-placeholder)] focus:border-[var(--sb-focus-ring)] focus:outline-none"
+              />
+            )}
+          </FormField>
+
+          <FormField
+            id="release-newsletter-email"
+            label={lang === "uk" ? "Електронна пошта" : "Email address"}
+            required
+            labelClassName="block sb-label font-semibold tracking-[0.12em] text-muted uppercase"
+            error={resolveValidationMessage(fieldErrors.email, lang)}
+          >
+            {(a11y) => (
+              <input
+                {...a11y}
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: undefined }));
+                }}
+                placeholder="name@example.com"
+                className="mt-2 w-full rounded-none border border-[var(--sb-border-control)] bg-surface px-4 py-3 text-sm text-ink placeholder:text-[var(--sb-text-placeholder)] focus:border-[var(--sb-focus-ring)] focus:outline-none"
+              />
+            )}
+          </FormField>
 
           <div>
-            <label
-              htmlFor="release-newsletter-email"
-              className="block text-[11px] font-semibold tracking-[0.15em] text-muted uppercase"
-            >
-              {lang === "uk" ? "Електронна пошта *" : "Email address *"}
+            <label className="flex cursor-pointer items-start gap-3 pt-1">
+              <input
+                type="checkbox"
+                checked={consent}
+                aria-invalid={Boolean(fieldErrors.consent) || undefined}
+                aria-describedby={fieldErrors.consent ? "release-newsletter-consent-error" : undefined}
+                onChange={(e) => {
+                  setConsent(e.target.checked);
+                  if (fieldErrors.consent) setFieldErrors((p) => ({ ...p, consent: undefined }));
+                }}
+                className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded-none border-parchment-line accent-aqua-dark"
+              />
+              <span className="text-xs leading-relaxed text-ink-soft">
+                {lang === "uk"
+                  ? "Погоджуюся отримувати листи про нові формули, лімітовані партії та новини Sophie Bilynska Cosmetics. Можу відписатися в будь-який момент."
+                  : "I agree to receive emails about new formulas, small-batch drops, and news from Sophie Bilynska Cosmetics. I can unsubscribe at any time."}
+              </span>
             </label>
-            <input
-              id="release-newsletter-email"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                if (error) setError(null);
-              }}
-              placeholder="name@example.com"
-              className="mt-2 w-full rounded-none border border-parchment-line bg-surface px-4 py-3 text-sm text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none"
-            />
+            {fieldErrors.consent && (
+              <p
+                id="release-newsletter-consent-error"
+                role="alert"
+                className="mt-2 border-l-2 border-danger bg-danger-bg px-3.5 py-2 text-xs font-medium text-danger-hover"
+              >
+                {resolveValidationMessage(fieldErrors.consent, lang)}
+              </p>
+            )}
           </div>
-
-          <label className="flex cursor-pointer items-start gap-3 pt-1">
-            <input
-              type="checkbox"
-              checked={consent}
-              onChange={(e) => {
-                setConsent(e.target.checked);
-                if (error) setError(null);
-              }}
-              className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded-none border-parchment-line accent-[#24738b]"
-            />
-            <span className="text-xs leading-relaxed text-ink-soft">
-              {lang === "uk"
-                ? "Погоджуюся отримувати листи про нові формули, лімітовані партії та новини Sophie Bilynska Cosmetics. Можу відписатися в будь-який момент."
-                : "I agree to receive emails about new formulas, small-batch drops, and news from Sophie Bilynska Cosmetics. I can unsubscribe at any time."}
-            </span>
-          </label>
-
-          {error && (
-            <p
-              role="alert"
-              className="border-l-2 border-red-600 bg-red-50/70 px-3.5 py-2.5 text-xs font-medium text-red-800"
-            >
-              {error}
-            </p>
-          )}
 
           <button
             type="submit"

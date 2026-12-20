@@ -3,7 +3,9 @@
 import { X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
-import { LUXURY_EASE } from "./MotionPrimitives";
+import { useStore } from "@/context/StoreContext";
+import { MOTION_DURATION_SEC, MOTION_EASE } from "@/lib/motion";
+import { IconButton } from "./ui";
 
 interface SlideSheetProps {
   open: boolean;
@@ -33,6 +35,7 @@ export function SlideSheet({
   children,
   footer,
 }: SlideSheetProps) {
+  const { lang, consumeOverlayTrigger } = useStore();
   const [isDesktop, setIsDesktop] = useState(false);
   const titleId = useId();
   const dialogRef = useRef<HTMLElement | null>(null);
@@ -50,10 +53,15 @@ export function SlideSheet({
   useEffect(() => {
     if (!open) return;
 
-    previousFocusRef.current =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
+    if (!previousFocusRef.current) {
+      const captured = consumeOverlayTrigger();
+      previousFocusRef.current =
+        captured ??
+        (document.activeElement instanceof HTMLElement &&
+        document.activeElement !== document.body
+          ? document.activeElement
+          : null);
+    }
 
     const focusTimer = window.setTimeout(() => {
       const dialog = dialogRef.current;
@@ -96,16 +104,24 @@ export function SlideSheet({
     return () => {
       window.clearTimeout(focusTimer);
       document.removeEventListener("keydown", handleKeyDown);
-      if (previousFocusRef.current?.isConnected) {
-        previousFocusRef.current.focus();
-      }
     };
-  }, [open, onClose]);
+  }, [open, onClose, consumeOverlayTrigger]);
+
+  const restoreTriggerFocus = () => {
+    const prev = previousFocusRef.current;
+    previousFocusRef.current = null;
+    if (!prev?.isConnected) return;
+    window.requestAnimationFrame(() => {
+      if (prev.isConnected) {
+        prev.focus();
+      }
+    });
+  };
 
   const isParchment = surface === "parchment";
 
   return (
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={restoreTriggerFocus}>
       {open && (
         <div className="fixed inset-0 z-[90]">
           {/* Backdrop */}
@@ -114,7 +130,7 @@ export function SlideSheet({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.34, ease: LUXURY_EASE }}
+            transition={{ duration: MOTION_DURATION_SEC.medium, ease: MOTION_EASE.out }}
             onClick={closeOnBackdrop ? onClose : undefined}
             className={`absolute inset-0 ${
               isParchment
@@ -137,7 +153,7 @@ export function SlideSheet({
             exit={
               isDesktop ? { x: 44, opacity: 0 } : { y: 40, opacity: 0 }
             }
-            transition={{ duration: 0.44, ease: LUXURY_EASE }}
+            transition={{ duration: MOTION_DURATION_SEC.slow, ease: MOTION_EASE.out }}
             className={`fixed inset-x-0 flex flex-col rounded-none text-ink outline-none lg:inset-y-0 lg:left-auto lg:right-0 lg:bottom-0 lg:max-h-none lg:border-t-0 lg:border-b-0 ${
               aboveMobileNav
                 ? "bottom-[calc(84px+env(safe-area-inset-bottom,0px))] max-h-[calc(100dvh-104px-env(safe-area-inset-bottom,0px))] border-b"
@@ -178,8 +194,8 @@ export function SlideSheet({
                   id={titleId}
                   className={`font-display text-ink uppercase ${
                     isParchment
-                      ? "text-sm font-bold tracking-[0.16em]"
-                      : "text-base font-semibold tracking-[0.14em]"
+                      ? "text-[22px] leading-tight font-bold tracking-[0.06em] sm:text-[24px]"
+                      : "text-xl font-semibold tracking-[0.08em]"
                   }`}
                 >
                   {title}
@@ -190,18 +206,15 @@ export function SlideSheet({
                   </p>
                 )}
               </div>
-              <button
-                type="button"
+              <IconButton
+                icon={X}
+                iconStrokeWidth={1.7}
+                size="md"
+                variant={isParchment ? "ghost" : "subtle"}
                 onClick={onClose}
-                aria-label="Close"
-                className={
-                  isParchment
-                    ? "-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-none text-ink/70 transition-colors hover:text-ink"
-                    : "btn-tactile flex h-11 w-11 shrink-0 items-center justify-center rounded-none border border-line bg-surface-soft text-ink hover:border-ink hover:bg-ink hover:text-surface"
-                }
-              >
-                <X className="h-4 w-4" strokeWidth={1.7} />
-              </button>
+                aria-label={lang === "uk" ? "Закрити" : "Close"}
+                className={isParchment ? "-mr-2" : ""}
+              />
             </div>
 
             {/* Scrollable Body */}

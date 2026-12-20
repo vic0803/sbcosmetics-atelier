@@ -1,0 +1,45 @@
+/* ============================================================================
+ * Sophie Bilynska Cosmetics — Centralized Motion & Reduced-Motion System
+ *
+ * Duration & easing tokens aligned across CSS transitions and src/lib/motion.ts.
+ * Complex choreography (Hero scroll veil, CreamAlchemy video scrub) keeps its
+ * own dedicated timing while respecting prefers-reduced-motion.
+ * ============================================================================ */
+
+:root {
+  /* Semantic Durations */
+  --motion-instant: 100ms;
+  --motion-fast: 160ms;
+  --motion-normal: 240ms;
+  --motion-medium: 320ms;
+  --motion-slow: 450ms;
+  --motion-showcase: 520ms;
+  --motion-cinematic: 800ms;
+
+  /* Brand Easings */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+}
+
+/* Unified Reduced Motion: keep all controls functional, disable large transforms & individual CSS scale/translate/rotate */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  .btn-tactile:active {
+    transform: none !important;
+    scale: none !important;
+  }
+
+  .showcase-slide,
+  .showcase-slide img,
+  .sb-motion-img {
+    transition-duration: 0.01ms !important;
+    transform: none !important;
+    scale: none !important;
+    translate: none !important;
+    rotate: none !important;
+  }
+}

@@ -4,6 +4,7 @@ import { Instagram, Mail, MessageSquare, Phone, Send } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { ContactModal } from "@/components/ContactModal";
+import { ButtonLink } from "@/components/ui";
 import { useStore } from "@/context/StoreContext";
 import { assetPath } from "@/lib/assets";
 
@@ -13,11 +14,12 @@ export function Footer() {
 
   return (
     <footer
+      data-theme="dark"
       data-header-theme="navy"
       data-hide-mobile-header="true"
       className="flex min-h-[100dvh] flex-col border-t border-pearl/10 bg-ink pb-[calc(56px+env(safe-area-inset-bottom,0px))] text-pearl lg:block lg:min-h-0 lg:pb-0"
     >
-      <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between px-8 pt-8 pb-7 sm:px-10 lg:block lg:px-12 lg:pt-16 lg:pb-12">
+      <div className="sb-container flex flex-1 flex-col justify-between pt-8 pb-7 lg:block lg:pt-16 lg:pb-12">
         <div>
           {/* Top Concierge Band: Personal Technologist + Message on Telegram */}
           <div className="flex flex-col items-start justify-between gap-4 border-b border-pearl/12 pb-6 lg:flex-row lg:items-center lg:gap-8 lg:pb-12">
@@ -34,17 +36,16 @@ export function Footer() {
               </h2>
             </div>
 
-            <a
+            <ButtonLink
               href="https://t.me/+380631790642"
-              target="_blank"
-              rel="noreferrer"
-              className="btn-tactile inline-flex min-h-[48px] w-full shrink-0 items-center justify-center gap-2.5 whitespace-nowrap rounded-none bg-surface px-7 py-3 text-xs font-bold tracking-[0.16em] text-ink uppercase hover:bg-accent sm:w-auto lg:min-h-[52px] lg:py-3.5"
+              external
+              variant="inverse"
+              size="lg"
+              iconLeft={Send}
+              className="w-full shrink-0 whitespace-nowrap sm:w-auto"
             >
-              <Send className="h-4 w-4 shrink-0" />
-              <span>
-                {lang === "uk" ? "Написати в Telegram" : "Message on Telegram"}
-              </span>
-            </a>
+              {lang === "uk" ? "Написати в Telegram" : "Message on Telegram"}
+            </ButtonLink>
           </div>
 
           {/* Brand Crest & Wordmark Logo in White (Centered Stacked on Mobile, Horizontal on sm+) */}
@@ -75,10 +76,10 @@ export function Footer() {
           </div>
         </div>
 
-        {/* 4 Clean Columns (Balanced 4+4 / 3+3 on Mobile, 16px Headings, 18px Links) */}
-        <div className="mt-4 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4 lg:mt-12 lg:gap-12">
+        {/* 4 Clean Columns (2x2 on Mobile & 768px Tablet so contact email never overflows, 4-col on lg+ Desktop) */}
+        <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-4 lg:mt-12 lg:grid-cols-4 lg:gap-12">
           <div>
-            <p className="text-[16px] leading-none font-semibold tracking-[0.14em] text-accent uppercase lg:text-[0.72rem] lg:tracking-[0.18em]">
+            <p className="sb-label leading-none font-semibold tracking-[0.14em] text-accent uppercase lg:tracking-[0.16em]">
               {t("footer.shop")}
             </p>
             <ul className="mt-2 space-y-1 text-[18px] leading-[1.2] text-pearl/85 lg:mt-4 lg:space-y-2.5 lg:text-sm lg:leading-normal">
@@ -106,7 +107,7 @@ export function Footer() {
           </div>
 
           <div>
-            <p className="text-[16px] leading-none font-semibold tracking-[0.14em] text-accent uppercase lg:text-[0.72rem] lg:tracking-[0.18em]">
+            <p className="sb-label leading-none font-semibold tracking-[0.14em] text-accent uppercase lg:tracking-[0.16em]">
               {t("footer.brand")}
             </p>
             <ul className="mt-2 space-y-1 text-[18px] leading-[1.2] text-pearl/85 lg:mt-4 lg:space-y-2.5 lg:text-sm lg:leading-normal">
@@ -129,7 +130,7 @@ export function Footer() {
           </div>
 
           <div>
-            <p className="text-[16px] leading-none font-semibold tracking-[0.14em] text-accent uppercase lg:text-[0.72rem] lg:tracking-[0.18em]">
+            <p className="sb-label leading-none font-semibold tracking-[0.14em] text-accent uppercase lg:tracking-[0.16em]">
               {lang === "uk" ? "Клієнтам" : "Client Care"}
             </p>
             <ul className="mt-2 space-y-1 text-[18px] leading-[1.2] text-pearl/85 lg:mt-4 lg:space-y-2.5 lg:text-sm lg:leading-normal">
@@ -159,11 +160,11 @@ export function Footer() {
             </ul>
           </div>
 
-          <div>
-            <p className="text-[16px] leading-none font-semibold tracking-[0.14em] text-accent uppercase lg:text-[0.72rem] lg:tracking-[0.18em]">
+          <div className="col-span-2 min-w-0 min-[400px]:col-span-1">
+            <p className="sb-label leading-none font-semibold tracking-[0.14em] text-accent uppercase lg:tracking-[0.16em]">
               {t("footer.contact")}
             </p>
-            <ul className="mt-2 space-y-1 text-[18px] leading-[1.2] text-pearl/85 lg:mt-4 lg:space-y-3 lg:text-sm lg:leading-normal">
+            <ul className="mt-2 space-y-1 text-[16px] leading-[1.2] text-pearl/85 sm:text-[18px] lg:mt-4 lg:space-y-3 lg:text-sm lg:leading-normal">
               <li className="flex items-center gap-2">
                 <Phone
                   className="h-4 w-4 shrink-0 text-accent"
@@ -171,7 +172,7 @@ export function Footer() {
                 />
                 <a
                   href="tel:+380631790642"
-                  className="text-[17px] whitespace-nowrap hover:text-pearl lg:text-sm"
+                  className="text-[16px] whitespace-nowrap hover:text-pearl sm:text-[17px] lg:text-sm"
                 >
                   +380 (63) 179-06-42
                 </a>
@@ -197,7 +198,7 @@ export function Footer() {
                 />
                 <a
                   href="mailto:sb.cosm@gmail.com"
-                  className="hover:text-pearl"
+                  className="break-all hover:text-pearl lg:break-normal"
                 >
                   sb.cosm@gmail.com
                 </a>
@@ -222,11 +223,11 @@ export function Footer() {
         </div>
 
         {/* Bottom Strip: Working Hours (single line) & Copyright */}
-        <div className="mt-3 flex flex-col items-start justify-between gap-1 border-t border-pearl/10 pt-3 text-xs text-pearl/60 sm:flex-row sm:items-center lg:mt-12 lg:gap-1.5 lg:pt-6">
-          <p className="text-xs tracking-[0.04em] text-pearl/75">
+        <div className="mt-3 flex flex-col items-start justify-between gap-1 border-t border-pearl/10 pt-3 sb-meta text-pearl/60 sm:flex-row sm:items-center lg:mt-12 lg:gap-1.5 lg:pt-6">
+          <p className="sb-meta tracking-[0.04em] text-pearl/75">
             {t("footer.hours")}
           </p>
-          <p className="text-xs text-pearl/60">
+          <p className="sb-meta text-pearl/60">
             © {new Date().getFullYear()} Sophie Bilynska Cosmetics®.{" "}
             {t("footer.rights")}
           </p>
