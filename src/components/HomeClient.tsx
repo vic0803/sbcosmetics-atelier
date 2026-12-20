@@ -1093,7 +1093,7 @@ export function HomeClient({
       />
 
       {/* Everything after the hero rides on an isolated opaque layer (no CSS transform so fixed window apertures pin to the viewport) */}
-      <div className="relative z-10 isolate bg-[#f4efe8]">
+      <div className="relative z-10 isolate bg-[#F5F2EB]">
       {/* ==================== ACT 2: BESTSELLERS — DEEP SLATE NAVY GALLERY ==================== */}
       <section
         id="signature-formulas"
@@ -1304,7 +1304,7 @@ export function HomeClient({
       {/* ==================== V2 TRUST BAR — MOBILE + DESKTOP 4-PILLAR PROOF STRIP ==================== */}
       <section
         data-header-theme="paper"
-        className="bg-[#f4efe8] py-4 lg:py-6"
+        className="bg-[#F5F2EB] py-4 lg:py-6"
       >
         <div className="relative mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
           {/* Mobile-only clean architectural crosshair (+) with symmetrical top/bottom vertical inset */}
@@ -1354,7 +1354,7 @@ export function HomeClient({
       {/* ==================== ACT 2.5: EDITORIAL BENTO — INTEGRATED TEXT TILE + 3 CATEGORY TILES ==================== */}
       <section
         data-header-theme="paper"
-        className="relative overflow-hidden bg-[#f4efe8] py-14 lg:py-20"
+        className="relative overflow-hidden bg-[#F5F2EB] py-14 lg:py-20"
       >
         <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-8 lg:px-12">
           <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:h-[620px] lg:grid-cols-12 lg:grid-rows-2 lg:gap-4 xl:h-[680px]">
@@ -1432,10 +1432,10 @@ export function HomeClient({
         </div>
       </section>
 
-      {/* ==================== ACT 3 (V2): DARK SAPPHIRE CINEMA SPOTLIGHT — ICE-BLOOM.MP4 ==================== */}
+      {/* ==================== ACT 3 (V2): DARK OBSIDIAN CINEMA SPOTLIGHT — ICE-BLOOM.MP4 ==================== */}
       <section
-        data-header-theme="sapphire"
-        className="relative overflow-hidden border-t border-pearl/10 bg-espresso py-16 text-pearl [contain:layout_paint] lg:py-24"
+        data-header-theme="navy"
+        className="relative overflow-hidden border-t border-pearl/10 bg-ink py-16 text-pearl [contain:layout_paint] lg:py-24"
       >
         <div className="relative mx-auto grid w-full max-w-[1440px] items-center gap-10 px-4 sm:px-8 lg:grid-cols-12 lg:gap-16 lg:px-12">
           {/* Left: Portrait Video Canvas (zero borders/shadows, pure 90° cinema frame) */}
@@ -1815,10 +1815,10 @@ export function HomeClient({
       {/* ==================== ACT 5A (V2): TRUE VIEWPORT-LOCKED WORKSHOP APERTURE ==================== */}
       <LabParallaxStage lang={lang} atelierCta={t("home.atelierCta")} />
 
-      {/* ==================== ACT 5B + 5C (V2): WHITE CURTAIN GLIDING OVER LOCKED WORKSHOP BACKDROP ==================== */}
+      {/* ==================== ACT 5B + 5C (V2): PARCHMENT CURTAIN GLIDING OVER LOCKED WORKSHOP BACKDROP ==================== */}
       <section
-        data-header-theme="surface"
-        className="relative z-10 border-t border-line bg-surface py-16 shadow-[0_-24px_48px_-12px_rgba(14,22,30,0.22)] lg:py-24"
+        data-header-theme="parchment"
+        className="relative z-10 border-t border-line bg-parchment py-16 shadow-[0_-24px_48px_-12px_rgba(14,22,30,0.22)] lg:py-24"
       >
         <div className="mx-auto max-w-[1440px] space-y-20 px-4 sm:px-8 lg:space-y-24 lg:px-12">
           {/* 5B: Interactive Laboratory Editorial Showcase (borderless tabs + live photo dossier) */}
@@ -1925,8 +1925,8 @@ export function HomeClient({
                     </div>
                   </div>
 
-                  {/* Right: Tactile Parchment Dossier + Photo-First Product Cards */}
-                  <div className="flex flex-col justify-between bg-parchment/70 p-6 sm:p-8 lg:col-span-7 lg:p-10 xl:p-12">
+                  {/* Right: Tactile Ivory Dossier + Photo-First Product Cards */}
+                  <div className="flex flex-col justify-between bg-[#F5F2EB]/75 p-6 sm:p-8 lg:col-span-7 lg:p-10 xl:p-12">
                     <AnimatePresence mode="wait">
                       <motion.div
                         key={activeItem.key}
