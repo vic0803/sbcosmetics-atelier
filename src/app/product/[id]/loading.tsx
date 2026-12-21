@@ -2,9 +2,9 @@ export default function ProductLoading() {
   return (
     <div
       data-header-theme="parchment"
-      className="min-h-[100dvh] bg-parchment pt-[124px] pb-24 lg:pt-[148px]"
+      className="min-h-[100dvh] bg-parchment sb-page-top-breadcrumb pb-24"
     >
-      <div className="mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-12">
+      <div className="sb-container">
         <div className="h-4 w-56 animate-pulse bg-line/60" />
         <div className="mt-4 h-px w-full bg-line" />
         <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:gap-12">
@@ -18,7 +18,7 @@ export default function ProductLoading() {
           </div>
           <div className="hidden space-y-4 border-l border-line pl-8 xl:col-span-3 xl:block">
             <div className="h-10 w-full animate-pulse bg-line/50" />
-            <div className="h-14 w-full animate-pulse bg-[#7CCBE0]/40" />
+            <div className="h-14 w-full animate-pulse bg-aqua/40" />
           </div>
         </div>
       </div>

@@ -1265,6 +1265,7 @@ export function CheckoutClient() {
                       {lang === "uk" ? "Місто (Нова Пошта)" : "City (Nova Poshta)"} *
                     </label>
                     <NovaPoshtaSelect
+                      clearSearchLabel={lang === "uk" ? "Очистити пошук" : "Clear search"}
                       id="chk-city"
                       variant="underline"
                       value={city}
@@ -1362,6 +1363,7 @@ export function CheckoutClient() {
                             : "Street (Nova Poshta) *"}
                         </label>
                         <NovaPoshtaSelect
+                          clearSearchLabel={lang === "uk" ? "Очистити пошук" : "Clear search"}
                           id="chk-street"
                           variant="underline"
                           value={streetName}
@@ -1482,6 +1484,7 @@ export function CheckoutClient() {
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-6">
                         <div className="min-w-0 flex-1">
                           <NovaPoshtaSelect
+                            clearSearchLabel={lang === "uk" ? "Очистити пошук" : "Clear search"}
                             id="chk-branch"
                             variant="underline"
                             value={branch}

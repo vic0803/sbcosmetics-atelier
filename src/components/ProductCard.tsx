@@ -152,7 +152,7 @@ export function ProductCard({
               <span
                 className={`border-l-2 border-accent bg-ink/95 leading-none font-bold text-accent uppercase ${
                   compact
-                    ? "px-3 py-1.5 text-[11px] tracking-[0.16em] sm:text-[12px]"
+                    ? "px-3 py-1.5 text-(length:--sb-font-micro) tracking-[0.16em] sm:text-[12px]"
                     : "px-3.5 py-1.5 text-[13px] tracking-[0.18em]"
                 }`}
               >
@@ -417,7 +417,7 @@ export function ProductCard({
           <button
             type="button"
             onClick={() => addProductToCart(product.id, 1, 0)}
-            className="btn-tactile pointer-events-auto flex w-full items-center justify-center gap-2 rounded-full bg-ink/95 px-4 py-3 text-[11px] font-bold tracking-[0.16em] text-surface uppercase shadow-xl backdrop-blur-md hover:bg-accent hover:text-ink"
+            className="btn-tactile pointer-events-auto flex w-full items-center justify-center gap-2 rounded-full bg-ink/95 px-4 py-3 text-(length:--sb-font-micro) font-bold tracking-[0.16em] text-surface uppercase shadow-xl backdrop-blur-md hover:bg-accent hover:text-ink"
           >
             <Plus className="h-3.5 w-3.5" strokeWidth={2.4} />
             <span>{t("common.addToCart")}</span>

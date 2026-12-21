@@ -186,7 +186,7 @@ export function WishlistButton({
                   onClick={handleOpenLogin}
                   className="flex min-w-0 flex-1 flex-col justify-center px-3.5 py-2.5 text-left transition-colors hover:bg-pearl/5"
                 >
-                  <span className="text-[10px] font-bold tracking-[0.15em] text-aqua uppercase">
+                  <span className="text-(length:--sb-font-micro) font-bold tracking-[0.15em] text-aqua uppercase">
                     {lang === "uk" ? "Увійти в кабінет" : "Sign in to account"}
                   </span>
                   <span className="mt-0.5 text-xs leading-snug text-pearl/90">

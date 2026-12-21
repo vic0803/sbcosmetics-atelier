@@ -16,7 +16,7 @@ export default async function CatalogPage() {
     <Suspense
       fallback={
         <div className="sb-container pt-32 pb-24 text-sm text-muted">
-          Loading collection…
+          Завантаження колекції…
         </div>
       }
     >

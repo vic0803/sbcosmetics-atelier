@@ -297,7 +297,10 @@ export function StoreProvider({
   const hydrateFromServer = useCallback(async (runMerge: boolean) => {
     try {
       const meRes = await fetch("/api/account/me", { credentials: "include" });
-      if (meRes.ok) {
+      const meData = meRes.ok
+        ? ((await meRes.clone().json().catch(() => null)) as { user?: unknown } | null)
+        : null;
+      if (meData?.user) {
         if (runMerge) {
           const mergeRes = await fetch("/api/account/merge", {
             method: "POST",
@@ -330,7 +333,7 @@ export function StoreProvider({
 
         if (refreshedMe.ok) {
           const payload = (await refreshedMe.json()) as {
-            user: UserProfile;
+            user: UserProfile | null;
             addresses?: SavedAddress[];
             wishlist: string[];
             ritual: QuizAnswers | null;
@@ -338,6 +341,7 @@ export function StoreProvider({
             orders: OrderRecord[];
           };
           setUser(payload.user);
+          if (!payload.user) return;
           setAddresses(payload.addresses ?? []);
           setWishlist(payload.wishlist ?? []);
           if (payload.ritual) setSavedQuiz(payload.ritual);

@@ -432,7 +432,7 @@ export function JournalListClient({
                   >
                     {/* Index + Category */}
                     <div className="flex items-baseline justify-between gap-3 sm:col-span-3 lg:col-span-2 lg:flex-col lg:items-start lg:gap-1.5">
-                      <span className="font-display text-2xl leading-none font-bold tracking-[-0.03em] text-ink/20 tabular-nums transition-colors duration-300 group-hover:text-accent lg:text-3xl">
+                      <span aria-hidden="true" className="font-display text-2xl leading-none font-bold tracking-[-0.03em] text-ink/20 tabular-nums transition-colors duration-300 group-hover:text-accent lg:text-3xl">
                         {formatIndex(archiveStartOffset + idx)}
                       </span>
                       <span className="sb-meta font-semibold tracking-[0.14em] text-accent uppercase">
@@ -501,7 +501,7 @@ export function JournalListClient({
       <section
         data-theme="dark"
         data-header-theme="navy"
-        className="bg-ink py-11 text-pearl sm:py-18 lg:py-32"
+        className="bg-ink sb-section-editorial text-pearl"
       >
         <div className="sb-container">
           <div className="mb-10 flex flex-col justify-between gap-4 border-b border-pearl/12 pb-6 sm:mb-12 lg:mb-16 lg:flex-row lg:items-end">
@@ -536,7 +536,7 @@ export function JournalListClient({
                     onMouseEnter={() => setActiveNoteIdx(idx)}
                     onFocus={() => setActiveNoteIdx(idx)}
                     onClick={() => setActiveNoteIdx(idx)}
-                    className="group relative flex w-full items-baseline justify-between gap-4 py-5 text-left transition-colors duration-300 outline-none"
+                    className="group relative flex w-full items-baseline justify-between gap-4 py-5 text-left transition-colors duration-300"
                   >
                     <span
                       aria-hidden="true"
@@ -611,7 +611,7 @@ export function JournalListClient({
          ================================================================ */}
       <section
         data-header-theme="parchment"
-        className="border-t border-line bg-parchment py-11 sm:py-16 lg:py-28"
+        className="border-t border-line bg-parchment sb-section-editorial"
       >
         <div className="sb-container">
           <div className="grid items-end gap-8 lg:grid-cols-12 lg:gap-12">

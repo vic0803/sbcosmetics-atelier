@@ -1,11 +1,13 @@
 "use client";
 
 import { ArrowUpRight, Plus, Sparkles } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useSafeReducedMotion } from "@/hooks/useSafeReducedMotion";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   type ReactNode,
+  Suspense,
   startTransition,
   useEffect,
   useMemo,
@@ -51,6 +53,7 @@ function MobileCatalogCarousel<T>({
   resetKey: string;
   hideHeader?: boolean;
 }) {
+  const { lang } = useStore();
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [activeIdx, setActiveIdx] = useState(0);
@@ -151,7 +154,8 @@ function MobileCatalogCarousel<T>({
           className={`mt-2.5 flex items-center ${
             hideHeader ? "justify-between gap-4" : "justify-center gap-1"
           }`}
-          aria-label={`${title} progress`}
+          role="group"
+          aria-label={`${title}: ${lang === "uk" ? "прогрес гортання" : "swipe progress"}`}
         >
           <div className="flex items-center gap-1">
             {items.slice(0, realCount).map((item, idx) => {
@@ -161,9 +165,13 @@ function MobileCatalogCarousel<T>({
                   key={getKey(item)}
                   type="button"
                   onClick={() => scrollToSlide(idx)}
-                  aria-label={`Slide ${idx + 1} of ${realCount}`}
+                  aria-label={
+                    lang === "uk"
+                      ? `Слайд ${idx + 1} з ${realCount}`
+                      : `Slide ${idx + 1} of ${realCount}`
+                  }
                   aria-current={isActive ? "true" : undefined}
-                  className="flex h-6 min-w-[18px] items-center justify-center px-0.5"
+                  className="flex h-6 min-w-6 items-center justify-center"
                 >
                   <span
                     className={`block h-[2.5px] rounded-none transition-all duration-300 ${
@@ -214,7 +222,7 @@ function EditorialBundleCard({
       </div>
 
       <div className="relative z-10 mt-auto p-4 sm:p-5">
-        <h2 className="line-clamp-2 sb-card-title leading-[1.08] font-semibold text-pearl">
+        <h2 className="line-clamp-2 sb-card-title font-semibold text-pearl">
           {bundle.name[lang]}
         </h2>
 
@@ -330,8 +338,8 @@ const COMING_SOON_COPY: Record<
     cta: { uk: "Підібрати ритуал", en: "Build Your Ritual" },
     href: "/quiz",
     ariaLabel: {
-      uk: "Пройти тест підбору догляду Sophie Bilynska",
-      en: "Take the Sophie Bilynska ritual quiz",
+      uk: "Підібрати ритуал: тест підбору догляду Sophie Bilynska",
+      en: "Build Your Ritual: Sophie Bilynska ritual quiz",
     },
   },
 };
@@ -376,7 +384,7 @@ function ComingSoonTile({
           {copy.eyebrow[lang]}
         </p>
 
-        <h2 className="sb-card-title leading-[1.08] font-semibold text-pearl">
+        <h2 className="sb-card-title font-semibold text-pearl">
           {copy.title[lang]}
         </h2>
 
@@ -419,15 +427,29 @@ function ComingSoonTile({
   );
 }
 
+const FILTER_KINDS: readonly FilterKind[] = ["all", "face", "body", "hair", "sets"];
+
+/** Reads ?category= in its own Suspense boundary so only this null-rendering node is client-only. */
+function CategoryParamSync({ onCategory }: { onCategory: (next: FilterKind) => void }) {
+  const searchParams = useSearchParams();
+  const raw = searchParams.get("category") ?? "all";
+  const normalized: FilterKind = FILTER_KINDS.includes(raw as FilterKind)
+    ? (raw as FilterKind)
+    : "all";
+  useEffect(() => {
+    onCategory(normalized);
+  }, [normalized, onCategory]);
+  return null;
+}
+
 export function CatalogClient({
   products = PRODUCTS,
 }: {
   products?: Product[];
 }) {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const { hydrated, lang, t, addBundleToCart, openOverlay } = useStore();
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useSafeReducedMotion();
 
   useEffect(() => {
     if (!hydrated) return;
@@ -439,15 +461,10 @@ export function CatalogClient({
     return () => window.cancelAnimationFrame(raf);
   }, [hydrated, lang, t]);
 
-  const urlCat = (searchParams.get("category") ?? "all") as FilterKind;
-  const normalizedUrlCat: FilterKind = ["all", "face", "body", "hair", "sets"].includes(
-    urlCat
-  )
-    ? urlCat
-    : "all";
-
-  // Optimistic local state so category clicks respond in 0ms without waiting on router.replace
-  const [activeFilter, setActiveFilter] = useState<FilterKind>(normalizedUrlCat);
+  // Optimistic local state so category clicks respond in 0ms without waiting on router.replace.
+  // The URL ?category= value is synced in by <CategoryParamSync/> after hydration, so the full
+  // catalog is still server-rendered (useSearchParams here would bail the whole page out to CSR).
+  const [activeFilter, setActiveFilter] = useState<FilterKind>("all");
   const [newsletterOpen, setNewsletterOpen] = useState(false);
   const [newsletterContext, setNewsletterContext] = useState<string | undefined>(
     undefined
@@ -458,10 +475,6 @@ export function CatalogClient({
     setNewsletterContext(label);
     setNewsletterOpen(true);
   };
-
-  useEffect(() => {
-    setActiveFilter(normalizedUrlCat);
-  }, [normalizedUrlCat]);
 
   const setFilter = (next: FilterKind) => {
     setActiveFilter(next);
@@ -617,11 +630,14 @@ export function CatalogClient({
 
   return (
     <div data-header-theme="parchment" className="bg-parchment sb-page-top pb-8 lg:pb-20">
+      <Suspense fallback={null}>
+        <CategoryParamSync onCategory={setActiveFilter} />
+      </Suspense>
       <section className="sb-container">
         {/* Compact Editorial Headline + Subtitle stacked on left; Quiz CTA flush right on desktop */}
         <div className="flex flex-col gap-2.5 pb-3 sm:pb-4 md:flex-row md:items-end md:justify-between md:gap-8 md:pb-5">
           <div className="min-w-0">
-            <h1 className="font-display text-3xl leading-[1.04] font-bold tracking-[-0.025em] text-ink uppercase sm:text-5xl lg:whitespace-nowrap lg:text-[3.5rem] xl:text-[4rem]">
+            <h1 className="sb-page-title font-bold text-ink uppercase lg:whitespace-nowrap">
               {prefersReducedMotion ? (
                 t("catalog.title")
               ) : (
@@ -692,7 +708,7 @@ export function CatalogClient({
                   >
                     <span>{f.label}</span>
                     <span
-                      className={`text-[11px] font-semibold tabular-nums transition-colors ${
+                      className={`text-(length:--sb-font-micro) font-semibold tabular-nums transition-colors ${
                         active ? "text-accent" : "text-muted"
                       }`}
                     >
@@ -715,6 +731,7 @@ export function CatalogClient({
         {/* MOBILE (< md): Grouped Horizontal Swipe Carousels */}
         <motion.div
           key={`mobile-${activeFilter}`}
+          {...mobileFilterTabs.panelProps}
           initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.52, delay: 0.1, ease: LUXURY_EASE }}
@@ -877,6 +894,7 @@ export function CatalogClient({
           {/* Right Product Grid (2-Col Tablet / 3-Col Desktop) */}
           <motion.div
             key={`desktop-${activeFilter}`}
+            {...desktopFilterTabs.panelProps}
             initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.08, ease: LUXURY_EASE }}

@@ -219,11 +219,11 @@ export function ReleaseNewsletterSheet({
         <div className="space-y-6">
           <div className="border border-parchment-line border-l-2 border-l-accent bg-paper/75 p-5">
             <div className="flex items-start gap-3">
-              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center bg-ink text-[#7CCBE0]">
+              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center bg-ink text-aqua">
                 <Check className="h-4 w-4" strokeWidth={2.2} />
               </span>
               <div className="min-w-0">
-                <p className="text-[11px] font-bold tracking-[0.16em] text-accent uppercase">
+                <p className="text-(length:--sb-font-micro) font-bold tracking-[0.16em] text-accent uppercase">
                   {lang === "uk" ? "Підписка активна" : "Subscription Active"}
                 </p>
                 <h3 className="mt-1 font-display text-xl leading-snug font-bold text-ink">
@@ -353,7 +353,7 @@ export function ReleaseNewsletterSheet({
 
           <button
             type="submit"
-            className="btn-tactile flex min-h-[50px] w-full items-center justify-center gap-2.5 rounded-none bg-[#7CCBE0] px-6 py-3.5 text-xs font-bold tracking-[0.14em] text-ink uppercase hover:bg-ink hover:text-pearl"
+            className="btn-tactile flex min-h-[50px] w-full items-center justify-center gap-2.5 rounded-none bg-aqua px-6 py-3.5 text-xs font-bold tracking-[0.14em] text-ink uppercase hover:bg-ink hover:text-pearl"
           >
             <span>
               {lang === "uk"

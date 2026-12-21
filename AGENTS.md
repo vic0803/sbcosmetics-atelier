@@ -1,18 +1,40 @@
 # Sophie Bilynska Cosmetics — Atelier Storefront (`sbcosmetics-atelier`)
 
 ## Stack
-- Next.js 15 App Router + React 19 + TypeScript (`strict: true`) + Tailwind CSS v4 + Lucide icons.
-- Typography: Licensed local `Futura PT` (`src/fonts/FUTURAPT*.OTF`) + `Cormorant Garamond` editorial display serif (`src/fonts/CormorantGaramond*.ttf`).
+- Next.js 15 App Router + React 19 + TypeScript (`strict: true`) + Tailwind CSS v4 + Lucide icons + Motion.
+- Font: licensed local **Futura PT** only (`src/fonts/futura-pt-*.otf`, variable `--font-futura`).
+- Backend: Prisma + PostgreSQL 16 (Docker locally), Better Auth.
 
-## Brand & Design System
-- **Brand spelling:** Always **Sophie Bilynska** (`@sb.cosm`, Lviv, Ukraine).
-- **Palette:** Warm Travertine (`#F5F0E8`), Alabaster Surface (`#FBF8F3`), Deep Obsidian (`#12100E`), Charcoal Espresso (`#24201C`), Brushed Champagne Bronze (`#B58E58`).
-- **Localization:** BCP 47 `"uk"` (default) and `"en"`.
+## Brand
+- **Brand spelling:** always **Sophie Bilynska** (`@sb.cosm`, Lviv, Ukraine).
+- **Localization:** BCP 47 `"uk"` (default) and `"en"`. Every visible string and `aria-label` exists in both.
 - **Contacts:** `+380 (63) 179-06-42`, `sb.cosm@gmail.com`, Lviv, Ukraine, `Пн–Пт 9:00–21:00 · Сб 10:00–16:00 · Нд 10:00–14:00`.
-- **Auth flow (Phase 1 UI / Phase 2 Backend):** Google & Apple OAuth only, followed by required email onboarding step before order/tracking access.
-- **Asset paths:** Always use `assetPath()` from `src/lib/assets.ts`.
+- **Auth:** email one-time code + Google OAuth, then required email onboarding before order/tracking access.
+- **Asset paths:** always `assetPath()` from `src/lib/assets.ts`.
+
+## Design system — mandatory rules
+Full reference and the list of allowed exceptions: [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md). Read it before creating a page or component.
+
+Do:
+- Wrap section content in `.sb-container` (nothing else on that element; nest a div for narrower columns).
+- Text sizes only via `sb-*` classes from `src/styles/typography.css` (or `text-(length:--sb-font-*)`).
+- Section rhythm via `sb-section-compact | standard | editorial`, page top via `sb-page-top[-breadcrumb]`.
+- Colours only via tokens: `ink`, `ink-soft`, `muted`, `parchment`, `paper`, `ivory`, `surface`, `pearl`, `line*`, `accent`, `aqua`, `aqua-dark`, `sage`, `danger*`. Dark sections get `data-theme="dark"`.
+- Buttons, icon buttons and badges via `@/components/ui` (`Button`, `ButtonLink`, `IconButton`, `Badge`); form fields via `FormField`.
+- Motion durations/easings from `src/styles/motion.css` / `src/lib/motion.ts`; reduced motion via `useSafeReducedMotion()`.
+- Touch targets ≥ 24 px (≥ 44 px for primary mobile controls); keep the global `:focus-visible` ring.
+
+Don't:
+- No new `text-[NNpx]` / `text-[clamp(…)]`, no raw `#hex` / `rgba()` in components, no `max-w-* / mx-* / px-*` next to `sb-container`.
+- No `sb-*` token together with a utility that sets the same property (e.g. `sb-body leading-relaxed`).
+- No font size that shrinks at a larger breakpoint; nothing below 11 px.
+- Don't touch Header, the home Hero, `CreamAlchemySection` or the «Культові формули» carousel layout without an explicit request.
+- Don't "fix" the exceptions listed in `docs/DESIGN_SYSTEM.md` §7.
 
 ## Verification
 ```bash
-npm run typecheck && npm run lint && npm run build
+npm run verify        # typecheck + lint + check:design-system + all tests
+npm run build         # stop `npm run dev` first: both use .next/
 ```
+`check:design-system` blocks any new violation versus `design-system.baseline.json`. The baseline may only go down
+(`npm run check:design-system -- --update` after removing violations).

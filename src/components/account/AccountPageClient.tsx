@@ -1677,7 +1677,7 @@ export function AccountPageClient({
             </div>
           )}
 
-          <nav aria-label="Account sections" className="space-y-1">
+          <nav aria-label={lang === "uk" ? "Розділи кабінету" : "Account sections"} className="space-y-1">
             {menuItems.map((item) => {
               const active = activeTab === item.id;
               return (

@@ -26,7 +26,9 @@ function formatDateDots(d: Date): string {
 export async function GET() {
   const session = await getServerSession();
   if (!session?.user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    // Guests are a normal state for this endpoint: answer 200 with user=null so the
+    // storefront does not log a 401 console error on every page load.
+    return NextResponse.json({ user: null });
   }
 
   const userId = session.user.id;

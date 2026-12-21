@@ -34,29 +34,32 @@
   }
 }
 
-/* Inner Page Top Offset (automatically adapts to exact Header height) */
-.sb-page-top {
-  padding-top: calc(var(--sb-header-height) + var(--sb-page-top-gap));
-}
+/* Layered so Tailwind utilities on the same element can override a token (sm:/lg: tweaks) instead of being silently ignored */
+@layer components {
+  /* Inner Page Top Offset (automatically adapts to exact Header height) */
+  .sb-page-top {
+    padding-top: calc(var(--sb-header-height) + var(--sb-page-top-gap));
+  }
 
-.sb-page-top-breadcrumb {
-  padding-top: calc(var(--sb-header-height) + var(--sb-page-top-gap-breadcrumb));
-}
+  .sb-page-top-breadcrumb {
+    padding-top: calc(var(--sb-header-height) + var(--sb-page-top-gap-breadcrumb));
+  }
 
-/* Semantic Section Vertical Rhythm Utilities */
-.sb-section-compact {
-  padding-block: var(--sb-section-compact);
-}
+  /* Semantic Section Vertical Rhythm Utilities */
+  .sb-section-compact {
+    padding-block: var(--sb-section-compact);
+  }
 
-.sb-section-standard {
-  padding-block: var(--sb-section-standard);
-}
+  .sb-section-standard {
+    padding-block: var(--sb-section-standard);
+  }
 
-.sb-section-editorial {
-  padding-block: var(--sb-section-editorial);
-}
+  .sb-section-editorial {
+    padding-block: var(--sb-section-editorial);
+  }
 
-.sb-section-divider {
-  margin-top: var(--sb-section-divider-gap);
-  padding-top: var(--sb-section-divider-gap);
+  .sb-section-divider {
+    margin-top: var(--sb-section-divider-gap);
+    padding-top: var(--sb-section-divider-gap);
+  }
 }

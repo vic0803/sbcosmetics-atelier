@@ -367,9 +367,9 @@ export function NovaPoshtaMapModal({
     el.style.width = "18px";
     el.style.height = "18px";
     el.style.borderRadius = "9999px";
-    el.style.background = "#2B849E";
-    el.style.border = "3px solid #FFFFFF";
-    el.style.boxShadow = "0 0 0 6px rgba(43,132,158,0.28)";
+    el.style.background = "var(--sb-aqua-dark)";
+    el.style.border = "3px solid var(--sb-white)";
+    el.style.boxShadow = "0 0 0 6px rgba(36,115,139,0.28)";
 
     userMarkerRef.current = new maplibregl.Marker({ element: el })
       .setLngLat([userCoords.lng, userCoords.lat])
@@ -415,15 +415,15 @@ export function NovaPoshtaMapModal({
       el.style.zIndex = isSelected ? "10" : "1";
 
       if (isSelected) {
-        el.style.background = "#2B849E";
-        el.style.border = "3px solid #16212C";
-        el.style.boxShadow = "0 4px 14px rgba(43,132,158,0.45)";
-        el.innerHTML = `<span style="width:8px;height:8px;border-radius:9999px;background:#FFFFFF;display:block;"></span>`;
+        el.style.background = "var(--sb-aqua-dark)";
+        el.style.border = "3px solid var(--sb-navy)";
+        el.style.boxShadow = "0 4px 14px rgba(36,115,139,0.45)";
+        el.innerHTML = `<span style="width:8px;height:8px;border-radius:9999px;background:var(--sb-white);display:block;"></span>`;
       } else {
-        el.style.background = "#16212C";
-        el.style.border = "2px solid #FFFFFF";
-        el.style.boxShadow = "0 2px 6px rgba(22,33,44,0.3)";
-        el.innerHTML = `<span style="width:6px;height:6px;border-radius:9999px;background:#7CCBE0;display:block;"></span>`;
+        el.style.background = "var(--sb-navy)";
+        el.style.border = "2px solid var(--sb-white)";
+        el.style.boxShadow = "0 2px 6px rgba(15,25,34,0.3)";
+        el.innerHTML = `<span style="width:6px;height:6px;border-radius:9999px;background:var(--sb-aqua-light);display:block;"></span>`;
       }
 
       el.addEventListener("click", (e) => {
@@ -631,7 +631,7 @@ export function NovaPoshtaMapModal({
                                 {wh.description}
                               </p>
                               {distanceMeters !== null && (
-                                <span className="shrink-0 bg-accent-soft px-1.5 py-0.5 text-[11px] font-semibold text-accent tabular-nums">
+                                <span className="shrink-0 bg-accent-soft px-1.5 py-0.5 text-(length:--sb-font-micro) font-semibold text-accent tabular-nums">
                                   {formatDistance(distanceMeters, lang)}
                                 </span>
                               )}
@@ -721,7 +721,7 @@ export function NovaPoshtaMapModal({
                     type="button"
                     onClick={() => setActiveItem(null)}
                     className="shrink-0 p-0.5 text-muted hover:text-ink"
-                    aria-label="Close card"
+                    aria-label={lang === "uk" ? "Закрити картку" : "Close card"}
                   >
                     <X className="h-4 w-4" />
                   </button>

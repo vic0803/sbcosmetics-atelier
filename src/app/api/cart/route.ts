@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { getClientIp, hitRateLimit } from "@/lib/rate-limit";
 import {
   GUEST_CART_COOKIE,
   getGuestToken,
@@ -9,6 +10,19 @@ import {
   makeVariantId,
   parseVariantId,
 } from "@/lib/server-session";
+
+const MAX_LINE_QTY = 50;
+const CART_WRITES_PER_IP_MAX = 120;
+const CART_WRITES_WINDOW_MS = 10 * 60_000;
+
+function cartRateLimited(request: Request): NextResponse | null {
+  const rate = hitRateLimit(`cart:${getClientIp(request)}`, CART_WRITES_PER_IP_MAX, CART_WRITES_WINDOW_MS);
+  if (rate.allowed) return null;
+  return NextResponse.json(
+    { error: "TOO_MANY_REQUESTS" },
+    { status: 429, headers: { "Retry-After": String(rate.retryAfterSec) } }
+  );
+}
 
 const addItemSchema = z.object({
   kind: z.enum(["product", "bundle"]).default("product"),
@@ -141,6 +155,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const limited = cartRateLimited(request);
+  if (limited) return limited;
+
   let body: unknown;
   try {
     body = await request.json();
@@ -185,12 +202,20 @@ export async function POST(request: Request) {
       quantity: { increment: parsed.data.qty },
     },
   });
+  // Keep repeated "add" calls within the same per-line limit as setQty / checkout (max 50)
+  await prisma.cartItem.updateMany({
+    where: { cartId: cart.id, variantId: variant.id, quantity: { gt: MAX_LINE_QTY } },
+    data: { quantity: MAX_LINE_QTY },
+  });
 
   const data = await serializeCart(cart.id);
   return attachGuestCookie(NextResponse.json(data), setCookieToken);
 }
 
 export async function PATCH(request: Request) {
+  const limited = cartRateLimited(request);
+  if (limited) return limited;
+
   let body: unknown;
   try {
     body = await request.json();

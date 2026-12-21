@@ -36,7 +36,7 @@ export function Header({
   const [sectionTheme, setSectionTheme] = useState<HeaderTheme>("hero");
   const [hideOnMobile, setHideOnMobile] = useState(false);
 
-  const isHome = pathname === "/" || pathname === "/home-v2";
+  const isHome = pathname === "/";
   const isProductPage = pathname.startsWith("/product/");
   const isParchmentRoute =
     isProductPage ||

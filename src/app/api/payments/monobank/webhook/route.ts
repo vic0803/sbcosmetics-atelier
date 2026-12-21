@@ -52,11 +52,16 @@ async function fetchMonobankPubKeyPem(token: string, forceRefresh = false): Prom
 async function verifyMonobankSignature(rawBody: string, xSign: string | null): Promise<{ ok: boolean; status: number; error?: string }> {
   const token = process.env.MONOBANK_TOKEN?.trim();
   if (!token) {
-    if (process.env.NODE_ENV === "production") {
-      return { ok: false, status: 503, error: "Monobank webhook not configured" };
+    // Unsigned webhooks can mark any order as paid, so skipping X-Sign must be an explicit opt-in
+    // for local testing, never an implicit default on staging or preview deployments.
+    if (
+      process.env.NODE_ENV !== "production" &&
+      process.env.MONOBANK_WEBHOOK_SKIP_SIGNATURE === "true"
+    ) {
+      console.warn("[MONOBANK] MONOBANK_WEBHOOK_SKIP_SIGNATURE=true; skipping X-Sign verification");
+      return { ok: true, status: 200 };
     }
-    console.warn("[MONOBANK] MONOBANK_TOKEN not set; skipping X-Sign verification in non-production");
-    return { ok: true, status: 200 };
+    return { ok: false, status: 503, error: "Monobank webhook not configured" };
   }
 
   if (!xSign) {

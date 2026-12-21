@@ -18,6 +18,7 @@ interface NovaPoshtaSelectProps<T> {
   searchPlaceholder: string;
   emptyMessage: string;
   loadingMessage?: string;
+  clearSearchLabel?: string;
   minQueryLength?: number;
   minQueryHint?: string;
   disabled?: boolean;
@@ -38,6 +39,7 @@ export function NovaPoshtaSelect<T>({
   searchPlaceholder,
   emptyMessage,
   loadingMessage = "Пошук…",
+  clearSearchLabel = "Очистити пошук",
   minQueryLength = 0,
   minQueryHint,
   disabled = false,
@@ -200,7 +202,7 @@ export function NovaPoshtaSelect<T>({
                     inputRef.current?.focus();
                   }}
                   className="absolute right-2.5 p-0.5 text-muted hover:text-ink"
-                  aria-label="Clear search"
+                  aria-label={clearSearchLabel}
                 >
                   <X className="h-3.5 w-3.5" strokeWidth={1.8} />
                 </button>

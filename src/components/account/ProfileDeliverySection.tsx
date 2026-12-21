@@ -393,7 +393,7 @@ export function ProfileDeliverySection({
                         {lang === "uk" ? method.titleUk : method.titleEn}
                       </p>
                       {isDefault && (
-                        <span className="border border-accent/40 bg-accent/10 px-2 py-0.5 text-[11px] font-semibold tracking-[0.08em] text-accent uppercase">
+                        <span className="border border-accent/40 bg-accent/10 px-2 py-0.5 text-(length:--sb-font-micro) font-semibold tracking-[0.08em] text-accent uppercase">
                           {lang === "uk" ? "За замовчуванням" : "Default"}
                         </span>
                       )}
@@ -448,6 +448,7 @@ export function ProfileDeliverySection({
                       {lang === "uk" ? "Місто (Нова Пошта)" : "City (Nova Poshta)"}
                     </label>
                     <NovaPoshtaSelect
+                      clearSearchLabel={lang === "uk" ? "Очистити пошук" : "Clear search"}
                       id={`prof-city-${method.type}`}
                       value={cityName}
                       selectedKey={cityRef}
@@ -508,6 +509,7 @@ export function ProfileDeliverySection({
                             : "Street (Nova Poshta)"}
                         </label>
                         <NovaPoshtaSelect
+                          clearSearchLabel={lang === "uk" ? "Очистити пошук" : "Clear search"}
                           id={`prof-street-${method.type}`}
                           value={streetName}
                           selectedKey={streetRef}
@@ -580,6 +582,7 @@ export function ProfileDeliverySection({
                       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start">
                         <div className="min-w-0 flex-1">
                           <NovaPoshtaSelect
+                            clearSearchLabel={lang === "uk" ? "Очистити пошук" : "Clear search"}
                             id={`prof-target-${method.type}`}
                             value={warehouseName}
                             selectedKey={warehouseRef}

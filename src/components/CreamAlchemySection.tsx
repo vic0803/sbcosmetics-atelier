@@ -1,9 +1,10 @@
 "use client";
 
+import { useSafeReducedMotion } from "@/hooks/useSafeReducedMotion";
 import { ArrowRight } from "lucide-react";
 import { BoutiqueBagIcon } from "@/components/icons/BoutiqueBagIcon";
 import { Button, ButtonLink } from "@/components/ui";
-import { useReducedMotion } from "motion/react";
+
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Price } from "@/components/Price";
@@ -74,7 +75,7 @@ function easeOutCubic(t: number) {
 
 export function CreamAlchemySection({ product }: { product?: Product }) {
   const { lang, addProductToCart, openOverlay } = useStore();
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useSafeReducedMotion();
 
   const sectionRef = useRef<HTMLElement | null>(null);
   const stickyRef = useRef<HTMLDivElement | null>(null);
@@ -644,7 +645,7 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
               {!prefersReducedMotion && (
                 <span
                   ref={hintRef}
-                  className="pointer-events-none absolute bottom-3 left-1/2 z-20 hidden -translate-x-1/2 text-[11px] font-semibold tracking-[0.22em] text-ink/70 uppercase lg:block"
+                  className="pointer-events-none absolute bottom-3 left-1/2 z-20 hidden -translate-x-1/2 text-(length:--sb-font-micro) font-semibold tracking-[0.22em] text-ink/70 uppercase lg:block"
                 >
                   {lang === "uk" ? "Гортайте вниз ↓" : "Scroll to explore ↓"}
                 </span>

@@ -1,4 +1,3 @@
-import crypto from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { after, NextResponse } from "next/server";
 import { z } from "zod";
@@ -25,6 +24,12 @@ import {
   ukLastNameSchema,
 } from "@/lib/validation";
 import { prisma } from "@/lib/prisma";
+import {
+  ORDER_NUMBER_ATTEMPTS,
+  generateOrderNumber,
+  isOrderNumberCollision,
+} from "@/lib/order-number";
+import { getClientIp, hitRateLimit } from "@/lib/rate-limit";
 import {
   getGuestToken,
   getServerSession,
@@ -63,13 +68,22 @@ const createOrderSchema = z.object({
     .max(50),
 });
 
-function generateOrderNumber(): string {
-  const year = new Date().getFullYear();
-  const suffix = String(crypto.randomInt(10000, 99999));
-  return `SB-${year}-${suffix}`;
-}
+const ORDERS_PER_IP_WINDOW_MS = 10 * 60_000;
+const ORDERS_PER_IP_MAX = 10;
 
 export async function POST(request: Request) {
+  const rate = hitRateLimit(
+    `orders:${getClientIp(request)}`,
+    ORDERS_PER_IP_MAX,
+    ORDERS_PER_IP_WINDOW_MS
+  );
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "TOO_MANY_REQUESTS" },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSec) } }
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -155,11 +169,12 @@ export async function POST(request: Request) {
   const baseUrl = process.env.BETTER_AUTH_URL || "http://localhost:3001";
 
   // 1. Idempotency check: repeating the same key returns the existing order
-  const existingOrder = await prisma.order.findUnique({
-    where: { idempotencyKey: data.idempotencyKey },
-    include: { items: true },
-  });
-  if (existingOrder) {
+  const replayExistingOrder = async () => {
+    const existingOrder = await prisma.order.findUnique({
+      where: { idempotencyKey: data.idempotencyKey },
+      include: { items: true },
+    });
+    if (!existingOrder) return null;
     const token = createOrderTrackingToken(existingOrder.id, existingOrder.orderNumber);
     return NextResponse.json({
       id: existingOrder.id,
@@ -172,7 +187,9 @@ export async function POST(request: Request) {
         .join(", "),
       idempotentReplay: true,
     });
-  }
+  };
+  const replay = await replayExistingOrder();
+  if (replay) return replay;
 
   const normalizedEmail = data.email.trim().toLowerCase();
   const fullName = `${data.firstName} ${data.lastName}`.trim();
@@ -181,7 +198,7 @@ export async function POST(request: Request) {
   const reservationExpiresAt = paymentExpiresAt ?? new Date(Date.now() + 7 * 24 * 60 * 60_000);
 
   try {
-    const created = await prisma.$transaction(async (tx) => {
+    const runOrderTransaction = () => prisma.$transaction(async (tx) => {
       // 2. Load authoritative server-side variant prices & translations
       const requestedPairs = data.items.map((item) => ({
         variantId: makeVariantId(item.id, item.kind === "bundle" ? 0 : item.variantIndex),
@@ -630,6 +647,18 @@ export async function POST(request: Request) {
       return { order, trackingPath, autoConfirm };
     });
 
+    // The order number is a random 5-digit suffix, so a unique collision is expected after a few
+    // hundred orders per year. Each retry re-runs the whole transaction with a fresh number.
+    let created: Awaited<ReturnType<typeof runOrderTransaction>> | undefined;
+    for (let attempt = 1; !created; attempt++) {
+      try {
+        created = await runOrderTransaction();
+      } catch (err) {
+        if (isOrderNumberCollision(err) && attempt < ORDER_NUMBER_ATTEMPTS) continue;
+        throw err;
+      }
+    }
+
     // For auto-confirmed orders, try creating the Nova Poshta draft ТТН right away so
     // the tracking number appears immediately on the confirmation screen, /orders/[orderNumber],
     // /account, and Nova Poshta cabinet. If this attempt fails, the durable `nova_poshta.create_ttn`
@@ -695,6 +724,15 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (err) {
+    // Two concurrent submits with the same idempotency key: the loser replays the winner's order
+    if (
+      err instanceof Prisma.PrismaClientKnownRequestError &&
+      err.code === "P2002" &&
+      !isOrderNumberCollision(err)
+    ) {
+      const concurrentReplay = await replayExistingOrder();
+      if (concurrentReplay) return concurrentReplay;
+    }
     if (err instanceof OutOfStockError) {
       return NextResponse.json(
         {

@@ -263,7 +263,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
       data-header-theme="parchment"
       className="bg-parchment sb-page-top-breadcrumb pb-7 lg:pb-20"
     >
-      <div className="mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-12">
+      <div className="sb-container">
         {/* Breadcrumb Strip (strictly single-line on mobile) */}
         <motion.div
           initial={{ clipPath: "inset(0 100% 0 0)", opacity: 0.2 }}
@@ -272,7 +272,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
           className="flex items-center justify-between gap-4 pb-2.5 sm:pb-3.5"
         >
           <nav
-            aria-label="Breadcrumb"
+            aria-label={lang === "uk" ? "Навігаційний ланцюжок" : "Breadcrumb"}
             className="flex min-w-0 flex-nowrap items-center gap-1.5 overflow-hidden text-[12px] font-medium tracking-[0.11em] text-muted uppercase sm:gap-2 sm:text-[13px] sm:tracking-[0.13em]"
           >
             <Link
@@ -581,7 +581,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 <p className="text-xs font-semibold tracking-[0.18em] text-accent uppercase">
                   {lang === "uk" ? "Про засіб" : "About Formula"}
                 </p>
-                <p className="mt-2.5 sb-body leading-relaxed text-ink-soft">
+                <p className="mt-2.5 sb-body text-ink-soft">
                   {product.shortTagline[lang]}
                 </p>
 
@@ -680,7 +680,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   <button
                     type="button"
                     onClick={() => setQty((q) => Math.max(1, q - 1))}
-                    aria-label="Decrease quantity"
+                    aria-label={lang === "uk" ? "Зменшити кількість" : "Decrease quantity"}
                     className="flex h-11 w-8 items-center justify-center text-ink/70 transition-colors hover:text-ink"
                   >
                     <Minus className="h-4 w-4" strokeWidth={1.75} />
@@ -691,7 +691,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   <button
                     type="button"
                     onClick={() => setQty((q) => q + 1)}
-                    aria-label="Increase quantity"
+                    aria-label={lang === "uk" ? "Збільшити кількість" : "Increase quantity"}
                     className="flex h-11 w-8 items-center justify-center text-ink/70 transition-colors hover:text-ink"
                   >
                     <Plus className="h-4 w-4" strokeWidth={1.75} />
@@ -941,13 +941,13 @@ export function ProductDetailClient({ product }: { product: Product }) {
       </div>
 
       {/* DARK ARCHITECTURAL BAND: Active Ingredients */}
-      <section data-theme="dark" className="mt-8 bg-ink pt-9 pb-7 text-pearl lg:mt-20 lg:py-20">
-        <div className="mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-12">
+      <section data-theme="dark" className="mt-8 bg-ink sb-section-standard text-pearl lg:mt-20">
+        <div className="sb-container">
           <p className="inline-flex items-center gap-2.5 text-xs font-semibold tracking-[0.18em] text-aqua uppercase">
             <span className="h-[1.5px] w-6 bg-aqua" />
             <span>{lang === "uk" ? "Формула" : "Formula"}</span>
           </p>
-          <h2 className="mt-2.5 font-display text-2xl leading-[1.06] font-bold tracking-[-0.015em] text-pearl uppercase sm:text-3xl lg:text-4xl">
+          <h2 className="mt-2.5 sb-section-title-compact font-bold text-pearl uppercase">
             {lang === "uk"
               ? "Активні компоненти та їх дія"
               : "Active Ingredients & Action"}
@@ -983,12 +983,12 @@ export function ProductDetailClient({ product }: { product: Product }) {
 
       {/* Complete the Ritual Pairings */}
       {pairings.length > 0 && (
-        <section className="mx-auto mt-8 max-w-[1600px] px-5 sm:px-8 lg:mt-20 lg:px-12">
+        <section className="sb-container mt-8 lg:mt-20">
           <p className="eyebrow inline-flex items-center gap-2.5 text-ink/75">
             <span className="h-[1.5px] w-6 bg-accent" />
             <span>{t("pdp.pairSub")}</span>
           </p>
-          <h2 className="mt-2.5 font-display text-2xl leading-[1.04] font-bold tracking-[-0.015em] text-ink uppercase sm:text-3xl lg:text-4xl">
+          <h2 className="mt-2.5 sb-section-title-compact font-bold text-ink uppercase">
             {t("pdp.pairTitle")}
           </h2>
 
@@ -1040,7 +1040,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
         <div className="pointer-events-auto mx-auto flex max-w-[440px] items-center justify-between gap-2">
           {/* LEFT BLOCK: Full Buy Bar -> glides to compact 2-line Add to Cart */}
           <div
-            className={`relative h-[60px] shrink-0 overflow-hidden rounded-none border shadow-[0_12px_32px_rgba(22,33,44,0.14)] backdrop-blur-xl transition-[width,background-color,border-color] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`relative h-[60px] shrink-0 overflow-hidden rounded-none border shadow-[0_12px_32px_rgba(15,25,34,0.14)] backdrop-blur-xl transition-[width,background-color,border-color] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
               mobileDockMode === "buy"
                 ? "w-[calc(100%-68px)] border-line-strong/80 bg-surface/95"
                 : "w-[88px] border-aqua bg-aqua"
@@ -1084,7 +1084,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
 
               <div className="w-[82px] shrink-0 text-center">
                 {product.variants.length > 1 && variant && (
-                  <p className="truncate text-[11px] font-semibold tracking-[0.1em] text-muted uppercase">
+                  <p className="truncate text-(length:--sb-font-micro) font-semibold tracking-[0.1em] text-muted uppercase">
                     {variant.label[lang]}
                   </p>
                 )}
@@ -1126,7 +1126,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
 
           {/* RIGHT BLOCK: 60px "Ще" Toggle -> glides open to Home + Catalog + Cart + Close */}
           <div
-            className={`relative h-[60px] shrink-0 overflow-hidden rounded-none border border-line-strong/80 bg-surface/95 shadow-[0_12px_32px_rgba(22,33,44,0.14)] backdrop-blur-xl transition-[width] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`relative h-[60px] shrink-0 overflow-hidden rounded-none border border-line-strong/80 bg-surface/95 shadow-[0_12px_32px_rgba(15,25,34,0.14)] backdrop-blur-xl transition-[width] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
               mobileDockMode === "buy" ? "w-[60px]" : "w-[calc(100%-96px)]"
             }`}
           >
@@ -1134,8 +1134,9 @@ export function ProductDetailClient({ product }: { product: Product }) {
               type="button"
               onClick={() => setMobileDockMode("nav")}
               aria-label={
-                lang === "uk" ? "Відкрити навігацію" : "Open navigation"
+                lang === "uk" ? "Ще: відкрити навігацію" : "More: open navigation"
               }
+              aria-expanded={mobileDockMode !== "buy"}
               aria-hidden={mobileDockMode !== "buy"}
               tabIndex={mobileDockMode === "buy" ? 0 : -1}
               className={`absolute inset-0 flex h-full w-full flex-col items-center justify-center gap-1 text-[12px] font-semibold tracking-[0.01em] text-ink uppercase transition-opacity duration-200 hover:text-accent ${

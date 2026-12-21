@@ -174,7 +174,7 @@ function OrderTrackingInner() {
       <div className="mx-auto max-w-3xl px-5 sm:px-8">
         <Link
           href="/catalog"
-          className="inline-flex items-center gap-2 text-[11px] font-medium tracking-[0.14em] text-muted uppercase transition-colors hover:text-ink"
+          className="inline-flex items-center gap-2 text-(length:--sb-font-micro) font-medium tracking-[0.14em] text-muted uppercase transition-colors hover:text-ink"
         >
           <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.7} />
           <span>{lang === "uk" ? "До каталогу" : "Back to catalog"}</span>
@@ -295,7 +295,7 @@ function OrderTrackingInner() {
                           }`}
                         />
                         <p
-                          className={`text-[10px] tracking-[0.12em] uppercase sm:text-[11px] ${
+                          className={`text-(length:--sb-font-micro) tracking-[0.12em] uppercase ${
                             current
                               ? "font-semibold text-ink"
                               : reached
@@ -315,7 +315,7 @@ function OrderTrackingInner() {
             {/* Section 1: Ordered items (each on its own line) */}
             <section className="mt-9">
               <div className="flex items-baseline justify-between gap-4 pb-3.5">
-                <h2 className="text-[11px] font-semibold tracking-[0.16em] text-muted uppercase">
+                <h2 className="text-(length:--sb-font-micro) font-semibold tracking-[0.16em] text-muted uppercase">
                   {lang === "uk" ? "Ваше замовлення" : "Your Order"}
                 </h2>
                 <span className="text-xs text-muted tabular-nums">
@@ -391,7 +391,7 @@ function OrderTrackingInner() {
 
             {/* Section 2: Delivery & Waybill (below order items) */}
             <section className="mt-9">
-              <h2 className="pb-3.5 text-[11px] font-semibold tracking-[0.16em] text-muted uppercase">
+              <h2 className="pb-3.5 text-(length:--sb-font-micro) font-semibold tracking-[0.16em] text-muted uppercase">
                 {lang === "uk" ? "Доставка та деталі" : "Delivery & Details"}
               </h2>
 
@@ -470,7 +470,7 @@ function OrderTrackingInner() {
                 <button
                   type="button"
                   onClick={() => openOverlay("account")}
-                  className="btn-tactile shrink-0 rounded-none bg-ink px-5 py-2.5 text-[11px] font-semibold tracking-[0.14em] whitespace-nowrap text-pearl uppercase hover:bg-ink-soft"
+                  className="btn-tactile shrink-0 rounded-none bg-ink px-5 py-2.5 text-(length:--sb-font-micro) font-semibold tracking-[0.14em] whitespace-nowrap text-pearl uppercase hover:bg-ink-soft"
                 >
                   {lang === "uk" ? "Увійти" : "Sign In"}
                 </button>

@@ -325,7 +325,7 @@ export function AuthPanel({ onSuccess, compact = false }: AuthPanelProps) {
         <div className="mx-auto max-w-[304px] pt-1">
           <label
             htmlFor="otp-code-input-0"
-            className="mb-2.5 block text-center text-[11px] font-semibold tracking-[0.14em] text-ink-soft uppercase"
+            className="mb-2.5 block text-center text-(length:--sb-font-micro) font-semibold tracking-[0.14em] text-ink-soft uppercase"
           >
             {lang === "uk" ? "Код підтвердження *" : "Verification code *"}
           </label>
@@ -370,7 +370,7 @@ export function AuthPanel({ onSuccess, compact = false }: AuthPanelProps) {
           <button
             type="submit"
             disabled={loading || otpInput.length < 6}
-            className="btn-tactile mt-4 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-none bg-[#7CCBE0] px-5 py-3 text-xs font-bold tracking-[0.14em] text-ink uppercase hover:bg-ink hover:text-pearl disabled:cursor-default disabled:border disabled:border-line disabled:bg-surface-soft disabled:text-muted disabled:hover:bg-surface-soft disabled:hover:text-muted"
+            className="btn-tactile mt-4 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-none bg-aqua px-5 py-3 text-xs font-bold tracking-[0.14em] text-ink uppercase hover:bg-ink hover:text-pearl disabled:cursor-default disabled:border disabled:border-line disabled:bg-surface-soft disabled:text-muted disabled:hover:bg-surface-soft disabled:hover:text-muted"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             <span>{lang === "uk" ? "Підтвердити та увійти" : "Verify & Sign In"}</span>
@@ -419,7 +419,7 @@ export function AuthPanel({ onSuccess, compact = false }: AuthPanelProps) {
         <div>
           <label
             htmlFor="auth-email-input"
-            className="mb-1.5 block text-[11px] font-semibold tracking-[0.12em] text-ink-soft uppercase"
+            className="mb-1.5 block text-(length:--sb-font-micro) font-semibold tracking-[0.12em] text-ink-soft uppercase"
           >
             {t("auth.emailLabel")} *
           </label>
@@ -465,7 +465,7 @@ export function AuthPanel({ onSuccess, compact = false }: AuthPanelProps) {
         </button>
       </form>
 
-      <div className="flex items-center gap-3 text-[11px] tracking-[0.16em] text-muted uppercase">
+      <div className="flex items-center gap-3 text-(length:--sb-font-micro) tracking-[0.16em] text-muted uppercase">
         <span className="h-px flex-1 bg-line" />
         <span>{lang === "uk" ? "або" : "or"}</span>
         <span className="h-px flex-1 bg-line" />
@@ -517,7 +517,7 @@ export function AuthPanel({ onSuccess, compact = false }: AuthPanelProps) {
           <div key={perk.title} className="bg-parchment p-4">
             <perk.icon className="h-4 w-4 text-accent" strokeWidth={1.6} />
             <p className="mt-2.5 text-xs font-semibold text-ink">{perk.title}</p>
-            <p className="mt-0.5 text-[11px] leading-snug text-muted">{perk.desc}</p>
+            <p className="mt-0.5 text-(length:--sb-font-micro) leading-snug text-muted">{perk.desc}</p>
           </div>
         ))}
       </div>

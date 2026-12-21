@@ -40,7 +40,7 @@ export function JournalArticleClient({ article }: { article: JournalArticle }) {
 
         {/* Editorial Headline + Excerpt */}
         <header className="mt-8 sm:mt-10">
-          <h1 className="font-display text-3xl leading-[1.06] font-bold tracking-[-0.02em] text-ink uppercase sm:text-5xl lg:text-[3.25rem]">
+          <h1 className="sb-page-title font-bold text-ink uppercase">
             {article.title[lang]}
           </h1>
           <p className="mt-5 max-w-[66ch] text-base leading-relaxed text-muted sm:text-lg">
@@ -67,7 +67,7 @@ export function JournalArticleClient({ article }: { article: JournalArticle }) {
               <h2 className="mt-2 font-display text-xl leading-[1.15] font-bold tracking-[-0.015em] text-ink uppercase sm:text-2xl">
                 {sec.heading[lang]}
               </h2>
-              <p className="mt-4 text-base leading-[1.8] text-ink/82 sm:text-[1.0625rem]">
+              <p className="mt-4 text-base leading-[1.8] text-ink/82">
                 {sec.body[lang]}
               </p>
             </section>

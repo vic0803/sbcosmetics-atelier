@@ -334,7 +334,7 @@ export function PhoneCountryInput({
                     searchInputRef.current?.focus();
                   }}
                   className="absolute right-2.5 p-0.5 text-muted hover:text-ink"
-                  aria-label="Clear search"
+                  aria-label={lang === "uk" ? "Очистити пошук" : "Clear search"}
                 >
                   <X className="h-3.5 w-3.5" strokeWidth={1.8} />
                 </button>

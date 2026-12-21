@@ -17,7 +17,7 @@ export function QuizPageClient() {
       <div className="mx-auto w-full max-w-[1480px]">
         {/* Compact Single-Line Display Headline + Subtitle underneath (matching Catalog masthead) */}
         <div>
-          <h1 className="font-display text-3xl leading-[1.04] font-bold tracking-[-0.025em] text-ink uppercase sm:text-5xl lg:whitespace-nowrap lg:text-[3.5rem] xl:text-[4rem]">
+          <h1 className="sb-page-title font-bold text-ink uppercase lg:whitespace-nowrap">
             <CurtainReveal delay={0.08}>
               {lang === "uk"
                 ? "Персональний Skin Ritual"

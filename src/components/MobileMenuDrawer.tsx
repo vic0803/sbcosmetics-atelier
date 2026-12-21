@@ -26,7 +26,7 @@ export function MobileMenuDrawer() {
             href="https://www.instagram.com/sb.cosm/"
             target="_blank"
             rel="noreferrer"
-            className="btn-tactile group flex min-h-[44px] items-center justify-between rounded-none border border-line-strong bg-surface px-3.5 py-2.5 text-[11px] font-semibold tracking-[0.14em] text-ink uppercase transition-colors hover:border-ink hover:bg-ink hover:text-pearl"
+            className="btn-tactile group flex min-h-[44px] items-center justify-between rounded-none border border-line-strong bg-surface px-3.5 py-2.5 text-(length:--sb-font-micro) font-semibold tracking-[0.14em] text-ink uppercase transition-colors hover:border-ink hover:bg-ink hover:text-pearl"
           >
             <span className="inline-flex items-center gap-2">
               <Instagram
@@ -45,7 +45,7 @@ export function MobileMenuDrawer() {
             href="https://t.me/+380631790642"
             target="_blank"
             rel="noreferrer"
-            className="btn-tactile group flex min-h-[44px] items-center justify-between rounded-none border border-line-strong bg-surface px-3.5 py-2.5 text-[11px] font-semibold tracking-[0.14em] text-ink uppercase transition-colors hover:border-ink hover:bg-ink hover:text-pearl"
+            className="btn-tactile group flex min-h-[44px] items-center justify-between rounded-none border border-line-strong bg-surface px-3.5 py-2.5 text-(length:--sb-font-micro) font-semibold tracking-[0.14em] text-ink uppercase transition-colors hover:border-ink hover:bg-ink hover:text-pearl"
           >
             <span className="inline-flex items-center gap-2">
               <Send className="h-3.5 w-3.5 text-accent" strokeWidth={1.7} />

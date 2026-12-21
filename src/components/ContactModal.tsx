@@ -126,7 +126,7 @@ export function ContactModal({
 
             {sent ? (
               <div className="py-8 text-center">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center bg-ink text-[#7CCBE0]">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center bg-ink text-aqua">
                   <Check className="h-6 w-6" strokeWidth={2} />
                 </div>
                 <h3 className="mt-4 font-display text-xl font-bold uppercase text-ink">

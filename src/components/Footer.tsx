@@ -29,7 +29,7 @@ export function Footer() {
                   ? "Персональна консультація технолога"
                   : "Personal Technologist Concierge"}
               </p>
-              <h2 className="mt-1.5 font-display text-lg leading-[1.1] font-bold text-pearl uppercase sm:text-3xl lg:text-4xl">
+              <h2 className="mt-1.5 sb-section-title-compact font-bold text-pearl uppercase">
                 {lang === "uk"
                   ? "Сумніваєтесь у виборі? Підберемо догляд разом"
                   : "Unsure what to pick? Let's build your ritual together"}
@@ -79,7 +79,7 @@ export function Footer() {
         {/* 4 Clean Columns (2x2 on Mobile & 768px Tablet so contact email never overflows, 4-col on lg+ Desktop) */}
         <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-4 lg:mt-12 lg:grid-cols-4 lg:gap-12">
           <div>
-            <p className="sb-label leading-none font-semibold tracking-[0.14em] text-accent uppercase lg:tracking-[0.16em]">
+            <p className="sb-label font-semibold tracking-[0.14em] text-accent uppercase lg:tracking-[0.16em]">
               {t("footer.shop")}
             </p>
             <ul className="mt-2 space-y-1 text-[18px] leading-[1.2] text-pearl/85 lg:mt-4 lg:space-y-2.5 lg:text-sm lg:leading-normal">
@@ -107,7 +107,7 @@ export function Footer() {
           </div>
 
           <div>
-            <p className="sb-label leading-none font-semibold tracking-[0.14em] text-accent uppercase lg:tracking-[0.16em]">
+            <p className="sb-label font-semibold tracking-[0.14em] text-accent uppercase lg:tracking-[0.16em]">
               {t("footer.brand")}
             </p>
             <ul className="mt-2 space-y-1 text-[18px] leading-[1.2] text-pearl/85 lg:mt-4 lg:space-y-2.5 lg:text-sm lg:leading-normal">
@@ -130,7 +130,7 @@ export function Footer() {
           </div>
 
           <div>
-            <p className="sb-label leading-none font-semibold tracking-[0.14em] text-accent uppercase lg:tracking-[0.16em]">
+            <p className="sb-label font-semibold tracking-[0.14em] text-accent uppercase lg:tracking-[0.16em]">
               {lang === "uk" ? "Клієнтам" : "Client Care"}
             </p>
             <ul className="mt-2 space-y-1 text-[18px] leading-[1.2] text-pearl/85 lg:mt-4 lg:space-y-2.5 lg:text-sm lg:leading-normal">
@@ -161,7 +161,7 @@ export function Footer() {
           </div>
 
           <div className="col-span-2 min-w-0 min-[400px]:col-span-1">
-            <p className="sb-label leading-none font-semibold tracking-[0.14em] text-accent uppercase lg:tracking-[0.16em]">
+            <p className="sb-label font-semibold tracking-[0.14em] text-accent uppercase lg:tracking-[0.16em]">
               {t("footer.contact")}
             </p>
             <ul className="mt-2 space-y-1 text-[16px] leading-[1.2] text-pearl/85 sm:text-[18px] lg:mt-4 lg:space-y-3 lg:text-sm lg:leading-normal">

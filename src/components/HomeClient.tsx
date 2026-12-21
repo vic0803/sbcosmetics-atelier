@@ -17,10 +17,10 @@ import {
   motion,
   useMotionValue,
   useMotionValueEvent,
-  useReducedMotion,
   useScroll,
   useTransform,
 } from "motion/react";
+import { useSafeReducedMotion } from "@/hooks/useSafeReducedMotion";
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
@@ -215,6 +215,7 @@ function MobileSwipeDeck<T>({
   resetKey: string;
   theme?: "dark" | "light";
 }) {
+  const { lang } = useStore();
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [activeIdx, setActiveIdx] = useState(0);
@@ -301,7 +302,8 @@ function MobileSwipeDeck<T>({
       {items.length > 1 && (
         <div
           className="mt-0.5 flex shrink-0 items-center justify-center gap-1 px-4"
-          aria-label="Swipe progress"
+          role="group"
+          aria-label={lang === "uk" ? "Прогрес гортання" : "Swipe progress"}
         >
           {items.map((item, idx) => {
             const isActive = idx === activeIdx;
@@ -310,9 +312,13 @@ function MobileSwipeDeck<T>({
                 key={getKey(item)}
                 type="button"
                 onClick={() => scrollToSlide(idx)}
-                aria-label={`Slide ${idx + 1} of ${items.length}`}
+                aria-label={
+                  lang === "uk"
+                    ? `Слайд ${idx + 1} з ${items.length}`
+                    : `Slide ${idx + 1} of ${items.length}`
+                }
                 aria-current={isActive ? "true" : undefined}
-                className="flex h-4 min-w-[22px] items-center justify-center px-1"
+                className="flex h-6 min-w-6 items-center justify-center"
               >
                 <span
                   className={`block h-[3px] rounded-none transition-all duration-300 ${
@@ -345,7 +351,7 @@ function LabParallaxStage({
   atelierCta: string;
 }) {
   const stageRef = useRef<HTMLElement | null>(null);
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useSafeReducedMotion();
   const { scrollYProgress } = useScroll({
     target: stageRef,
     offset: ["start end", "end start"],
@@ -422,7 +428,7 @@ function LabParallaxStage({
               className="aspect-[16/10] w-full object-cover lg:aspect-[4/4]"
             />
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-ink/85 to-transparent" />
-            <div className="absolute right-4 bottom-4 left-4 flex items-center justify-between text-[10px] font-bold tracking-[0.18em] text-pearl/90 uppercase">
+            <div className="absolute right-4 bottom-4 left-4 flex items-center justify-between text-(length:--sb-font-micro) font-bold tracking-[0.18em] text-pearl/90 uppercase">
               <span className="border-l-2 border-accent pl-2.5 text-accent">
                 {lang === "uk" ? "Малі партії" : "Small Batches"}
               </span>
@@ -523,7 +529,7 @@ export function HomeClient({
   const stableViewportRef = useRef<{ width: number; height: number }>({ width: 0, height: 0 });
 
   // Act 1: Sticky hero exit choreography (0 = hero fully visible, 1 = next section covers it)
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useSafeReducedMotion();
   const { scrollY } = useScroll();
   const heroReveal = useMotionValue(0);
   const heroExit = useMotionValue(0);
@@ -1282,7 +1288,7 @@ export function HomeClient({
 
                   <div
                     className="flex items-center gap-2.5"
-                    aria-label="Carousel progress"
+                    aria-label={lang === "uk" ? "Прогрес каруселі" : "Carousel progress"}
                   >
                     {Array.from({ length: activeDesktopCount }).map((_, idx) => {
                       const isActive = idx === desktopSlideIdx;
@@ -1291,9 +1297,9 @@ export function HomeClient({
                           key={idx}
                           type="button"
                           onClick={() => scrollDesktopToStep(idx)}
-                          aria-label={`Position ${idx + 1} of ${activeDesktopCount}`}
+                          aria-label={lang === "uk" ? `Позиція ${idx + 1} з ${activeDesktopCount}` : `Position ${idx + 1} of ${activeDesktopCount}`}
                           aria-current={isActive ? "true" : undefined}
-                          className="flex h-6 items-center justify-center px-0.5 focus:outline-none"
+                          className="flex h-6 items-center justify-center px-0.5"
                         >
                           <span
                             className={`block h-[2.5px] rounded-none transition-all duration-300 ${
@@ -1700,7 +1706,7 @@ export function HomeClient({
                 <div className="mt-8 xl:mt-10">
                   <Link
                     href="/catalog"
-                    className="group inline-flex items-center gap-3 text-sm font-bold tracking-[0.18em] text-ink uppercase transition-colors hover:text-accent xl:text-[15px]"
+                    className="group inline-flex items-center gap-3 text-sm font-bold tracking-[0.18em] text-ink uppercase transition-colors hover:text-accent"
                   >
                     <span>{lang === "uk" ? "Увесь каталог" : "Full Catalog"}</span>
                     <ArrowRight
@@ -1961,13 +1967,13 @@ export function HomeClient({
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-ink/95 via-ink/70 to-transparent" />
 
                     <div className="pointer-events-none relative z-20 p-4">
-                      <span className="border-l-2 border-aqua bg-ink/95 px-2.5 py-1.5 text-[11px] leading-none font-bold tracking-[0.15em] text-aqua uppercase">
+                      <span className="border-l-2 border-aqua bg-ink/95 px-2.5 py-1.5 text-(length:--sb-font-micro) leading-none font-bold tracking-[0.15em] text-aqua uppercase">
                         {bundle.badge[lang]}
                       </span>
                     </div>
 
                     <div className="pointer-events-none relative z-20 mt-auto p-4">
-                      <h3 className="sb-card-title leading-[1.1] font-bold text-pearl">
+                      <h3 className="sb-card-title font-bold text-pearl">
                         {bundle.name[lang]}
                       </h3>
                       <p className="mt-1 line-clamp-2 sb-body-secondary text-pearl/82">
@@ -2031,7 +2037,7 @@ export function HomeClient({
                       <p className="text-xs font-semibold tracking-[0.16em] text-aqua uppercase">
                         {lang === "uk" ? "Готовий набір" : "Curated Set"}
                       </p>
-                      <h3 className="mt-1 sb-card-title leading-[1.08] font-bold text-pearl">
+                      <h3 className="mt-1 sb-card-title font-bold text-pearl">
                         {BUNDLES[0].name[lang]}
                       </h3>
                       <p className="mt-1.5 line-clamp-2 sb-body-secondary text-pearl/82">
@@ -2092,7 +2098,7 @@ export function HomeClient({
                     </div>
 
                     <div className="pointer-events-none relative z-20 mt-auto p-3.5 lg:p-4">
-                      <h3 className="sb-card-title leading-[1.12] font-bold text-pearl">
+                      <h3 className="sb-card-title font-bold text-pearl">
                         {bundle.name[lang]}
                       </h3>
                       <p className="mt-1 line-clamp-3 sb-body-secondary text-pearl/82 xl:line-clamp-2">
@@ -2201,7 +2207,7 @@ export function HomeClient({
                           >
                             {item.num}
                           </span>
-                          <span className="text-xs font-bold tracking-[0.13em] uppercase sm:text-[13px]">
+                          <span className="text-xs font-bold tracking-[0.13em] uppercase">
                             {item.shortLabel[lang]}
                           </span>
                         </span>
@@ -2263,7 +2269,7 @@ export function HomeClient({
                             <span className="text-xs font-bold tracking-[0.16em] text-accent uppercase">
                               {activeItem.role[lang]}
                             </span>
-                            <span className="font-display text-3xl leading-none font-light text-ink/20 tabular-nums lg:text-4xl">
+                            <span aria-hidden="true" className="font-display text-3xl leading-none font-light text-ink/20 tabular-nums lg:text-4xl">
                               {activeItem.num}
                             </span>
                           </div>

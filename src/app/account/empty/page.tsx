@@ -11,8 +11,8 @@ export default function AccountEmptyPreviewPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-parchment pt-[132px] pb-24">
-          <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-10">
+        <div className="min-h-screen bg-parchment sb-page-top pb-24">
+          <div className="mx-auto max-w-[960px] px-4 sm:px-6 lg:px-10">
             <div className="h-8 w-52 bg-paper" />
           </div>
         </div>

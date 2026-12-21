@@ -776,7 +776,7 @@ export function RitualQuizWidget() {
                     carouselRevealed ? "translate-y-0" : "-translate-y-5"
                   }`}
                 >
-                  <p className="mb-2 text-[10px] font-semibold tracking-[0.18em] text-muted uppercase">
+                  <p className="mb-2 text-(length:--sb-font-micro) font-semibold tracking-[0.18em] text-muted uppercase">
                     {lang === "uk" ? "Переглянути засоби" : "Browse formulas"}
                   </p>
                   <div className="flex items-center gap-4">
@@ -794,7 +794,7 @@ export function RitualQuizWidget() {
 
                     <div
                       className="flex items-center gap-2"
-                      aria-label="Carousel progress"
+                      aria-label={lang === "uk" ? "Прогрес каруселі" : "Carousel progress"}
                     >
                       {Array.from({ length: desktopPageCount }, (_, idx) => {
                         const isActive = idx === activeSlide;
@@ -921,7 +921,7 @@ export function RitualQuizWidget() {
                     <>
                       <div className="flex flex-col gap-2.5 xl:flex-row xl:items-center xl:justify-start xl:gap-6">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-none bg-aqua px-2.5 py-1 text-[10px] font-bold tracking-[0.14em] text-ink uppercase">
+                          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-none bg-aqua px-2.5 py-1 text-(length:--sb-font-micro) font-bold tracking-[0.14em] text-ink uppercase">
                             <Sparkles className="h-3 w-3 shrink-0" strokeWidth={1.8} />
                             {lang === "uk"
                               ? "Персональний догляд"
@@ -931,7 +931,7 @@ export function RitualQuizWidget() {
                           <button
                             type="button"
                             onClick={handleReset}
-                            className="inline-flex shrink-0 items-center gap-1.5 text-[10px] font-semibold tracking-[0.13em] text-pearl/75 uppercase transition-colors hover:text-aqua sm:text-[11px] xl:hidden"
+                            className="inline-flex shrink-0 items-center gap-1.5 text-(length:--sb-font-micro) font-semibold tracking-[0.13em] text-pearl/75 uppercase transition-colors hover:text-aqua xl:hidden"
                           >
                             <RotateCcw className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" strokeWidth={1.7} />
                             <span>
@@ -1032,7 +1032,7 @@ export function RitualQuizWidget() {
                             className="w-[82%] shrink-0 snap-start sm:w-[66%] md:w-[calc(50%-8px)]"
                           >
                             {/* Stationary step header pinned above the rolling card viewport */}
-                            <div className="mb-1.5 flex items-center justify-between gap-2 text-[10px] font-semibold tracking-[0.16em] uppercase sm:mb-2 lg:mb-1.5 lg:text-[20px] lg:leading-none lg:tracking-[0.1em]">
+                            <div className="mb-1.5 flex items-center justify-between gap-2 text-(length:--sb-font-micro) font-semibold tracking-[0.16em] uppercase sm:mb-2 lg:mb-1.5 lg:text-[20px] lg:leading-none lg:tracking-[0.1em]">
                               <span className="text-accent">
                                 {lang === "uk"
                                   ? `Крок 0${idx + 1}`
@@ -1085,7 +1085,7 @@ export function RitualQuizWidget() {
                     {recommendation.steps.length > 1 && (
                       <div
                         className="mt-1 flex items-center justify-center gap-1 lg:hidden"
-                        aria-label="Protocol products progress"
+                        aria-label={lang === "uk" ? "Прогрес засобів протоколу" : "Protocol products progress"}
                       >
                         {recommendation.steps.map((item, idx) => {
                           const isActive = idx === activeSlide;
@@ -1094,9 +1094,13 @@ export function RitualQuizWidget() {
                               key={item.product.id}
                               type="button"
                               onClick={() => scrollToSlide(idx)}
-                              aria-label={`Slide ${idx + 1} of ${recommendation.steps.length}`}
+                              aria-label={
+                                lang === "uk"
+                                  ? `Слайд ${idx + 1} з ${recommendation.steps.length}`
+                                  : `Slide ${idx + 1} of ${recommendation.steps.length}`
+                              }
                               aria-current={isActive ? "true" : undefined}
-                              className="flex h-3.5 min-w-[16px] items-center justify-center px-0.5"
+                              className="flex h-6 min-w-6 items-center justify-center"
                             >
                               <span
                                 className={`block h-[2.5px] rounded-none transition-all duration-300 ${
@@ -1169,7 +1173,7 @@ export function RitualQuizWidget() {
                         title={
                           lang === "uk" ? "Зберегти ритуал" : "Save ritual"
                         }
-                        className={`btn-tactile flex h-12 w-12 shrink-0 items-center justify-center rounded-none transition-colors focus:outline-none sm:hidden ${
+                        className={`btn-tactile flex h-12 w-12 shrink-0 items-center justify-center rounded-none transition-colors sm:hidden ${
                           showSaveAuthPrompt
                             ? "text-aqua"
                             : "text-pearl/85 hover:text-aqua"
@@ -1189,7 +1193,7 @@ export function RitualQuizWidget() {
                           transition={{ duration: 0.24, ease: LUXURY_EASE }}
                           className="overflow-hidden"
                         >
-                          <div className="mt-3 flex items-center justify-between gap-3 border-t border-pearl/15 pt-3 text-sm text-pearl/90 sm:text-[15px]">
+                          <div className="mt-3 flex items-center justify-between gap-3 border-t border-pearl/15 pt-3 text-sm text-pearl/90">
                             <p className="leading-snug">
                               {lang === "uk" ? (
                                 <>
@@ -1224,8 +1228,8 @@ export function RitualQuizWidget() {
                             <button
                               type="button"
                               onClick={() => setShowSaveAuthPrompt(false)}
-                              aria-label="Close"
-                              className="shrink-0 p-1 text-pearl/60 transition-colors hover:text-pearl focus:outline-none"
+                              aria-label={lang === "uk" ? "Закрити" : "Close"}
+                              className="shrink-0 p-1 text-pearl/60 transition-colors hover:text-pearl"
                             >
                               <X className="h-4 w-4" strokeWidth={1.8} />
                             </button>

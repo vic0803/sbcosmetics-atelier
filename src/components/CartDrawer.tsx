@@ -348,7 +348,7 @@ export function CartDrawer() {
             <div className="mt-2.5 h-[2px] w-full overflow-hidden rounded-none bg-parchment-line">
               <div
                 className={`h-full rounded-none transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                  remaining === 0 ? "bg-sage" : "bg-[#2B849E]"
+                  remaining === 0 ? "bg-sage" : "bg-aqua-dark"
                 }`}
                 style={{ width: `${progress}%` }}
               />
@@ -416,7 +416,7 @@ export function CartDrawer() {
                             onClick={() =>
                               updateCartQty("bundle", bundle.id, 0, -1)
                             }
-                            aria-label="Decrease quantity"
+                            aria-label={lang === "uk" ? "Зменшити кількість" : "Decrease quantity"}
                             className="flex h-11 w-11 items-center justify-center rounded-none text-ink/70 transition-colors hover:text-ink"
                           >
                             <Minus className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -429,7 +429,7 @@ export function CartDrawer() {
                             onClick={() =>
                               updateCartQty("bundle", bundle.id, 0, 1)
                             }
-                            aria-label="Increase quantity"
+                            aria-label={lang === "uk" ? "Збільшити кількість" : "Increase quantity"}
                             className="flex h-11 w-11 items-center justify-center rounded-none text-ink/70 transition-colors hover:text-ink"
                           >
                             <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -532,7 +532,7 @@ export function CartDrawer() {
                               -1
                             )
                           }
-                          aria-label="Decrease quantity"
+                          aria-label={lang === "uk" ? "Зменшити кількість" : "Decrease quantity"}
                           className="flex h-11 w-11 items-center justify-center rounded-none text-ink/70 transition-colors hover:text-ink"
                         >
                           <Minus className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -550,7 +550,7 @@ export function CartDrawer() {
                               1
                             )
                           }
-                          aria-label="Increase quantity"
+                          aria-label={lang === "uk" ? "Збільшити кількість" : "Increase quantity"}
                           className="flex h-11 w-11 items-center justify-center rounded-none text-ink/70 transition-colors hover:text-ink"
                         >
                           <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />

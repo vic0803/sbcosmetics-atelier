@@ -55,7 +55,7 @@
     overscroll-behavior-y: none;
     background-color: var(--color-paper);
     scrollbar-width: thin;
-    scrollbar-color: rgba(22, 33, 44, 0.28) transparent;
+    scrollbar-color: rgba(15, 25, 34, 0.28) transparent;
   }
 
   @media (min-width: 1024px) {
@@ -79,7 +79,7 @@
   }
 
   html::-webkit-scrollbar-thumb {
-    background: rgba(22, 33, 44, 0.26);
+    background: rgba(15, 25, 34, 0.26);
   }
 
   /* Prevent flash of default Ukrainian HTML when user has selected English before hydration commits */
@@ -177,15 +177,6 @@
     }
   }
 
-  .eyebrow {
-    font-family: var(--font-sans);
-    font-size: var(--sb-font-eyebrow);
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    line-height: 1.25;
-  }
-
   /* Editorial hollow outline display text (1.35px stroke on mobile, 2px on desktop) */
   .text-outline-ink {
     color: transparent;
@@ -223,7 +214,7 @@
   }
 
   .atelier-scroll::-webkit-scrollbar-thumb {
-    background: rgba(22, 33, 44, 0.24);
+    background: rgba(15, 25, 34, 0.24);
     border-radius: 999px;
   }
 

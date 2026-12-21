@@ -23,10 +23,10 @@ export function ContactsClient() {
       data-header-theme="parchment"
       className="min-h-[100dvh] bg-parchment sb-page-top pb-32 lg:pb-24"
     >
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+      <div className="sb-container">
         {/* Clean Single-Line Display Headline + Subtitle (matching Catalog, Ritual, Atelier, Journal) */}
         <div className="pb-6 lg:pb-8">
-          <h1 className="font-display text-3xl leading-[1.04] font-bold tracking-[-0.025em] text-ink uppercase sm:text-5xl lg:text-[3.5rem] xl:text-[4rem]">
+          <h1 className="sb-page-title font-bold text-ink uppercase">
             <CurtainReveal delay={0.06}>
               {lang === "uk"
                 ? "Доставка, оплата та повернення"
@@ -312,7 +312,7 @@ export function ContactsClient() {
         {/* Clean Bottom Concierge Strip opening the ContactModal popup */}
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border border-ink bg-ink px-6 py-5 text-pearl sm:flex-row sm:items-center lg:mt-14 lg:px-8">
           <div>
-            <p className="eyebrow text-[#7CCBE0]">
+            <p className="eyebrow text-aqua">
               {lang === "uk" ? "Залишилися запитання?" : "Still have questions?"}
             </p>
             <p className="mt-1 text-sm text-pearl/88 sm:text-base">
@@ -324,7 +324,7 @@ export function ContactsClient() {
           <button
             type="button"
             onClick={() => setContactOpen(true)}
-            className="btn-tactile inline-flex shrink-0 items-center gap-2.5 bg-[#7CCBE0] px-6 py-3 text-xs font-bold tracking-[0.16em] text-ink uppercase transition-colors hover:bg-pearl"
+            className="btn-tactile inline-flex shrink-0 items-center gap-2.5 bg-aqua px-6 py-3 text-xs font-bold tracking-[0.16em] text-ink uppercase transition-colors hover:bg-pearl"
           >
             <MessageSquare className="h-4 w-4" strokeWidth={1.8} />
             <span>{lang === "uk" ? "Напишіть нам" : "Write to Us"}</span>

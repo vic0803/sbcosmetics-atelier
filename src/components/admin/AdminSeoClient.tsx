@@ -154,7 +154,7 @@ export function AdminSeoClient({
 
         {/* Live Dark Bar Preview */}
         {config.announcement.enabled && (
-          <div className="flex h-8 items-center justify-center rounded-lg bg-[#16212C] px-3 text-center text-[11px] font-medium tracking-[0.14em] text-white/90 uppercase">
+          <div className="flex h-8 items-center justify-center rounded-lg bg-ink px-3 text-center text-[11px] font-medium tracking-[0.14em] text-white/90 uppercase">
             <span className="truncate">
               {config.announcement.textUk || "Введіть текст акції…"}
             </span>

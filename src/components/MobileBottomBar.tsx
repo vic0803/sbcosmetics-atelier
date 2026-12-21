@@ -86,7 +86,7 @@ export function MobileBottomBar() {
     }`;
 
   const surfaceCls =
-    "relative h-[60px] shrink-0 overflow-hidden rounded-none border border-line-strong/80 bg-surface/94 shadow-[0_12px_32px_rgba(22,33,44,0.14)] backdrop-blur-xl transition-[width] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)]";
+    "relative h-[60px] shrink-0 overflow-hidden rounded-none border border-line-strong/80 bg-surface/94 shadow-[0_12px_32px_rgba(15,25,34,0.14)] backdrop-blur-xl transition-[width] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)]";
 
   const activeIndicator = (
     <span className="absolute inset-x-2.5 top-0 h-[2px] rounded-none bg-accent" />
@@ -102,7 +102,7 @@ export function MobileBottomBar() {
 
   return (
     <nav
-      aria-label="Mobile navigation"
+      aria-label={lang === "uk" ? "Мобільна навігація" : "Mobile navigation"}
       className={`pointer-events-none fixed inset-x-0 bottom-0 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] lg:hidden ${
         isAboveAccountSheet ? "z-[92]" : "z-40"
       }`}

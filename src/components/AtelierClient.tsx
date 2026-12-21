@@ -10,7 +10,8 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useSafeReducedMotion } from "@/hooks/useSafeReducedMotion";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CurtainReveal, LUXURY_EASE } from "@/components/MotionPrimitives";
@@ -58,7 +59,7 @@ const ATELIER_SLIDES = [
 
 export function AtelierClient() {
   const { lang, t } = useStore();
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useSafeReducedMotion();
 
   const [activeSlide, setActiveSlide] = useState(0);
   const [isCarouselPaused, setIsCarouselPaused] = useState(false);
@@ -392,7 +393,7 @@ export function AtelierClient() {
                   <p className="font-display text-lg font-bold tracking-[0.04em] text-ink uppercase tabular-nums sm:text-xl">
                     {fact.value}
                   </p>
-                  <p className="mt-1 sb-meta leading-snug text-muted">
+                  <p className="mt-1 sb-meta text-muted">
                     {fact.label[lang]}
                   </p>
                 </div>
@@ -491,7 +492,7 @@ export function AtelierClient() {
               </AnimatePresence>
             </div>
 
-            <div className="flex items-center gap-2" role="tablist" aria-label="Slides">
+            <div className="flex items-center gap-2" role="tablist" aria-label={lang === "uk" ? "Слайди ательє" : "Atelier slides"}>
               {ATELIER_SLIDES.map((slide, idx) => {
                 const isCurrent = idx === activeSlide;
                 return (
@@ -502,7 +503,7 @@ export function AtelierClient() {
                     aria-selected={isCurrent}
                     aria-label={`${slide.num} ${slide.caption[lang]}`}
                     onClick={() => setActiveSlide(idx)}
-                    className="group relative flex h-5 w-10 items-center sm:w-14"
+                    className="group relative flex h-6 w-10 items-center sm:w-14"
                   >
                     <span className="relative h-[2px] w-full overflow-hidden rounded-none bg-pearl/25 transition-colors group-hover:bg-pearl/45">
                       {isCurrent && (
@@ -570,7 +571,7 @@ export function AtelierClient() {
                 {originChapters.map((step, idx) => {
                   const isActive = activeOriginIdx === idx;
                   return (
-                    <li key={step.num} className="relative">
+                    <li key={step.num} role="presentation" className="relative">
                       <button
                         type="button"
                         role="tab"
@@ -578,7 +579,7 @@ export function AtelierClient() {
                         onMouseEnter={() => setActiveOriginIdx(idx)}
                         onFocus={() => setActiveOriginIdx(idx)}
                         onClick={() => setActiveOriginIdx(idx)}
-                        className="group relative block w-full py-3.5 pl-6 text-left transition-colors duration-300 outline-none"
+                        className="group relative block w-full py-3.5 pl-6 text-left transition-colors duration-300"
                       >
                         {/* Active vertical progress bar overlapping the timeline rule */}
                         {isActive && (
@@ -650,7 +651,7 @@ export function AtelierClient() {
                     {activeOrigin.lead[lang]}
                   </p>
 
-                  <p className="mt-6 text-base leading-[1.8] text-muted sm:text-[1.0625rem]">
+                  <p className="mt-6 text-base leading-[1.8] text-muted">
                     {activeOrigin.body[lang]}
                   </p>
 
@@ -690,7 +691,7 @@ export function AtelierClient() {
          ================================================================ */}
       <section
         data-header-theme="navy"
-        className="bg-ink py-11 text-pearl sm:py-20 lg:py-36"
+        className="bg-ink sb-section-editorial text-pearl"
       >
         <div className="sb-container">
           <motion.div
@@ -728,7 +729,7 @@ export function AtelierClient() {
          ================================================================ */}
       <section
         data-header-theme="parchment"
-        className="bg-parchment py-11 sm:py-16 lg:py-32"
+        className="bg-parchment sb-section-editorial"
       >
         <div className="sb-container">
           <div className="mb-10 flex flex-col justify-between gap-4 sm:mb-12 lg:mb-16 lg:flex-row lg:items-end">
@@ -959,7 +960,7 @@ export function AtelierClient() {
          ================================================================ */}
       <section
         data-header-theme="paper"
-        className="bg-paper py-11 sm:py-16 lg:py-32"
+        className="bg-paper sb-section-editorial"
       >
         <div className="sb-container">
           <div className="flex flex-col justify-between gap-6 border-b border-line pb-7 lg:flex-row lg:items-end lg:pb-10">
@@ -1027,7 +1028,7 @@ export function AtelierClient() {
                   <h3 className="font-display text-2xl leading-[1.12] font-bold tracking-[-0.015em] text-ink uppercase sm:text-3xl">
                     {item.title[lang]}
                   </h3>
-                  <p className="mt-3.5 text-sm leading-relaxed text-ink/82 sm:text-[15px]">
+                  <p className="mt-3.5 text-sm leading-relaxed text-ink/82">
                     {item.desc[lang]}
                   </p>
                   <p className="mt-3 text-sm leading-relaxed text-muted">
@@ -1071,7 +1072,7 @@ export function AtelierClient() {
          ================================================================ */}
       <section
         data-header-theme="parchment"
-        className="border-t border-line bg-parchment py-11 sm:py-16 lg:py-28"
+        className="border-t border-line bg-parchment sb-section-editorial"
       >
         <div className="sb-container">
           <div className="grid items-end gap-8 lg:grid-cols-12 lg:gap-12">
