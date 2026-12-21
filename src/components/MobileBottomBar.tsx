@@ -14,7 +14,7 @@ import {
 import { BoutiqueBagIcon } from "@/components/icons/BoutiqueBagIcon";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useStore } from "@/context/StoreContext";
 
 const MORE_PREFIXES = ["/quiz", "/atelier", "/journal", "/contacts"];
@@ -34,15 +34,18 @@ export function MobileBottomBar() {
     onMoreRoute ? "more" : "shop"
   );
 
-  useEffect(() => {
-    setMode(isMoreRoute(pathname) ? "more" : "shop");
-  }, [pathname]);
-
-  useEffect(() => {
-    if (activeOverlay === "cart" || activeOverlay === "account") {
-      setMode("shop");
-    }
-  }, [activeOverlay]);
+  // Re-derive the dock mode when the route changes or a shop drawer opens (adjusting state
+  // during render instead of in effects avoids a flash of the previous mode)
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (prevPathname !== pathname) {
+    setPrevPathname(pathname);
+    setMode(onMoreRoute ? "more" : "shop");
+  }
+  const [prevOverlay, setPrevOverlay] = useState(activeOverlay);
+  if (prevOverlay !== activeOverlay) {
+    setPrevOverlay(activeOverlay);
+    if (activeOverlay === "cart" || activeOverlay === "account") setMode("shop");
+  }
 
   // Hide on PDP because PDP has its own Sticky Buy bar
   if (pathname.startsWith("/product/")) {

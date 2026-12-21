@@ -20,6 +20,7 @@ import {
   useScroll,
   useTransform,
 } from "motion/react";
+import { DESKTOP_QUERY, useMediaQuery } from "@/hooks/useMediaQuery";
 import { useSafeReducedMotion } from "@/hooks/useSafeReducedMotion";
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -220,11 +221,14 @@ function MobileSwipeDeck<T>({
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [activeIdx, setActiveIdx] = useState(0);
 
-  useEffect(() => {
+  // New item set (tab / language switch): reset the active dot during render, scroll in an effect
+  const [prevResetKey, setPrevResetKey] = useState(resetKey);
+  if (prevResetKey !== resetKey) {
+    setPrevResetKey(resetKey);
     setActiveIdx(0);
-    if (scrollerRef.current) {
-      scrollerRef.current.scrollTo({ left: 0, behavior: "instant" as ScrollBehavior });
-    }
+  }
+  useEffect(() => {
+    scrollerRef.current?.scrollTo({ left: 0, behavior: "instant" as ScrollBehavior });
   }, [resetKey]);
 
   const syncIndexFromScroll = () => {
@@ -583,15 +587,9 @@ export function HomeClient({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const [viewportMode, setViewportMode] = useState<"unknown" | "mobile" | "desktop">("unknown");
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px)");
-    setViewportMode(mq.matches ? "desktop" : "mobile");
-    const handler = (e: MediaQueryListEvent) =>
-      setViewportMode(e.matches ? "desktop" : "mobile");
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, []);
+  const desktopMatch = useMediaQuery(DESKTOP_QUERY);
+  const viewportMode: "unknown" | "mobile" | "desktop" =
+    desktopMatch === null ? "unknown" : desktopMatch ? "desktop" : "mobile";
   const isDesktop = viewportMode === "desktop";
 
   const toBlurFilter = (v: number) => (v <= 0.15 ? "none" : `blur(${v.toFixed(1)}px)`);
@@ -778,10 +776,12 @@ export function HomeClient({
       return;
     }
 
-    const startTime = performance.now();
+    // Start time comes from the first rAF timestamp (same clock as performance.now(), keeps render pure)
+    let startTime: number | null = null;
     const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
 
     const frame = (now: number) => {
+      startTime ??= now;
       const t = Math.min(1, (now - startTime) / durationMs);
       paintTrack(startOffset + delta * easeOutCubic(t));
       if (t < 1) {

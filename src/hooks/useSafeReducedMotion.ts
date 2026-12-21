@@ -1,7 +1,5 @@
 import { useReducedMotion } from "motion/react";
-import { useSyncExternalStore } from "react";
-
-const noopSubscribe = () => () => {};
+import { useHydrated } from "./useHydrated";
 
 /**
  * Hydration-safe `prefers-reduced-motion`.
@@ -13,10 +11,6 @@ const noopSubscribe = () => () => {};
  */
 export function useSafeReducedMotion(): boolean {
   const reduced = useReducedMotion();
-  const hydrated = useSyncExternalStore(
-    noopSubscribe,
-    () => true,
-    () => false
-  );
+  const hydrated = useHydrated();
   return hydrated && Boolean(reduced);
 }

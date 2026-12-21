@@ -1,7 +1,8 @@
 "use client";
 
 import type { MotionValue } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { DESKTOP_QUERY, useMediaQuery } from "@/hooks/useMediaQuery";
 
 interface SilkVeilHeroProps {
   /** Base sculptural (stone) portrait URL (mobile / default) */
@@ -313,15 +314,8 @@ export function SilkVeilHero({
   revealProgress,
   scrollProgress,
 }: SilkVeilHeroProps) {
-  const [isDesktopViewport, setIsDesktopViewport] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px)");
-    setIsDesktopViewport(mq.matches);
-    const handler = (e: MediaQueryListEvent) => setIsDesktopViewport(e.matches);
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, []);
+  // null until hydrated (same as before), then live — via useSyncExternalStore, no extra render
+  const isDesktopViewport = useMediaQuery(DESKTOP_QUERY);
 
   const useDesktop = isDesktopViewport === true;
   const activeSrc = useDesktop && desktopSrc ? desktopSrc : src;
@@ -366,6 +360,9 @@ export function SilkVeilHero({
     let roRaf = 0;
     const tryInit = () => {
       if (teardown || canvas.clientWidth === 0 || canvas.clientHeight === 0) return;
+      // initVeil is a hoisted function declaration below (valid JS). The Hero WebGL module is
+      // frozen by design (docs/DESIGN_SYSTEM.md §7), so it is not reordered just for the compiler.
+      // eslint-disable-next-line react-hooks/immutability
       teardown = initVeil(canvas);
     };
     const visibilityRo = new ResizeObserver(() => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Check, Mail, Sparkles } from "lucide-react";
 import { SlideSheet } from "./SlideSheet";
 import { useStore } from "@/context/StoreContext";
@@ -83,24 +83,30 @@ export function ReleaseNewsletterSheet({
     Partial<Record<"email" | "name" | "consent", ValidationErrorCode>>
   >({});
 
-  // Sync persisted state & prefill user profile whenever sheet opens
-  useEffect(() => {
-    if (!open) return;
-    const loaded = readStoredState();
-    setStore(loaded);
-    setFieldErrors({});
+  // Sync persisted state & prefill the profile each time the sheet opens (or the user changes
+  // while it is open). Adjusted during render: the sheet only opens after hydration, so
+  // localStorage is available and no effect-driven second render is needed.
+  const syncKey = open ? `open:${user?.email ?? ""}:${user?.name ?? ""}` : null;
+  const [prevSyncKey, setPrevSyncKey] = useState<string | null>(null);
+  if (syncKey !== prevSyncKey) {
+    setPrevSyncKey(syncKey);
+    if (syncKey !== null) {
+      const loaded = readStoredState();
+      setStore(loaded);
+      setFieldErrors({});
 
-    if (user?.email) {
-      setEmail(user.email);
-      setName(user.name || "");
-    } else if (loaded.lastEmail) {
-      const existing = loaded.entries.find(
-        (e) => normalizeEmail(e.email) === normalizeEmail(loaded.lastEmail!)
-      );
-      setEmail(existing?.email ?? "");
-      setName(existing?.name ?? "");
+      if (user?.email) {
+        setEmail(user.email);
+        setName(user.name || "");
+      } else if (loaded.lastEmail) {
+        const existing = loaded.entries.find(
+          (e) => normalizeEmail(e.email) === normalizeEmail(loaded.lastEmail!)
+        );
+        setEmail(existing?.email ?? "");
+        setName(existing?.name ?? "");
+      }
     }
-  }, [open, user]);
+  }
 
   // Determine if the active user (logged in or guest) is already subscribed
   const activeEmailToCheck = user?.email

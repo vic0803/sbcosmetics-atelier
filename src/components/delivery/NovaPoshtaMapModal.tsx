@@ -104,7 +104,9 @@ export function NovaPoshtaMapModal({
 }: NovaPoshtaMapModalProps) {
   const [query, setQuery] = useState("");
   const [items, setItems] = useState<MapWarehouseItem[]>([]);
-  const [loading, setLoading] = useState(false);
+  // Which request the current list answers; `loading` is derived from it below
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const [openSession, setOpenSession] = useState(0);
   const [activeItem, setActiveItem] = useState<MapWarehouseItem | null>(null);
   const [mobileTab, setMobileTab] = useState<"map" | "list">("map");
   const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(
@@ -135,11 +137,28 @@ export function NovaPoshtaMapModal({
     };
   }, [open, onClose]);
 
+  // Open / close transitions adjust state during render; DOM + map cleanup stays in an effect
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (prevOpen !== open) {
+    setPrevOpen(open);
+    if (open) {
+      setOpenSession((n) => n + 1);
+    } else {
+      setMapReady(false);
+      setGeoError("");
+      setQuery("");
+    }
+  }
+
+  const requestKey = open
+    ? JSON.stringify([openSession, cityRef, cityName.trim(), deliveryType, query.trim(), selectedRef])
+    : null;
+  const loading = requestKey !== null && loadedKey !== requestKey;
+
   // Fetch warehouses (up to 200 with coordinates) when modal opens or query changes
   useEffect(() => {
-    if (!open) return;
+    if (requestKey === null) return;
     const ctrl = new AbortController();
-    setLoading(true);
     const timer = setTimeout(() => {
       const params = new URLSearchParams({
         type: deliveryType,
@@ -166,7 +185,7 @@ export function NovaPoshtaMapModal({
         })
         .catch(() => {})
         .finally(() => {
-          if (!ctrl.signal.aborted) setLoading(false);
+          if (!ctrl.signal.aborted) setLoadedKey(requestKey);
         });
     }, query.trim() ? 240 : 0);
 
@@ -174,7 +193,8 @@ export function NovaPoshtaMapModal({
       clearTimeout(timer);
       ctrl.abort();
     };
-  }, [open, cityRef, cityName, deliveryType, query, selectedRef]);
+    // requestKey already changes whenever any of the other inputs change
+  }, [requestKey, cityRef, cityName, deliveryType, query, selectedRef]);
 
   const sortedItems = useMemo(() => {
     if (!userCoords) {
@@ -275,6 +295,12 @@ export function NovaPoshtaMapModal({
     void import("maplibre-gl").then((maplibregl) => {
       if (cancelled || !mapContainerRef.current) return;
       maplibreRef.current = maplibregl;
+      // MapLibre 6 derives its worker URL from its own module URL at runtime, which breaks once
+      // the bundler renames the file. A static `new URL(..., import.meta.url)` lets the bundler
+      // emit the worker and hand us its real (hashed) URL.
+      maplibregl.setWorkerUrl(
+        new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).toString()
+      );
 
       if (!mapInstanceRef.current) {
         const map = new maplibregl.Map({
@@ -346,9 +372,6 @@ export function NovaPoshtaMapModal({
       mapInstanceRef.current.remove();
       mapInstanceRef.current = null;
     }
-    setMapReady(false);
-    setGeoError("");
-    setQuery("");
   }, [open]);
 
   // Render user's blue geolocation dot on the map

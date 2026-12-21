@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, ChevronDown, Search, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 export interface NovaPoshtaSelectOption<T = unknown> {
   key: string;
@@ -50,13 +50,17 @@ export function NovaPoshtaSelect<T>({
 }: NovaPoshtaSelectProps<T>) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [options, setOptions] = useState<NovaPoshtaSelectOption<T>[]>([]);
-  const [loading, setLoading] = useState(false);
+  // Latest fetch result, tagged with the request it answers ("<open session>|<query>")
+  const [result, setResult] = useState<{ key: string | null; options: NovaPoshtaSelectOption<T>[] }>({
+    key: null,
+    options: [],
+  });
+  const [openSession, setOpenSession] = useState(0);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const fetchRef = useRef(fetchOptions);
-  fetchRef.current = fetchOptions;
+  // Always calls the latest fetchOptions (it closes over the parent's selected city) from the effect
+  const runFetch = useEffectEvent((q: string, signal: AbortSignal) => fetchOptions(q, signal));
 
   // Close on click outside or Escape
   useEffect(() => {
@@ -77,45 +81,47 @@ export function NovaPoshtaSelect<T>({
     };
   }, [open]);
 
-  // Focus search input when popover opens
-  useEffect(() => {
+  // Each opening starts a fresh session: empty search and a refetch (the parent's city may have changed)
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (prevOpen !== open) {
+    setPrevOpen(open);
     if (open) {
       setQuery("");
-      requestAnimationFrame(() => inputRef.current?.focus());
+      setOpenSession((n) => n + 1);
     }
+  }
+
+  // Focus search input when popover opens
+  useEffect(() => {
+    if (open) requestAnimationFrame(() => inputRef.current?.focus());
   }, [open]);
 
-  // Fetch options when open + query changes
-  useEffect(() => {
-    if (!open) return;
-    const trimmed = query.trim();
-    if (trimmed.length < minQueryLength) {
-      setOptions([]);
-      setLoading(false);
-      return;
-    }
+  const trimmedQuery = query.trim();
+  const tooShort = trimmedQuery.length < minQueryLength;
+  const requestKey = open && !tooShort ? `${openSession}|${trimmedQuery}` : null;
+  const loading = requestKey !== null && result.key !== requestKey;
+  const options = tooShort ? [] : result.options;
 
+  // Fetch options when open + query changes (debounced, aborted when superseded)
+  useEffect(() => {
+    if (requestKey === null) return;
+    const q = requestKey.slice(requestKey.indexOf("|") + 1);
     const ctrl = new AbortController();
-    setLoading(true);
     const timer = setTimeout(() => {
-      fetchRef
-        .current(trimmed, ctrl.signal)
+      runFetch(q, ctrl.signal)
         .then((res) => {
-          if (!ctrl.signal.aborted) setOptions(res);
+          if (!ctrl.signal.aborted) setResult({ key: requestKey, options: res });
         })
         .catch(() => {
-          if (!ctrl.signal.aborted) setOptions([]);
-        })
-        .finally(() => {
-          if (!ctrl.signal.aborted) setLoading(false);
+          if (!ctrl.signal.aborted) setResult({ key: requestKey, options: [] });
         });
-    }, trimmed.length === 0 ? 0 : 200);
+    }, q.length === 0 ? 0 : 200);
 
     return () => {
       clearTimeout(timer);
       ctrl.abort();
     };
-  }, [open, query, minQueryLength]);
+  }, [requestKey]);
 
   const showMinHint = query.trim().length < minQueryLength && Boolean(minQueryHint);
 

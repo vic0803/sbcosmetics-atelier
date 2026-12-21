@@ -171,6 +171,9 @@ export function CheckoutClient() {
         flat: string;
         paymentMethod: "apple-monobank" | "card" | "cod";
       }>;
+      // Restoring browser-only sessionStorage after hydration is a legitimate effect: reading it
+      // during render would make the SSR markup differ from the first client render.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (draft.firstName) setFirstName(draft.firstName);
       if (draft.lastName) setLastName(draft.lastName);
       if (draft.email) setEmail(draft.email);
@@ -228,6 +231,8 @@ export function CheckoutClient() {
     }
     const def = addresses.find((a) => a.isDefault) ?? addresses[0];
     if (!def) return;
+    // Depends on the sessionStorage draft check above (browser-only), so it stays an effect
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setDeliveryType(def.deliveryType);
     if (def.cityName) setCity(def.cityName);
     setCityRef(def.cityRef ?? null);
@@ -388,15 +393,19 @@ export function CheckoutClient() {
     [city, cityRef]
   );
 
-  // Prefill only empty recipient contact fields once user hydrates
-  useEffect(() => {
-    if (!user) return;
-    const parts = user.name.trim().split(/\s+/).filter(Boolean);
-    setFirstName((prev) => prev || user.firstName || parts[0] || "");
-    setLastName((prev) => prev || user.lastName || (parts.length > 1 ? parts.slice(1).join(" ") : ""));
-    setEmail((prev) => prev || user.email);
-    setPhone((prev) => prev || (user.phone ? normalizeUaPhoneE164(user.phone) : ""));
-  }, [user]);
+  // Prefill only empty recipient contact fields when the signed-in profile arrives or changes
+  // (adjusted during render; a restored draft still wins because it only fills its own fields)
+  const [prefilledFrom, setPrefilledFrom] = useState<typeof user | undefined>(undefined);
+  if (user !== prefilledFrom) {
+    setPrefilledFrom(user);
+    if (user) {
+      const parts = user.name.trim().split(/\s+/).filter(Boolean);
+      setFirstName((prev) => prev || user.firstName || parts[0] || "");
+      setLastName((prev) => prev || user.lastName || (parts.length > 1 ? parts.slice(1).join(" ") : ""));
+      setEmail((prev) => prev || user.email);
+      setPhone((prev) => prev || (user.phone ? normalizeUaPhoneE164(user.phone) : ""));
+    }
+  }
 
   // Redirect to catalog if user lands on /checkout with an empty cart
   useEffect(() => {

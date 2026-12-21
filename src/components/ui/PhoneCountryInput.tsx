@@ -52,6 +52,24 @@ interface PhoneCountryInputProps {
   className?: string;
 }
 
+/** Splits an external phone value into country + national digits (E.164, +380…, 0XX… or bare digits). */
+function parseExternalPhone(
+  value: string,
+  fallbackCountry: CountryCode
+): { country: CountryCode | null; digits: string } {
+  const trimmed = value.trim();
+  if (!trimmed) return { country: null, digits: "" };
+  const parsed = parsePhoneNumberFromString(trimmed, fallbackCountry);
+  if (parsed && parsed.country) {
+    return { country: parsed.country, digits: parsed.nationalNumber };
+  }
+  const digits = trimmed.replace(/\D/g, "");
+  const dialDigits = getCountryCallingCode(fallbackCountry);
+  if (digits.startsWith(dialDigits)) return { country: null, digits: digits.slice(dialDigits.length) };
+  if (fallbackCountry === "UA" && digits.startsWith("0")) return { country: null, digits: digits.slice(1, 10) };
+  return { country: null, digits };
+}
+
 export function PhoneCountryInput({
   id,
   value,
@@ -61,15 +79,16 @@ export function PhoneCountryInput({
   variant = "box",
   className = "",
 }: PhoneCountryInputProps) {
-  const [country, setCountry] = useState<CountryCode>("UA");
-  const [localDigits, setLocalDigits] = useState("");
+  const [country, setCountry] = useState<CountryCode>(() => parseExternalPhone(value, "UA").country ?? "UA");
+  const [localDigits, setLocalDigits] = useState(() => parseExternalPhone(value, "UA").digits);
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [focused, setFocused] = useState(false);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const lastEmittedRef = useRef<string>(value);
+  // Last value this input reported (or received). Lets it tell its own echo apart from external resets.
+  const [syncedValue, setSyncedValue] = useState(value);
 
   // Build full localized country directory via Unicode Intl.DisplayNames (100% free, UK & EN)
   const countries = useMemo<CountryOption[]>(() => {
@@ -102,31 +121,13 @@ export function PhoneCountryInput({
     [countries, country]
   );
 
-  // Sync external value changes (e.g. profile hydration or reset)
-  useEffect(() => {
-    if (value === lastEmittedRef.current) return;
-    lastEmittedRef.current = value;
-    const trimmed = value.trim();
-    if (!trimmed) {
-      setLocalDigits("");
-      return;
-    }
-    const parsed = parsePhoneNumberFromString(trimmed, country);
-    if (parsed && parsed.country) {
-      setCountry(parsed.country);
-      setLocalDigits(parsed.nationalNumber);
-      return;
-    }
-    const digits = trimmed.replace(/\D/g, "");
-    const dialDigits = getCountryCallingCode(country);
-    if (digits.startsWith(dialDigits)) {
-      setLocalDigits(digits.slice(dialDigits.length));
-    } else if (country === "UA" && digits.startsWith("0")) {
-      setLocalDigits(digits.slice(1, 10));
-    } else {
-      setLocalDigits(digits);
-    }
-  }, [value, country]);
+  // Sync external value changes (profile hydration, draft restore, reset) during render
+  if (value !== syncedValue) {
+    setSyncedValue(value);
+    const parsed = parseExternalPhone(value, country);
+    if (parsed.country) setCountry(parsed.country);
+    setLocalDigits(parsed.digits);
+  }
 
   // Close dropdown on click outside / Escape
   useEffect(() => {
@@ -147,11 +148,14 @@ export function PhoneCountryInput({
     };
   }, [open]);
 
+  // Fresh search each time the list opens (state adjusted during render, focus in an effect)
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (prevOpen !== open) {
+    setPrevOpen(open);
+    if (open) setSearch("");
+  }
   useEffect(() => {
-    if (open) {
-      setSearch("");
-      requestAnimationFrame(() => searchInputRef.current?.focus());
-    }
+    if (open) requestAnimationFrame(() => searchInputRef.current?.focus());
   }, [open]);
 
   const filteredCountries = useMemo(() => {
@@ -168,13 +172,13 @@ export function PhoneCountryInput({
   const emitValue = (nextCountry: CountryCode, nextLocal: string) => {
     const clean = nextLocal.replace(/\D/g, "");
     if (!clean) {
-      lastEmittedRef.current = "";
+      setSyncedValue("");
       onChange("");
       return;
     }
     const dial = getCountryCallingCode(nextCountry);
     const e164 = `+${dial}${clean}`;
-    lastEmittedRef.current = e164;
+    setSyncedValue(e164);
     onChange(e164);
   };
 

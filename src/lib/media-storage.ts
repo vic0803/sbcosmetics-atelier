@@ -105,11 +105,13 @@ class LocalMediaStorage implements MediaStorageProvider {
     }
 
     const folder = sanitizeFolder(input.folder ?? "products");
-    const targetDir = path.join(this.baseDir, folder);
+    // Paths are spelled out from process.cwd() so the bundler's file tracing stays scoped to
+    // public/uploads instead of pulling the whole project into the server output.
+    const targetDir = path.join(process.cwd(), "public", "uploads", folder);
     await fs.mkdir(targetDir, { recursive: true });
 
     const filename = `${crypto.randomUUID()}${check.ext}`;
-    const fullPath = path.join(targetDir, filename);
+    const fullPath = path.join(process.cwd(), "public", "uploads", folder, filename);
     await fs.writeFile(fullPath, input.buffer);
 
     // Store only the portable storage key (e.g. "products/<uuid>.webp") in DB

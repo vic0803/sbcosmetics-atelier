@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   type GiftCertificate,
   type OrderLineItem,
@@ -310,24 +310,33 @@ export function AccountPageClient({
   const [phoneEdit, setPhoneEdit] = useState("");
   const [birthdayEdit, setBirthdayEdit] = useState("");
 
-  useEffect(() => {
-    if (embedded) return;
-    if (tabParam && VALID_TABS.includes(tabParam)) {
-      setActiveTab(tabParam);
-      setMobileView("detail");
-    } else {
-      setMobileView("hub");
+  // Follow ?tab= (back/forward, deep links). State is adjusted during render, not in an effect.
+  const tabSyncKey = embedded ? null : (tabParam ?? "");
+  const [prevTabSyncKey, setPrevTabSyncKey] = useState<string | null | undefined>(undefined);
+  if (tabSyncKey !== prevTabSyncKey) {
+    setPrevTabSyncKey(tabSyncKey);
+    if (tabSyncKey !== null) {
+      if (tabParam && VALID_TABS.includes(tabParam)) {
+        setActiveTab(tabParam);
+        setMobileView("detail");
+      } else {
+        setMobileView("hub");
+      }
     }
-  }, [tabParam, embedded]);
+  }
 
-  useEffect(() => {
-    if (!user) return;
-    const parts = user.name.trim().split(/\s+/).filter(Boolean);
-    setFirstNameEdit(user.firstName ?? parts[0] ?? "");
-    setLastNameEdit(user.lastName ?? (parts.length > 1 ? parts.slice(1).join(" ") : ""));
-    setPhoneEdit(user.phone ? normalizeUaPhoneE164(user.phone) : "");
-    setBirthdayEdit(user.birthday ?? "");
-  }, [user]);
+  // Refill the contact editor whenever the signed-in profile object changes
+  const [prevUser, setPrevUser] = useState<typeof user | undefined>(undefined);
+  if (user !== prevUser) {
+    setPrevUser(user);
+    if (user) {
+      const parts = user.name.trim().split(/\s+/).filter(Boolean);
+      setFirstNameEdit(user.firstName ?? parts[0] ?? "");
+      setLastNameEdit(user.lastName ?? (parts.length > 1 ? parts.slice(1).join(" ") : ""));
+      setPhoneEdit(user.phone ? normalizeUaPhoneE164(user.phone) : "");
+      setBirthdayEdit(user.birthday ?? "");
+    }
+  }
 
   const handleSelectTab = (next: AccountTab) => {
     setActiveTab(next);

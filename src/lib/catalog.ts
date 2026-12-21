@@ -335,8 +335,8 @@ export async function getStorefrontProductBySlug(
 
 export function revalidateCatalogCache(slug?: string): void {
   try {
-    revalidateTag("catalog");
-    revalidateTag("seo");
+    revalidateTag("catalog", { expire: 0 });
+    revalidateTag("seo", { expire: 0 });
     revalidatePath("/");
     revalidatePath("/catalog");
     revalidatePath("/sitemap.xml");

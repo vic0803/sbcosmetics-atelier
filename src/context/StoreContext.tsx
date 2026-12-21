@@ -239,7 +239,11 @@ export function StoreProvider({
   const [lang, setLangState] = useState<Lang>("uk");
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const cartItemsRef = useRef<CartItem[]>(cartItems);
-  cartItemsRef.current = cartItems;
+  // Mirror for event handlers that must read the latest cart without re-creating callbacks.
+  // Synced after commit (refs must not be written during render).
+  useEffect(() => {
+    cartItemsRef.current = cartItems;
+  }, [cartItems]);
   const [promoCode, setPromoCode] = useState<string | null>(null);
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [savedQuiz, setSavedQuiz] = useState<QuizAnswers | null>(null);

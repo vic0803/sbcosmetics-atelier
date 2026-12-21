@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { LUXURY_EASE } from "@/components/MotionPrimitives";
 import { useStore } from "@/context/StoreContext";
+import { useHydrated } from "@/hooks/useHydrated";
 import { formatUaPhoneDisplay } from "@/lib/phone";
 import {
   contactFormSchema,
@@ -28,17 +29,13 @@ export function ContactModal({
   onClose: () => void;
 }) {
   const { lang, showToast } = useStore();
-  const [mounted, setMounted] = useState(false);
+  const mounted = useHydrated();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [sent, setSent] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   useEffect(() => {
     if (!open) return;

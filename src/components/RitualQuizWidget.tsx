@@ -12,6 +12,7 @@ import {
 import { BoutiqueBagIcon } from "@/components/icons/BoutiqueBagIcon";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { DESKTOP_QUERY, useMediaQuery } from "@/hooks/useMediaQuery";
 import { useStore } from "@/context/StoreContext";
 import {
   buildRitualRecommendation,
@@ -148,7 +149,7 @@ export function RitualQuizWidget() {
   const [hydrated, setHydrated] = useState(false);
   const [answers, setAnswers] = useState<Partial<QuizAnswers>>({});
   const [openStep, setOpenStep] = useState<number | null>(0);
-  const [isDesktop, setIsDesktop] = useState(false);
+  const isDesktop = useMediaQuery(DESKTOP_QUERY) === true;
   const [restoredCompleted, setRestoredCompleted] = useState(false);
   const [mobileResetting, setMobileResetting] = useState(false);
   const [widthTransitionReady, setWidthTransitionReady] = useState(false);
@@ -172,13 +173,11 @@ export function RitualQuizWidget() {
 
   // Hydrate completed quiz ONLY from sessionStorage before revealing UI (zero flash of Step 01 on refresh)
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px)");
-    const update = () => setIsDesktop(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-
     const restored = readSessionAnswers();
     if (isComplete(restored)) {
+      // sessionStorage is browser-only: restoring it after hydration (behind the `hydrated` gate)
+      // is what keeps SSR markup identical to the first client render.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setAnswers(restored);
       setRestoredCompleted(true);
       setCarouselRevealed(true);
@@ -200,7 +199,6 @@ export function RitualQuizWidget() {
     });
 
     return () => {
-      mq.removeEventListener("change", update);
       window.cancelAnimationFrame(rafId1);
       window.cancelAnimationFrame(rafId2);
     };
@@ -264,11 +262,14 @@ export function RitualQuizWidget() {
     }
   }, [totalStepsCount, isDesktop]);
 
-  useEffect(() => {
+  // New protocol: reset the active dot during render; scroll position + measurement in the effect
+  const [prevProtocol, setPrevProtocol] = useState(protocolSignature);
+  if (prevProtocol !== protocolSignature) {
+    setPrevProtocol(protocolSignature);
     setActiveSlide(0);
-    if (carouselRef.current) {
-      carouselRef.current.scrollTo({ left: 0, behavior: "auto" });
-    }
+  }
+  useEffect(() => {
+    carouselRef.current?.scrollTo({ left: 0, behavior: "auto" });
     const id = window.setTimeout(syncCarouselState, 80);
     return () => window.clearTimeout(id);
   }, [protocolSignature, syncCarouselState]);
@@ -288,6 +289,8 @@ export function RitualQuizWidget() {
   // Open the carousel smoothly right after the monolith finishes gliding into place
   useEffect(() => {
     if (!complete || totalStepsCount === 0) {
+      // Part of the timed reveal choreography below (hide -> glide -> reveal after the delay)
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setCarouselRevealed(false);
       return;
     }

@@ -58,14 +58,14 @@ function MobileCatalogCarousel<T>({
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [activeIdx, setActiveIdx] = useState(0);
 
-  useEffect(() => {
+  // New item set (filter / language switch): reset the active dot during render, scroll in an effect
+  const [prevResetKey, setPrevResetKey] = useState(resetKey);
+  if (prevResetKey !== resetKey) {
+    setPrevResetKey(resetKey);
     setActiveIdx(0);
-    if (scrollerRef.current) {
-      scrollerRef.current.scrollTo({
-        left: 0,
-        behavior: "instant" as ScrollBehavior,
-      });
-    }
+  }
+  useEffect(() => {
+    scrollerRef.current?.scrollTo({ left: 0, behavior: "instant" as ScrollBehavior });
   }, [resetKey]);
 
   useEffect(() => {

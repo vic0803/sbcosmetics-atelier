@@ -121,8 +121,8 @@ export async function getPublishedJournalBySlug(
 
 export function revalidateJournalCache(slug?: string): void {
   try {
-    revalidateTag("journal");
-    revalidateTag("seo");
+    revalidateTag("journal", { expire: 0 });
+    revalidateTag("seo", { expire: 0 });
     revalidatePath("/journal");
     revalidatePath("/sitemap.xml");
     revalidatePath("/llms.txt");

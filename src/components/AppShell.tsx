@@ -44,15 +44,14 @@ function LazyDrawers() {
     return () => window.clearTimeout(id);
   }, []);
 
-  useEffect(() => {
-    if (activeOverlay === "cart" && !mounted.cart) {
-      setMounted((prev) => ({ ...prev, cart: true }));
-    } else if (activeOverlay === "account" && !mounted.account) {
-      setMounted((prev) => ({ ...prev, account: true }));
-    } else if (activeOverlay === "menu" && !mounted.menu) {
-      setMounted((prev) => ({ ...prev, menu: true }));
-    }
-  }, [activeOverlay, mounted.account, mounted.cart, mounted.menu]);
+  // Keep a drawer mounted after its first open (so its exit animation and state survive).
+  // Adjusting state during render avoids an extra effect-driven re-render.
+  if (
+    (activeOverlay === "cart" || activeOverlay === "account" || activeOverlay === "menu") &&
+    !mounted[activeOverlay]
+  ) {
+    setMounted((prev) => ({ ...prev, [activeOverlay]: true }));
+  }
 
   return (
     <>

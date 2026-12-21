@@ -34,7 +34,7 @@ Don't:
 ## Verification
 ```bash
 npm run verify        # typecheck + lint + check:design-system + all tests
-npm run build         # stop `npm run dev` first: both use .next/
+npm run build         # Next 16: dev writes to .next/dev, so build can run while dev is up
 ```
 `check:design-system` blocks any new violation versus `design-system.baseline.json`. The baseline may only go down
 (`npm run check:design-system -- --update` after removing violations).

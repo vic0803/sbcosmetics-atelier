@@ -86,7 +86,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
   const galleryStickyRef = useRef<HTMLDivElement>(null);
   const leadStickyRef = useRef<HTMLDivElement>(null);
   const dragStartXRef = useRef<number | null>(null);
-  const wheelLockRef = useRef<number>(0);
+  const wheelLockRef = useRef<number>(Number.NEGATIVE_INFINITY);
   const [galleryHeight, setGalleryHeight] = useState<number>(620);
   const [canStickLeft, setCanStickLeft] = useState<boolean>(false);
 
@@ -218,7 +218,8 @@ export function ProductDetailClient({ product }: { product: Product }) {
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 18) {
       return;
     }
-    const now = Date.now();
+    // Event timestamp (ms, monotonic) instead of Date.now() keeps the handler pure
+    const now = e.timeStamp;
     if (now - wheelLockRef.current < 340) return;
     wheelLockRef.current = now;
     if (e.deltaX > 0) {
