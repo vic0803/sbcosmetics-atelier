@@ -1,6 +1,7 @@
 "use client";
 
-import { Instagram, Mail, MessageSquare, Phone, Send } from "lucide-react";
+import { Mail, MessageSquare, Phone, Send } from "lucide-react";
+import { InstagramIcon } from "@/components/icons/InstagramIcon";
 import Link from "next/link";
 import { useState } from "react";
 import { ContactModal } from "@/components/ContactModal";
@@ -178,7 +179,7 @@ export function Footer() {
                 </a>
               </li>
               <li className="flex items-center gap-2">
-                <Instagram
+                <InstagramIcon
                   className="h-4 w-4 shrink-0 text-accent"
                   strokeWidth={1.6}
                 />

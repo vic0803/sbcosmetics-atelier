@@ -4,11 +4,11 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
-  Instagram,
   Plus,
   Sparkles,
   Star,
 } from "lucide-react";
+import { InstagramIcon } from "@/components/icons/InstagramIcon";
 import { BoutiqueBagIcon } from "@/components/icons/BoutiqueBagIcon";
 import { Badge, Button, ButtonLink, IconButton } from "@/components/ui";
 import { useRovingTabs } from "@/hooks/useRovingTabs";
@@ -2356,7 +2356,7 @@ export function HomeClient({
                 external
                 variant="secondary"
                 size="sm"
-                iconLeft={Instagram}
+                iconLeft={InstagramIcon}
                 iconRight={ArrowUpRight}
               >
                 @sb.cosm

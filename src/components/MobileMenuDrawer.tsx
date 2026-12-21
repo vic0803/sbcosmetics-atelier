@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowUpRight, Instagram, Send } from "lucide-react";
+import { ArrowUpRight, Send } from "lucide-react";
+import { InstagramIcon } from "@/components/icons/InstagramIcon";
 import Link from "next/link";
 import { useStore } from "@/context/StoreContext";
 import { SlideSheet } from "./SlideSheet";
@@ -29,7 +30,7 @@ export function MobileMenuDrawer() {
             className="btn-tactile group flex min-h-[44px] items-center justify-between rounded-none border border-line-strong bg-surface px-3.5 py-2.5 text-(length:--sb-font-micro) font-semibold tracking-[0.14em] text-ink uppercase transition-colors hover:border-ink hover:bg-ink hover:text-pearl"
           >
             <span className="inline-flex items-center gap-2">
-              <Instagram
+              <InstagramIcon
                 className="h-3.5 w-3.5 text-accent"
                 strokeWidth={1.7}
               />
