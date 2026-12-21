@@ -40,6 +40,7 @@ import {
 import { PhoneCountryInput } from "@/components/ui/PhoneCountryInput";
 import { AuthPanel } from "./AuthPanel";
 import { ProfileDeliverySection } from "./ProfileDeliverySection";
+import { imageSrcSet } from "@/lib/responsive-image";
 
 export type AccountPreviewMode = "live" | "empty" | "filled";
 type AccountTab = "orders" | "wishlist" | "certificates" | "ritual" | "profile";
@@ -816,6 +817,8 @@ export function AccountPageClient({
                                 >
                                   <img
                                     src={product.image}
+                                    srcSet={imageSrcSet(product.image)}
+                                    sizes="96px"
                                     alt={product.name[lang]}
                                     className="h-14 w-11 rounded-none object-cover bg-paper"
                                   />
@@ -873,6 +876,8 @@ export function AccountPageClient({
                                   <img
                                     key={product.id}
                                     src={product.image}
+                                    srcSet={imageSrcSet(product.image)}
+                                    sizes="96px"
                                     alt={product.name[lang]}
                                     className="h-14 w-11 rounded-none object-cover bg-paper"
                                   />
@@ -922,6 +927,8 @@ export function AccountPageClient({
                                       >
                                         <img
                                           src={product.image}
+                                          srcSet={imageSrcSet(product.image)}
+                                          sizes="96px"
                                           alt={product.name[lang]}
                                           className="h-14 w-11 rounded-none object-cover bg-paper"
                                         />
@@ -1077,6 +1084,8 @@ export function AccountPageClient({
                     >
                       <img
                         src={p.image}
+                        srcSet={imageSrcSet(p.image)}
+                        sizes="96px"
                         alt={p.name[lang]}
                         className="h-[126px] w-full rounded-none object-cover"
                       />
@@ -1153,6 +1162,8 @@ export function AccountPageClient({
                     </span>
                     <img
                       src={s.product.image}
+                      srcSet={imageSrcSet(s.product.image)}
+                      sizes="96px"
                       alt={s.product.name[lang]}
                       className="h-14 w-11 shrink-0 rounded-none object-cover bg-paper"
                     />
@@ -1541,6 +1552,8 @@ export function AccountPageClient({
                   <img
                     key={product.id}
                     src={product.image}
+                    srcSet={imageSrcSet(product.image)}
+                    sizes="96px"
                     alt={product.name[lang]}
                     className="h-16 w-12 rounded-none object-cover bg-paper"
                   />
@@ -1587,6 +1600,8 @@ export function AccountPageClient({
                   <img
                     key={prod.id}
                     src={prod.image}
+                    srcSet={imageSrcSet(prod.image)}
+                    sizes="96px"
                     alt={prod.name[lang]}
                     className="h-14 w-11 rounded-none object-cover bg-paper"
                   />

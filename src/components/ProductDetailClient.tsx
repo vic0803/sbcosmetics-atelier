@@ -34,6 +34,7 @@ import {
   LUXURY_EASE,
   MastheadRule,
 } from "@/components/MotionPrimitives";
+import { imageSrcSet } from "@/lib/responsive-image";
 
 const SKIN_TYPE_KEYS: Record<SkinType, TranslationKey> = {
   dry: "pdp.skin.dry",
@@ -333,6 +334,8 @@ export function ProductDetailClient({ product }: { product: Product }) {
                     >
                       <img
                         src={src}
+                        srcSet={imageSrcSet(src)}
+                        sizes="(min-width: 1024px) 36vw, 92vw"
                         alt={
                           idx === 0
                             ? product.name[lang]
@@ -416,6 +419,8 @@ export function ProductDetailClient({ product }: { product: Product }) {
                               >
                                 <img
                                   src={src}
+                                  srcSet={imageSrcSet(src)}
+                                  sizes="120px"
                                   alt=""
                                   draggable={false}
                                   className="h-full w-full object-cover"
@@ -444,6 +449,8 @@ export function ProductDetailClient({ product }: { product: Product }) {
                               >
                                 <img
                                   src={src}
+                                  srcSet={imageSrcSet(src)}
+                                  sizes="120px"
                                   alt=""
                                   draggable={false}
                                   className="h-full w-full object-cover"
@@ -477,6 +484,8 @@ export function ProductDetailClient({ product }: { product: Product }) {
                       <motion.img
                         key={galleryImages[activeImage]}
                         src={galleryImages[activeImage]}
+                        srcSet={imageSrcSet(galleryImages[activeImage])}
+                        sizes="(min-width: 1024px) 36vw, 92vw"
                         alt={product.name[lang]}
                         fetchPriority={activeImage === 0 ? "high" : undefined}
                         draggable={false}

@@ -16,6 +16,7 @@ import { formatPrice, type Lang } from "@/lib/format";
 import { Price } from "./Price";
 import { SlideSheet } from "./SlideSheet";
 import { Button, ButtonLink, IconButton } from "./ui";
+import { imageSrcSet } from "@/lib/responsive-image";
 
 function formatItemCount(count: number, lang: Lang): string {
   if (lang === "en") {
@@ -272,6 +273,8 @@ export function CartDrawer() {
                       >
                         <img
                           src={prod.image}
+                          srcSet={imageSrcSet(prod.image)}
+                          sizes="96px"
                           alt={prod.name[lang]}
                           className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.04]"
                         />
@@ -380,6 +383,8 @@ export function CartDrawer() {
                     <div className="h-[104px] w-[84px] shrink-0 overflow-hidden rounded-none bg-surface-soft">
                       <img
                         src={bundle.image}
+                        srcSet={imageSrcSet(bundle.image)}
+                        sizes="96px"
                         alt={bundle.name[lang]}
                         className="h-full w-full object-cover"
                       />
@@ -481,6 +486,8 @@ export function CartDrawer() {
                   >
                     <img
                       src={product.image}
+                      srcSet={imageSrcSet(product.image)}
+                      sizes="96px"
                       alt={product.name[lang]}
                       className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.04]"
                     />
@@ -670,6 +677,8 @@ export function CartDrawer() {
                 >
                   <img
                     src={upsellProduct.image}
+                    srcSet={imageSrcSet(upsellProduct.image)}
+                    sizes="96px"
                     alt={upsellProduct.name[lang]}
                     className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.04]"
                   />

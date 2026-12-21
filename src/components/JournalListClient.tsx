@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import { CurtainReveal, LUXURY_EASE } from "@/components/MotionPrimitives";
 import { useStore } from "@/context/StoreContext";
 import { JOURNAL_ARTICLES, type JournalArticle } from "@/data/journal";
+import { imageSrcSet } from "@/lib/responsive-image";
 
 const INITIAL_VISIBLE_COUNT = 9; // 1 Lead Cover + 2 Featured Pair + 6 Archive Index rows
 const LOAD_MORE_STEP = 9;
@@ -321,6 +322,8 @@ export function JournalListClient({
                 <div className="overflow-hidden rounded-none bg-paper xl:col-span-7">
                   <img
                     src={leadArticle.cover}
+                    srcSet={imageSrcSet(leadArticle.cover)}
+                    sizes="(min-width: 1024px) 66vw, 92vw"
                     alt={leadArticle.title[lang]}
                     className="aspect-[16/10] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                   />
@@ -370,6 +373,8 @@ export function JournalListClient({
                   <div className="overflow-hidden rounded-none bg-paper">
                     <img
                       src={article.cover}
+                      srcSet={imageSrcSet(article.cover)}
+                      sizes="(min-width: 1024px) 50vw, 92vw"
                       alt={article.title[lang]}
                       loading="lazy"
                       decoding="async"
@@ -458,6 +463,8 @@ export function JournalListClient({
                       <div className="w-32 shrink-0 overflow-hidden rounded-none bg-paper sm:w-36 lg:w-44">
                         <img
                           src={article.cover}
+                          srcSet={imageSrcSet(article.cover)}
+                          sizes="120px"
                           alt={article.title[lang]}
                           loading="lazy"
                           decoding="async"

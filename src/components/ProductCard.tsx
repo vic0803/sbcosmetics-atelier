@@ -9,6 +9,7 @@ import { useStore } from "@/context/StoreContext";
 import type { Product } from "@/data/products";
 import { Price } from "./Price";
 import { WishlistButton } from "./WishlistButton";
+import { imageSrcSet } from "@/lib/responsive-image";
 
 const CATEGORY_RITUAL_LABEL: Record<
   Product["category"],
@@ -104,6 +105,8 @@ export function ProductCard({
         <div className="absolute -inset-px z-0 block overflow-hidden">
           <img
             src={displayImage}
+            srcSet={imageSrcSet(displayImage)}
+            sizes="(min-width: 1536px) 22vw, (min-width: 1024px) 30vw, 92vw"
             alt={product.name[lang]}
             loading="lazy"
             decoding="async"
@@ -362,6 +365,8 @@ export function ProductCard({
         >
           <img
             src={displayImage}
+            srcSet={imageSrcSet(displayImage)}
+            sizes="(min-width: 1536px) 22vw, (min-width: 1024px) 30vw, 92vw"
             alt={product.name[lang]}
             loading="lazy"
             decoding="async"

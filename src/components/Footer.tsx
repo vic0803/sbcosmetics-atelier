@@ -8,6 +8,7 @@ import { ContactModal } from "@/components/ContactModal";
 import { ButtonLink } from "@/components/ui";
 import { useStore } from "@/context/StoreContext";
 import { assetPath } from "@/lib/assets";
+import { imageSrcSet } from "@/lib/responsive-image";
 
 export function Footer() {
   const { t, lang, openOverlay } = useStore();
@@ -57,6 +58,8 @@ export function Footer() {
             >
               <img
                 src={assetPath("/assets/logo/monogram-white.png")}
+                srcSet={imageSrcSet(assetPath("/assets/logo/monogram-white.png"))}
+                sizes="160px"
                 alt="Sophie Bilynska Monogram"
                 width={172}
                 height={172}
@@ -66,6 +69,8 @@ export function Footer() {
               />
               <img
                 src={assetPath("/assets/logo/wordmark-white.png")}
+                srcSet={imageSrcSet(assetPath("/assets/logo/wordmark-white.png"))}
+                sizes="320px"
                 alt="Sophie Bilynska Cosmetics"
                 width={618}
                 height={144}

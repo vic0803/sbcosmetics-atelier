@@ -46,6 +46,7 @@ import { assetPath } from "@/lib/assets";
 import { formatPrice } from "@/lib/format";
 import { MOTION_DURATION_MS } from "@/lib/motion";
 import { Price } from "./Price";
+import { imageSrcSet, imageVariant } from "@/lib/responsive-image";
 
 // Curated 6 flagship products for homepage "#signature-formulas" carousel (day-cream has its own video section below)
 const HOME_SHOWCASE_PRODUCT_IDS = [
@@ -380,6 +381,8 @@ function LabParallaxStage({
           loading="lazy"
           decoding="async"
           src={assetPath("/assets/editorial/campaign-atelier.jpg")}
+          srcSet={imageSrcSet(assetPath("/assets/editorial/campaign-atelier.jpg"))}
+          sizes="100vw"
           alt="Sophie Bilynska Lviv botanical laboratory"
           style={prefersReducedMotion ? undefined : { scale: bgScale }}
           className="h-full w-full object-cover will-change-transform"
@@ -428,6 +431,8 @@ function LabParallaxStage({
               loading="lazy"
               decoding="async"
               src={assetPath("/assets/editorial/campaign-giftset.jpg")}
+              srcSet={imageSrcSet(assetPath("/assets/editorial/campaign-giftset.jpg"))}
+              sizes="(min-width: 1024px) 34vw, 92vw"
               alt={lang === "uk" ? "Малі партії ательє Sophie Bilynska" : "Sophie Bilynska small-batch formulas"}
               className="aspect-[16/10] w-full object-cover lg:aspect-[4/4]"
             />
@@ -1540,6 +1545,8 @@ export function HomeClient({
                   <img
                     key={cat.key}
                     src={assetPath(cat.mobileImage)}
+                    srcSet={imageSrcSet(assetPath(cat.mobileImage))}
+                    sizes="100vw"
                     alt={cat.desktopLabel[lang]}
                     loading="lazy"
                     decoding="async"
@@ -1725,6 +1732,8 @@ export function HomeClient({
                   <img
                     key={cat.key}
                     src={assetPath(cat.mobileImage)}
+                    srcSet={imageSrcSet(assetPath(cat.mobileImage))}
+                    sizes="(min-width: 1024px) 34vw, 92vw"
                     alt={cat.desktopLabel[lang]}
                     loading="lazy"
                     decoding="async"
@@ -1760,7 +1769,7 @@ export function HomeClient({
             <ParallaxMedia className="aspect-[4/5] w-full rounded-none bg-ink">
               <LazyLoopVideo
                 className="h-full w-full object-cover"
-                poster={assetPath("/assets/hero/ice-bloom-poster.jpg")}
+                poster={imageVariant("/assets/hero/ice-bloom-poster.jpg", 1100)}
                 src={assetPath("/assets/hero/ice-bloom.mp4")}
               />
             </ParallaxMedia>
@@ -1957,6 +1966,8 @@ export function HomeClient({
                     />
                     <img
                       src={bundle.image}
+                      srcSet={imageSrcSet(bundle.image)}
+                      sizes="(min-width: 1536px) 22vw, (min-width: 1024px) 30vw, 92vw"
                       alt={bundle.name[lang]}
                       loading="lazy"
                       decoding="async"
@@ -2018,6 +2029,8 @@ export function HomeClient({
                     />
                     <img
                       src={BUNDLES[0].image}
+                      srcSet={imageSrcSet(BUNDLES[0].image)}
+                      sizes="(min-width: 1536px) 22vw, (min-width: 1024px) 30vw, 92vw"
                       alt={BUNDLES[0].name[lang]}
                       loading="lazy"
                       decoding="async"
@@ -2084,6 +2097,8 @@ export function HomeClient({
                     />
                     <img
                       src={bundle.image}
+                      srcSet={imageSrcSet(bundle.image)}
+                      sizes="(min-width: 1536px) 22vw, (min-width: 1024px) 30vw, 92vw"
                       alt={bundle.name[lang]}
                       loading="lazy"
                       decoding="async"
@@ -2234,6 +2249,8 @@ export function HomeClient({
                       <motion.img
                         key={activeItem.key}
                         src={visualSrc}
+                        srcSet={imageSrcSet(visualSrc)}
+                        sizes="(min-width: 1024px) 50vw, 92vw"
                         alt={activeItem.name[lang]}
                         initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.03 }}
                         animate={{ opacity: 1, scale: 1 }}
@@ -2302,6 +2319,8 @@ export function HomeClient({
                                     loading="lazy"
                                     decoding="async"
                                     src={p.image}
+                                    srcSet={imageSrcSet(p.image)}
+                                    sizes="64px"
                                     alt={p.name[lang]}
                                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                                   />
@@ -2383,6 +2402,8 @@ export function HomeClient({
                             loading="lazy"
                             decoding="async"
                             src={reviewedProduct.image}
+                            srcSet={imageSrcSet(reviewedProduct.image)}
+                            sizes="(min-width: 1024px) 34vw, 92vw"
                             alt={rev.productName[lang]}
                             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                           />
@@ -2430,6 +2451,8 @@ export function HomeClient({
                           loading="lazy"
                           decoding="async"
                           src={reviewedProduct.image}
+                          srcSet={imageSrcSet(reviewedProduct.image)}
+                          sizes="(min-width: 1024px) 34vw, 92vw"
                           alt={rev.productName[lang]}
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                         />

@@ -17,6 +17,7 @@ import { useEffect, useState } from "react";
 import { CurtainReveal, LUXURY_EASE } from "@/components/MotionPrimitives";
 import { useStore } from "@/context/StoreContext";
 import { assetPath } from "@/lib/assets";
+import { imageSrcSet } from "@/lib/responsive-image";
 
 const SLIDE_DURATION_MS = 5500;
 const ORIGIN_DURATION_MS = 6000;
@@ -425,6 +426,8 @@ export function AtelierClient() {
             <motion.img
               key={ATELIER_SLIDES[activeSlide].src}
               src={assetPath(ATELIER_SLIDES[activeSlide].src)}
+              srcSet={imageSrcSet(assetPath(ATELIER_SLIDES[activeSlide].src))}
+              sizes="100vw"
               alt={ATELIER_SLIDES[activeSlide].alt[lang]}
               initial={{ opacity: 0, scale: prefersReducedMotion ? 1 : 1.045 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -763,6 +766,8 @@ export function AtelierClient() {
                   <motion.img
                     key={activePillar.image}
                     src={assetPath(activePillar.image)}
+                    srcSet={imageSrcSet(assetPath(activePillar.image))}
+                    sizes="(min-width: 1024px) 50vw, 92vw"
                     alt={activePillar.title[lang]}
                     initial={{ opacity: 0, scale: prefersReducedMotion ? 1 : 1.04 }}
                     animate={{ opacity: 1, scale: 1 }}
@@ -926,6 +931,8 @@ export function AtelierClient() {
                           <div className="overflow-hidden rounded-none bg-paper">
                             <img
                               src={assetPath(p.image)}
+                              srcSet={imageSrcSet(assetPath(p.image))}
+                              sizes="(min-width: 1024px) 34vw, 92vw"
                               alt={p.title[lang]}
                               className="aspect-[16/10] w-full object-cover"
                             />
@@ -1053,6 +1060,8 @@ export function AtelierClient() {
                 <div className="overflow-hidden rounded-none bg-parchment lg:col-span-4">
                   <img
                     src={assetPath(item.image)}
+                    srcSet={imageSrcSet(assetPath(item.image))}
+                    sizes="(min-width: 1024px) 34vw, 92vw"
                     alt={item.title[lang]}
                     loading="lazy"
                     decoding="async"

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useStore } from "@/context/StoreContext";
 import type { JournalArticle } from "@/data/journal";
 import { Price } from "./Price";
+import { imageSrcSet } from "@/lib/responsive-image";
 
 export function JournalArticleClient({ article }: { article: JournalArticle }) {
   const { lang, t, addProductToCart, resolveProduct } = useStore();
@@ -52,6 +53,8 @@ export function JournalArticleClient({ article }: { article: JournalArticle }) {
         <div className="mt-8 overflow-hidden rounded-none bg-paper sm:mt-10">
           <img
             src={article.cover}
+            srcSet={imageSrcSet(article.cover)}
+            sizes="(min-width: 1024px) 66vw, 92vw"
             alt={article.title[lang]}
             className="aspect-[16/9] w-full object-cover"
           />
@@ -95,6 +98,8 @@ export function JournalArticleClient({ article }: { article: JournalArticle }) {
                   >
                     <img
                       src={p.image}
+                      srcSet={imageSrcSet(p.image)}
+                      sizes="96px"
                       alt={p.name[lang]}
                       className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
                     />

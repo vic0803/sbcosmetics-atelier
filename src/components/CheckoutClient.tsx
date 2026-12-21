@@ -44,6 +44,7 @@ import {
   resolveValidationMessage,
   type ValidationErrorCode,
 } from "@/lib/validation";
+import { imageSrcSet } from "@/lib/responsive-image";
 
 const POPULAR_CITIES = [
   "Львів",
@@ -753,6 +754,8 @@ export function CheckoutClient() {
                       <div className="h-[58px] w-[46px] shrink-0 overflow-hidden rounded-none bg-surface-soft">
                         <img
                           src={item.image}
+                          srcSet={imageSrcSet(item.image)}
+                          sizes="96px"
                           alt={item.title}
                           className="h-full w-full object-cover"
                         />
@@ -1727,6 +1730,8 @@ export function CheckoutClient() {
                         <div className="h-[72px] w-[58px] shrink-0 overflow-hidden rounded-none bg-surface-soft">
                           <img
                             src={b.image}
+                            srcSet={imageSrcSet(b.image)}
+                            sizes="96px"
                             alt={b.name[lang]}
                             className="h-full w-full object-cover"
                           />
@@ -1762,6 +1767,8 @@ export function CheckoutClient() {
                       >
                         <img
                           src={p.image}
+                          srcSet={imageSrcSet(p.image)}
+                          sizes="96px"
                           alt={p.name[lang]}
                           className="h-full w-full object-cover"
                         />

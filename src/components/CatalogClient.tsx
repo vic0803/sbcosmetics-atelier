@@ -30,6 +30,7 @@ import { Price } from "./Price";
 import { ReleaseNewsletterSheet } from "./ReleaseNewsletterSheet";
 import { Badge, Button } from "./ui";
 import { useRovingTabs } from "@/hooks/useRovingTabs";
+import { imageSrcSet } from "@/lib/responsive-image";
 
 type FilterKind = "all" | Category | "sets";
 type CatalogSlide<T> = T | { id: string; kind: "coming-soon"; variant: FilterKind };
@@ -206,6 +207,8 @@ function EditorialBundleCard({
     <article className="group relative flex aspect-[4/5] min-h-[380px] w-full flex-col justify-between overflow-hidden rounded-none border-0 bg-espresso md:aspect-[3/4] md:min-h-[400px]">
       <img
         src={bundle.image}
+        srcSet={imageSrcSet(bundle.image)}
+        sizes="(min-width: 1536px) 22vw, (min-width: 1024px) 30vw, 92vw"
         alt={bundle.name[lang]}
         loading="lazy"
         decoding="async"
@@ -360,6 +363,8 @@ function ComingSoonTile({
     <article className="group relative flex aspect-[4/5] min-h-[380px] w-full flex-col justify-between overflow-hidden rounded-none border-0 bg-espresso md:aspect-[3/4] md:min-h-[400px]">
       <img
         src={assetPath("/assets/editorial/campaign-atelier.jpg")}
+        srcSet={imageSrcSet(assetPath("/assets/editorial/campaign-atelier.jpg"))}
+        sizes="(min-width: 1536px) 22vw, (min-width: 1024px) 30vw, 92vw"
         alt={
           lang === "uk"
             ? "Нова формула в розробці у лабораторії Sophie Bilynska"

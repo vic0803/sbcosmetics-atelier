@@ -19,9 +19,12 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
-    "postinstall": "prisma generate",
-    "prebuild": "prisma generate",
-    "db:smoke": "tsx scripts/prisma-smoke.ts"
+    "postinstall": "prisma generate && node scripts/optimize-images.mjs",
+    "prebuild": "prisma generate && node scripts/optimize-images.mjs",
+    "db:smoke": "tsx scripts/prisma-smoke.ts",
+    "images": "node scripts/optimize-images.mjs",
+    "predev": "node scripts/optimize-images.mjs",
+    "pretypecheck": "node scripts/optimize-images.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",

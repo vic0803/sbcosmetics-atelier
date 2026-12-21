@@ -30,3 +30,5 @@ next-env.d.ts
 
 # Prisma 7 generated client (npm run db:generate / postinstall)
 /src/generated/
+# Responsive WebP variants (npm run images)
+/public/_img/

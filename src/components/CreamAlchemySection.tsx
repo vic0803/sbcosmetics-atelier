@@ -11,6 +11,7 @@ import { Price } from "@/components/Price";
 import { useStore } from "@/context/StoreContext";
 import type { Product } from "@/data/products";
 import { assetPath } from "@/lib/assets";
+import { imageSrcSet, imageVariant } from "@/lib/responsive-image";
 
 interface Chapter {
   num: string;
@@ -363,6 +364,8 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
         <div className="my-5 flex justify-center">
           <img
             src={assetPath("/assets/products/day-cream-open-wide.jpg")}
+            srcSet={imageSrcSet(assetPath("/assets/products/day-cream-open-wide.jpg"))}
+            sizes="(min-width: 1024px) 50vw, 92vw"
             alt={
               lang === "uk"
                 ? "Відкритий щоденний зволожувальний крем Sophie Bilynska з алое та пшеницею"
@@ -415,6 +418,8 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
               <div className="cream-tall-media mb-6 w-full max-w-[460px]">
                 <img
                   src={assetPath("/assets/products/day-cream-swatch.jpg")}
+                  srcSet={imageSrcSet(assetPath("/assets/products/day-cream-swatch.jpg"))}
+                  sizes="(min-width: 1024px) 34vw, 92vw"
                   alt={
                     lang === "uk"
                       ? "Шовковиста текстура щоденного зволожувального крему Sophie Bilynska"
@@ -514,7 +519,7 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
                     ? assetPath("/assets/video/sb-cream-ivory.mp4")
                     : undefined
                 }
-                poster={assetPath("/assets/video/sb-cream-ivory-poster.jpg")}
+                poster={imageVariant("/assets/video/sb-cream-ivory-poster.jpg", 1100)}
                 muted
                 playsInline
                 preload={shouldLoadVideo ? "auto" : "none"}
