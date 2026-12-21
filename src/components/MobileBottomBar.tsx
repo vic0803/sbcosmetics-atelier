@@ -197,7 +197,7 @@ export function MobileBottomBar() {
                   strokeWidth={1.75}
                 />
                 {cartCount > 0 && (
-                  <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-none bg-aqua px-1 text-[10px] font-bold text-ink">
+                  <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-none bg-aqua px-1 sb-micro font-bold text-ink">
                     {cartCount}
                   </span>
                 )}
@@ -221,7 +221,7 @@ export function MobileBottomBar() {
                 tabIndex={mode === "more" ? 0 : -1}
                 onClick={() => setMode("shop")}
                 aria-label={labels.back}
-                className="btn-tactile flex h-full w-full flex-col items-center justify-center gap-1 px-0.5 text-[12px] font-semibold tracking-[0.01em] text-ink uppercase transition-colors hover:text-accent"
+                className="btn-tactile flex h-full w-full flex-col items-center justify-center gap-1 px-0.5 sb-meta font-semibold tracking-[0.01em] text-ink uppercase transition-colors hover:text-accent"
               >
                 <ArrowRight
                   className="h-[18px] w-[18px] shrink-0"
@@ -238,7 +238,7 @@ export function MobileBottomBar() {
                   setMode("shop");
                 }}
                 aria-label={labels.home}
-                className="btn-tactile flex h-full w-full flex-col items-center justify-center gap-1 px-0.5 text-[12px] font-semibold tracking-[0.01em] text-ink uppercase transition-colors hover:text-accent"
+                className="btn-tactile flex h-full w-full flex-col items-center justify-center gap-1 px-0.5 sb-meta font-semibold tracking-[0.01em] text-ink uppercase transition-colors hover:text-accent"
               >
                 <Home
                   className="h-[18px] w-[18px] shrink-0"
@@ -252,7 +252,7 @@ export function MobileBottomBar() {
                 tabIndex={mode === "more" ? 0 : -1}
                 onClick={() => setMode("shop")}
                 aria-label={labels.home}
-                className="btn-tactile flex h-full w-full flex-col items-center justify-center gap-1 px-0.5 text-[12px] font-semibold tracking-[0.01em] text-accent uppercase transition-colors hover:text-ink"
+                className="btn-tactile flex h-full w-full flex-col items-center justify-center gap-1 px-0.5 sb-meta font-semibold tracking-[0.01em] text-accent uppercase transition-colors hover:text-ink"
               >
                 <Home
                   className="h-[18px] w-[18px] shrink-0"

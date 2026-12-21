@@ -636,8 +636,8 @@ export function RitualQuizWidget() {
                           <p
                             className={`font-display leading-snug font-semibold tracking-[-0.01em] ${
                               complete
-                                ? "text-lg sm:text-[21px]"
-                                : "text-xl sm:text-[26px]"
+                                ? "text-(length:--sb-font-lead)"
+                                : "text-(length:--sb-font-card-title)"
                             } ${isOpen ? "text-ink" : "text-ink-soft"}`}
                           >
                             {step.question[lang]}
@@ -656,7 +656,7 @@ export function RitualQuizWidget() {
 
                       <div className="flex shrink-0 items-center gap-3">
                         {selectedOption && !complete && (
-                          <span className="hidden bg-accent-soft px-3.5 py-1.5 text-sm font-semibold tracking-[0.06em] text-ink uppercase sm:inline-block sm:text-[15px]">
+                          <span className="hidden bg-accent-soft px-3.5 py-1.5 sb-label font-semibold tracking-[0.06em] text-ink uppercase sm:inline-block">
                             {selectedOption.label[lang]}
                           </span>
                         )}
@@ -732,8 +732,8 @@ export function RitualQuizWidget() {
                                   <span
                                     className={`relative z-10 font-display leading-snug font-semibold transition-colors duration-300 ${
                                       complete
-                                        ? "text-[21px] sm:text-[25px]"
-                                        : "text-[24px] sm:text-[30px]"
+                                        ? "text-(length:--sb-font-card-title)"
+                                        : "text-(length:--sb-font-subsection-title)"
                                     }`}
                                   >
                                     {opt.label[lang]}
@@ -741,8 +741,8 @@ export function RitualQuizWidget() {
                                   <span
                                     className={`relative z-10 mt-2 leading-snug transition-colors duration-300 ${
                                       complete
-                                        ? "text-[17px] sm:text-[19px]"
-                                        : "text-[18px] sm:text-[22px]"
+                                        ? "text-(length:--sb-font-body)"
+                                        : "text-(length:--sb-font-lead)"
                                     } ${
                                       selected
                                         ? "text-pearl/95 group-hover/opt:text-ink/90"
@@ -943,7 +943,7 @@ export function RitualQuizWidget() {
                           </button>
                         </div>
 
-                        <h2 className="flex flex-wrap items-baseline gap-x-2 font-display text-lg leading-tight font-bold tracking-[-0.01em] uppercase sm:text-2xl lg:text-left lg:text-2xl xl:text-[26px]">
+                        <h2 className="flex flex-wrap items-baseline gap-x-2 sb-card-title font-bold tracking-[-0.01em] uppercase lg:text-left">
                           <span className="relative inline-block overflow-hidden align-bottom">
                             <AnimatePresence initial={false}>
                               <motion.span
@@ -1035,7 +1035,7 @@ export function RitualQuizWidget() {
                             className="w-[82%] shrink-0 snap-start sm:w-[66%] md:w-[calc(50%-8px)]"
                           >
                             {/* Stationary step header pinned above the rolling card viewport */}
-                            <div className="mb-1.5 flex items-center justify-between gap-2 text-(length:--sb-font-micro) font-semibold tracking-[0.16em] uppercase sm:mb-2 lg:mb-1.5 lg:text-[20px] lg:leading-none lg:tracking-[0.1em]">
+                            <div className="mb-1.5 flex items-center justify-between gap-2 text-(length:--sb-font-micro) font-semibold tracking-[0.16em] uppercase sm:mb-2 lg:mb-1.5 lg:text-(length:--sb-font-lead) lg:leading-none lg:tracking-[0.1em]">
                               <span className="text-accent">
                                 {lang === "uk"
                                   ? `Крок 0${idx + 1}`

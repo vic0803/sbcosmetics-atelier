@@ -265,7 +265,7 @@ export function PhoneCountryInput({
           aria-label={lang === "uk" ? "Код країни" : "Country code"}
           className={
             isUnderline
-              ? "flex shrink-0 items-center gap-2 border-r border-line-strong/60 py-3 pr-3.5 text-[17px] font-medium text-ink transition-colors hover:text-accent"
+              ? "flex shrink-0 items-center gap-2 border-r border-line-strong/60 py-3 pr-3.5 sb-body font-medium text-ink transition-colors hover:text-accent"
               : "flex shrink-0 items-center gap-1.5 border-r border-parchment-line px-3 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-parchment"
           }
         >
@@ -297,7 +297,7 @@ export function PhoneCountryInput({
           placeholder={country === "UA" ? "63 123 45 67" : "000 000 000"}
           className={
             isUnderline
-              ? "min-w-0 flex-1 bg-transparent py-3 pl-3.5 pr-1 text-[17px] text-ink tabular-nums placeholder:text-[var(--sb-text-placeholder)] focus:outline-none"
+              ? "min-w-0 flex-1 bg-transparent py-3 pl-3.5 pr-1 sb-body text-ink tabular-nums placeholder:text-[var(--sb-text-placeholder)] focus:outline-none"
               : "min-w-0 flex-1 bg-transparent px-3.5 py-2.5 text-sm text-ink tabular-nums placeholder:text-[var(--sb-text-placeholder)] focus:outline-none"
           }
         />

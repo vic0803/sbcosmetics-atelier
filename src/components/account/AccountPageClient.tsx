@@ -676,7 +676,7 @@ export function AccountPageClient({
                   ? "Ви ще не робили замовлень"
                   : "You haven't placed any orders yet"}
               </p>
-              <p className="mt-2.5 max-w-md text-[15px] leading-relaxed text-muted">
+              <p className="mt-2.5 max-w-md sb-body-secondary text-muted">
                 {lang === "uk"
                   ? "Після оформлення покупки тут з'явиться поточне замовлення з трекінгом Нової Пошти та історія покупок."
                   : "Once you place an order, your active shipment tracking and order history will appear here."}
@@ -684,7 +684,7 @@ export function AccountPageClient({
               <Link
                 href="/catalog"
                 onClick={handleNavigateAway}
-                className="btn-tactile mt-6 inline-flex items-center gap-2 rounded-none bg-ink px-6 py-3.5 text-[13px] font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
+                className="btn-tactile mt-6 inline-flex items-center gap-2 rounded-none bg-ink px-6 py-3.5 sb-meta font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
               >
                 <span>{t("hero.ctaPrimary")}</span>
                 <ArrowRight className="h-4 w-4" />
@@ -827,7 +827,7 @@ export function AccountPageClient({
                                   <Link
                                     href={`/product/${product.id}`}
                                     onClick={handleNavigateAway}
-                                    className="block truncate text-[15px] font-semibold text-ink hover:text-accent"
+                                    className="block truncate sb-body-secondary font-semibold text-ink hover:text-accent"
                                   >
                                     {product.line ? product.line[lang] : product.name[lang]}
                                   </Link>
@@ -900,7 +900,7 @@ export function AccountPageClient({
                             </div>
 
                             <div className="flex shrink-0 items-center gap-3">
-                              <span className="text-[15px] font-semibold text-ink tabular-nums">
+                              <span className="sb-body-secondary font-semibold text-ink tabular-nums">
                                 <Price value={order.total} lang={lang} />
                               </span>
                               <ChevronDown
@@ -937,7 +937,7 @@ export function AccountPageClient({
                                         <Link
                                           href={`/product/${product.id}`}
                                           onClick={handleNavigateAway}
-                                          className="block truncate text-[15px] font-semibold text-ink hover:text-accent"
+                                          className="block truncate sb-body-secondary font-semibold text-ink hover:text-accent"
                                         >
                                           {product.line
                                             ? product.line[lang]
@@ -956,7 +956,7 @@ export function AccountPageClient({
                                   ))}
                                 </ul>
                               ) : (
-                                <p className="text-[15px] text-ink">{order.itemsSummary}</p>
+                                <p className="sb-body-secondary text-ink">{order.itemsSummary}</p>
                               )}
 
                               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
@@ -1054,7 +1054,7 @@ export function AccountPageClient({
               <p className="font-display text-xl font-semibold text-ink">
                 {lang === "uk" ? "Список обраного порожній" : "Your wishlist is empty"}
               </p>
-              <p className="mt-2.5 max-w-md text-[15px] leading-relaxed text-muted">
+              <p className="mt-2.5 max-w-md sb-body-secondary text-muted">
                 {lang === "uk"
                   ? "Натисніть сердечко на будь-якому засобі в каталозі або на сторінці продукту — він одразу з'явиться тут."
                   : "Tap the heart on any formula in the catalog or product page and it will appear here immediately."}
@@ -1062,7 +1062,7 @@ export function AccountPageClient({
               <Link
                 href="/catalog"
                 onClick={handleNavigateAway}
-                className="btn-tactile mt-6 inline-flex items-center gap-2 rounded-none bg-ink px-6 py-3.5 text-[13px] font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
+                className="btn-tactile mt-6 inline-flex items-center gap-2 rounded-none bg-ink px-6 py-3.5 sb-meta font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
               >
                 <span>{t("hero.ctaPrimary")}</span>
                 <ArrowRight className="h-4 w-4" />
@@ -1096,12 +1096,12 @@ export function AccountPageClient({
                         <Link
                           href={`/product/${p.id}`}
                           onClick={handleNavigateAway}
-                          className="block truncate font-display text-[17px] font-semibold text-ink transition-colors hover:text-accent"
+                          className="block truncate font-display sb-body font-semibold text-ink transition-colors hover:text-accent"
                         >
                           {p.line ? p.line[lang] : p.name[lang]}
                         </Link>
                         {volume && <p className="mt-0.5 text-sm text-muted">{volume}</p>}
-                        <p className="mt-1.5 text-[15px] font-semibold text-ink tabular-nums">
+                        <p className="mt-1.5 sb-body-secondary font-semibold text-ink tabular-nums">
                           <Price value={p.price} lang={lang} />
                         </p>
                       </div>
@@ -1149,7 +1149,7 @@ export function AccountPageClient({
                 <h2 className="mt-1.5 font-display text-xl font-semibold text-ink">
                   {savedRecommendation.title[lang]}
                 </h2>
-                <p className="mt-1.5 text-[15px] leading-relaxed text-ink-soft">
+                <p className="mt-1.5 sb-body-secondary text-ink-soft">
                   {savedRecommendation.summary[lang]}
                 </p>
               </div>
@@ -1179,7 +1179,7 @@ export function AccountPageClient({
                         {s.product.line ? s.product.line[lang] : s.product.name[lang]}
                       </Link>
                     </div>
-                    <span className="text-[15px] font-semibold text-ink tabular-nums">
+                    <span className="sb-body-secondary font-semibold text-ink tabular-nums">
                       <Price value={s.product.price} lang={lang} />
                     </span>
                   </li>
@@ -1195,14 +1195,14 @@ export function AccountPageClient({
                     );
                     openOverlay("cart");
                   }}
-                  className="btn-tactile rounded-none bg-ink px-6 py-3.5 text-[13px] font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
+                  className="btn-tactile rounded-none bg-ink px-6 py-3.5 sb-meta font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
                 >
                   {lang === "uk" ? "Додати весь ритуал у кошик" : "Add Full Ritual to Bag"}
                 </button>
                 <Link
                   href="/quiz"
                   onClick={handleNavigateAway}
-                  className="rounded-none border border-line-strong px-5 py-3.5 text-[13px] font-semibold tracking-[0.12em] text-ink uppercase transition-colors hover:border-ink"
+                  className="rounded-none border border-line-strong px-5 py-3.5 sb-meta font-semibold tracking-[0.12em] text-ink uppercase transition-colors hover:border-ink"
                 >
                   {lang === "uk" ? "Оновити підбір" : "Retake Quiz"}
                 </Link>
@@ -1218,7 +1218,7 @@ export function AccountPageClient({
               <Link
                 href="/quiz"
                 onClick={handleNavigateAway}
-                className="btn-tactile mt-6 inline-flex items-center gap-2 rounded-none bg-ink px-6 py-3.5 text-[13px] font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
+                className="btn-tactile mt-6 inline-flex items-center gap-2 rounded-none bg-ink px-6 py-3.5 sb-meta font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
               >
                 <span>{lang === "uk" ? "Підібрати догляд" : "Find My Routine"}</span>
                 <ArrowRight className="h-4 w-4" />
@@ -1260,7 +1260,7 @@ export function AccountPageClient({
               />
               <button
                 type="submit"
-                className="btn-tactile shrink-0 rounded-none bg-ink px-6 py-3 text-[13px] font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
+                className="btn-tactile shrink-0 rounded-none bg-ink px-6 py-3 sb-meta font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
               >
                 {lang === "uk" ? "Активувати" : "Activate"}
               </button>
@@ -1268,7 +1268,7 @@ export function AccountPageClient({
           </form>
 
           {certificates.length === 0 ? (
-            <p className="text-[15px] leading-relaxed text-muted">
+            <p className="sb-body-secondary text-muted">
               {lang === "uk"
                 ? "Якщо ви отримали подарунковий сертифікат Sophie Bilynska — введіть його код у полі вище, щоб прив'язати до акаунта."
                 : "If you received a Sophie Bilynska gift certificate, enter its code above to link it to your account."}
@@ -1297,7 +1297,7 @@ export function AccountPageClient({
                       <p className="text-xs tracking-[0.1em] text-pearl/60 uppercase">
                         {lang === "uk" ? "Код" : "Code"}
                       </p>
-                      <p className="mt-0.5 text-[15px] font-semibold tracking-[0.1em] text-pearl tabular-nums">
+                      <p className="mt-0.5 sb-body-secondary font-semibold tracking-[0.1em] text-pearl tabular-nums">
                         {cert.code}
                       </p>
                     </div>
@@ -1495,14 +1495,14 @@ export function AccountPageClient({
                 <div className="flex flex-wrap items-center gap-3 pt-2">
                   <button
                     type="submit"
-                    className="btn-tactile rounded-none bg-ink px-6 py-3 text-[13px] font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
+                    className="btn-tactile rounded-none bg-ink px-6 py-3 sb-meta font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
                   >
                     {t("common.save")}
                   </button>
                   <button
                     type="button"
                     onClick={() => setEditingContacts(false)}
-                    className="rounded-none border border-line-strong px-5 py-3 text-[13px] font-semibold tracking-[0.12em] text-ink uppercase hover:border-ink"
+                    className="rounded-none border border-line-strong px-5 py-3 sb-meta font-semibold tracking-[0.12em] text-ink uppercase hover:border-ink"
                   >
                     {lang === "uk" ? "Скасувати" : "Cancel"}
                   </button>
@@ -1568,7 +1568,7 @@ export function AccountPageClient({
                   {getOrderStatusMeta(latestOrder.status, lang).label}
                 </p>
                 <p className="mt-0.5 text-sm text-muted tabular-nums">{latestOrder.date}</p>
-                <p className="mt-1 text-[15px] font-semibold text-ink tabular-nums">
+                <p className="mt-1 sb-body-secondary font-semibold text-ink tabular-nums">
                   <Price value={latestOrder.total} lang={lang} />
                 </p>
               </div>
@@ -1665,7 +1665,7 @@ export function AccountPageClient({
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-2 py-2 text-[15px] font-medium text-muted transition-colors hover:text-ink"
+              className="inline-flex items-center gap-2 py-2 sb-body-secondary font-medium text-muted transition-colors hover:text-ink"
             >
               <LogOut className="h-4 w-4" strokeWidth={1.6} />
               <span>{t("auth.logout")}</span>
@@ -1685,7 +1685,7 @@ export function AccountPageClient({
           <button
             type="button"
             onClick={handleBackToHub}
-            className="inline-flex items-center gap-2 py-1 text-[13px] font-semibold tracking-[0.1em] text-muted uppercase transition-colors hover:text-ink"
+            className="inline-flex items-center gap-2 py-1 sb-meta font-semibold tracking-[0.1em] text-muted uppercase transition-colors hover:text-ink"
           >
             <ArrowLeft className="h-4 w-4" strokeWidth={1.8} />
             <span>{lang === "uk" ? "До кабінету" : "Back to Account"}</span>

@@ -389,7 +389,7 @@ export function ProfileDeliverySection({
 
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-[15px] font-semibold text-ink">
+                      <p className="sb-body-secondary font-semibold text-ink">
                         {lang === "uk" ? method.titleUk : method.titleEn}
                       </p>
                       {isDefault && (
@@ -400,7 +400,7 @@ export function ProfileDeliverySection({
                     </div>
 
                     {savedDetails ? (
-                      <p className="mt-1 text-[15px] leading-snug text-ink-soft">
+                      <p className="mt-1 sb-body-secondary text-ink-soft">
                         {savedDetails}
                       </p>
                     ) : (
@@ -661,7 +661,7 @@ export function ProfileDeliverySection({
                     <button
                       type="submit"
                       disabled={saving}
-                      className="btn-tactile rounded-none bg-ink px-6 py-3 text-[13px] font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft disabled:opacity-50"
+                      className="btn-tactile rounded-none bg-ink px-6 py-3 sb-meta font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft disabled:opacity-50"
                     >
                       {saving
                         ? lang === "uk"
@@ -672,7 +672,7 @@ export function ProfileDeliverySection({
                     <button
                       type="button"
                       onClick={cancelEdit}
-                      className="rounded-none border border-line-strong px-5 py-3 text-[13px] font-semibold tracking-[0.12em] text-ink uppercase hover:border-ink"
+                      className="rounded-none border border-line-strong px-5 py-3 sb-meta font-semibold tracking-[0.12em] text-ink uppercase hover:border-ink"
                     >
                       {lang === "uk" ? "Скасувати" : "Cancel"}
                     </button>

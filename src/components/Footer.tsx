@@ -88,7 +88,7 @@ export function Footer() {
             <p className="sb-label font-semibold tracking-[0.14em] text-accent uppercase lg:tracking-[0.16em]">
               {t("footer.shop")}
             </p>
-            <ul className="mt-2 space-y-1 text-[18px] leading-[1.2] text-pearl/85 lg:mt-4 lg:space-y-2.5 lg:text-sm lg:leading-normal">
+            <ul className="mt-2 space-y-1.5 sb-body-secondary text-pearl/85 lg:mt-4 lg:space-y-2.5">
               <li>
                 <Link href="/catalog" className="hover:text-pearl">
                   {t("nav.catalog")}
@@ -116,7 +116,7 @@ export function Footer() {
             <p className="sb-label font-semibold tracking-[0.14em] text-accent uppercase lg:tracking-[0.16em]">
               {t("footer.brand")}
             </p>
-            <ul className="mt-2 space-y-1 text-[18px] leading-[1.2] text-pearl/85 lg:mt-4 lg:space-y-2.5 lg:text-sm lg:leading-normal">
+            <ul className="mt-2 space-y-1.5 sb-body-secondary text-pearl/85 lg:mt-4 lg:space-y-2.5">
               <li>
                 <Link href="/atelier" className="hover:text-pearl">
                   {t("nav.atelier")}
@@ -139,7 +139,7 @@ export function Footer() {
             <p className="sb-label font-semibold tracking-[0.14em] text-accent uppercase lg:tracking-[0.16em]">
               {lang === "uk" ? "Клієнтам" : "Client Care"}
             </p>
-            <ul className="mt-2 space-y-1 text-[18px] leading-[1.2] text-pearl/85 lg:mt-4 lg:space-y-2.5 lg:text-sm lg:leading-normal">
+            <ul className="mt-2 space-y-1.5 sb-body-secondary text-pearl/85 lg:mt-4 lg:space-y-2.5">
               <li>
                 <button
                   type="button"
@@ -170,7 +170,7 @@ export function Footer() {
             <p className="sb-label font-semibold tracking-[0.14em] text-accent uppercase lg:tracking-[0.16em]">
               {t("footer.contact")}
             </p>
-            <ul className="mt-2 space-y-1 text-[16px] leading-[1.2] text-pearl/85 sm:text-[18px] lg:mt-4 lg:space-y-3 lg:text-sm lg:leading-normal">
+            <ul className="mt-2 space-y-1.5 sb-body-secondary text-pearl/85 lg:mt-4 lg:space-y-3">
               <li className="flex items-center gap-2">
                 <Phone
                   className="h-4 w-4 shrink-0 text-accent"
@@ -178,7 +178,7 @@ export function Footer() {
                 />
                 <a
                   href="tel:+380631790642"
-                  className="text-[16px] whitespace-nowrap hover:text-pearl sm:text-[17px] lg:text-sm"
+                  className="whitespace-nowrap hover:text-pearl"
                 >
                   +380 (63) 179-06-42
                 </a>

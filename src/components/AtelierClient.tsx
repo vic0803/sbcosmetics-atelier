@@ -467,7 +467,7 @@ export function AtelierClient() {
               ))}
             </div>
 
-            <p className="col-span-7 text-[1.15rem] leading-[1.55] text-pearl/95">
+            <p className="col-span-7 sb-lead text-pearl/95">
               {t("home.atelierBody")}
             </p>
           </motion.div>
@@ -650,7 +650,7 @@ export function AtelierClient() {
                     </span>
                   </p>
 
-                  <p className="mt-5 font-display text-xl leading-[1.45] font-semibold tracking-[-0.01em] text-ink sm:text-2xl lg:text-[1.65rem] lg:leading-[1.4]">
+                  <p className="mt-5 sb-subsection-title font-semibold text-ink">
                     {activeOrigin.lead[lang]}
                   </p>
 
@@ -717,7 +717,7 @@ export function AtelierClient() {
             </div>
 
             <div className="lg:col-span-8">
-              <blockquote className="font-display text-2xl leading-[1.18] font-semibold tracking-[-0.02em] text-pearl sm:text-4xl lg:text-[2.75rem]">
+              <blockquote className="sb-section-title-compact font-semibold text-pearl">
                 {lang === "uk"
                   ? "«Справжній догляд не маскує шкіру — він повертає їй спокій, природний бар'єр і власне сяйво.»"
                   : "“True skincare never masks the skin — it restores calm, strengthens the barrier, and reveals your natural radiance.”"}
@@ -859,7 +859,7 @@ export function AtelierClient() {
                       >
                         {p.title[lang]}
                       </h3>
-                      <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted">
+                      <p className="mt-3 max-w-2xl sb-body-secondary text-muted">
                         {p.desc[lang]}
                       </p>
 

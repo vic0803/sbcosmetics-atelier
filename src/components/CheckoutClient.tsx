@@ -637,7 +637,7 @@ export function CheckoutClient() {
   };
 
   const inputClass =
-    "w-full min-h-[52px] rounded-none border-0 border-b border-[var(--sb-border-control)] bg-transparent px-0 py-3 text-[17px] text-ink placeholder:text-[var(--sb-text-placeholder)] transition-colors hover:border-ink focus:border-[var(--sb-focus-ring)] focus:outline-none";
+    "w-full min-h-[52px] rounded-none border-0 border-b border-[var(--sb-border-control)] bg-transparent px-0 py-3 sb-body text-ink placeholder:text-[var(--sb-text-placeholder)] transition-colors hover:border-ink focus:border-[var(--sb-focus-ring)] focus:outline-none";
   const labelClass =
     "mb-1.5 block sb-label font-semibold tracking-[0.09em] text-[var(--sb-text-secondary)] uppercase";
 
@@ -1071,7 +1071,7 @@ export function CheckoutClient() {
                   <span className="w-9 shrink-0 text-sm font-semibold tracking-[0.16em] text-accent tabular-nums">
                     01
                   </span>
-                  <h2 className="font-display text-2xl font-bold tracking-[-0.015em] text-ink sm:text-[28px]">
+                  <h2 className="sb-subsection-title font-bold text-ink">
                     {t("checkout.step1").replace(/^\d+\.\s*/, "")}
                   </h2>
                 </div>
@@ -1181,7 +1181,7 @@ export function CheckoutClient() {
                     <span className="w-9 shrink-0 text-sm font-semibold tracking-[0.16em] text-accent tabular-nums">
                       02
                     </span>
-                    <h2 className="font-display text-2xl font-bold tracking-[-0.015em] text-ink sm:text-[28px]">
+                    <h2 className="sb-subsection-title font-bold text-ink">
                       {t("checkout.step2").replace(/^\d+\.\s*/, "")}
                     </h2>
                   </div>
@@ -1582,7 +1582,7 @@ export function CheckoutClient() {
                   )}
 
                   {user && (
-                    <label className="mt-2 inline-flex cursor-pointer items-center gap-3 text-[15px] text-ink-soft">
+                    <label className="mt-2 inline-flex cursor-pointer items-center gap-3 sb-body-secondary text-ink-soft">
                       <input
                         type="checkbox"
                         checked={saveAsDefaultAddress}
@@ -1627,7 +1627,7 @@ export function CheckoutClient() {
                   <span className="w-9 shrink-0 text-sm font-semibold tracking-[0.16em] text-accent tabular-nums">
                     03
                   </span>
-                  <h2 className="font-display text-2xl font-bold tracking-[-0.015em] text-ink sm:text-[28px]">
+                  <h2 className="sb-subsection-title font-bold text-ink">
                     {t("checkout.step3").replace(/^\d+\.\s*/, "")}
                   </h2>
                 </div>
@@ -1688,7 +1688,7 @@ export function CheckoutClient() {
                           )}
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="text-[17px] font-medium text-ink">
+                          <p className="sb-body font-medium text-ink">
                             {pm.title}
                           </p>
                           <p className="mt-0.5 text-sm text-muted">{pm.sub}</p>
@@ -1915,7 +1915,7 @@ export function CheckoutClient() {
                 </div>
 
                 {!freeShipping && (
-                  <p className="pt-1 text-[14px] text-muted tabular-nums">
+                  <p className="pt-1 sb-label text-muted tabular-nums">
                     {lang === "uk"
                       ? `До безкоштовної доставки ще ${formatPrice(remaining, lang)}`
                       : `Add ${formatPrice(remaining, lang)} more for free shipping`}
@@ -1955,7 +1955,7 @@ export function CheckoutClient() {
                   : t("checkout.placeOrder")}
               </Button>
 
-              <p className="mt-3.5 text-center text-[13px] text-muted">
+              <p className="mt-3.5 text-center sb-meta text-muted">
                 {t("pdp.trustShipping")} · {t("pdp.trustBatch")}
               </p>
             </aside>

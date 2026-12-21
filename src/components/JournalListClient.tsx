@@ -336,7 +336,7 @@ export function JournalListClient({
                     <span className="text-accent">{leadArticle.category[lang]}</span>
                   </div>
 
-                  <h2 className="mt-4 font-display text-[28px] leading-[1.08] font-bold tracking-[-0.02em] text-ink uppercase transition-colors duration-300 group-hover:text-accent sm:text-[34px] lg:text-[42px]">
+                  <h2 className="mt-4 sb-section-title-compact font-bold text-ink uppercase transition-colors duration-300 group-hover:text-accent">
                     {leadArticle.title[lang]}
                   </h2>
 
@@ -447,7 +447,7 @@ export function JournalListClient({
 
                     {/* Title + Compact 1-2 line Excerpt + Date */}
                     <div className="sm:col-span-6 lg:col-span-7">
-                      <h3 className="font-display text-[20px] leading-[1.18] font-bold tracking-[-0.01em] text-ink uppercase transition-colors duration-300 group-hover:text-accent sm:text-[24px] lg:text-[26px]">
+                      <h3 className="sb-card-title font-bold tracking-[-0.01em] text-ink uppercase transition-colors duration-300 group-hover:text-accent">
                         {article.title[lang]}
                       </h3>
                       <p className="mt-2 line-clamp-2 sb-body-secondary text-muted">

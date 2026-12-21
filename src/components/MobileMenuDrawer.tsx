@@ -66,7 +66,7 @@ export function MobileMenuDrawer() {
             key={item.href}
             href={item.href}
             onClick={closeOverlay}
-            className="group flex items-center justify-between py-3.5 text-[17px] font-medium tracking-[0.14em] text-ink uppercase transition-colors hover:text-accent"
+            className="group flex items-center justify-between py-3.5 sb-body font-medium tracking-[0.14em] text-ink uppercase transition-colors hover:text-accent"
           >
             <span>{item.label}</span>
             <ArrowUpRight

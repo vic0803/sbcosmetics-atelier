@@ -399,7 +399,7 @@ export function CartDrawer() {
                           <p className="mt-0.5 font-display text-base leading-snug font-bold tracking-[-0.01em] text-ink">
                             {bundle.name[lang]}
                           </p>
-                          <p className="mt-0.5 line-clamp-1 text-[15px] text-muted">
+                          <p className="mt-0.5 line-clamp-1 sb-body-secondary text-muted">
                             {bundle.subtitle[lang]}
                           </p>
                         </div>
@@ -443,12 +443,12 @@ export function CartDrawer() {
 
                         <div className="text-right">
                           {item.qty > 1 && (
-                            <p className="text-[14px] text-muted tabular-nums">
+                            <p className="sb-label text-muted tabular-nums">
                               <Price value={bundle.bundlePrice} lang={lang} /> /{" "}
                               {t("cart.perUnit")}
                             </p>
                           )}
-                          <p className="text-[17px] font-semibold text-ink tabular-nums sm:text-[18px]">
+                          <p className="sb-product-price font-semibold text-ink tabular-nums">
                             <Price value={bundle.bundlePrice * item.qty} lang={lang} />
                           </p>
                         </div>
@@ -505,7 +505,7 @@ export function CartDrawer() {
                             ? product.line[lang]
                             : product.name[lang]}
                         </Link>
-                        <p className="mt-0.5 truncate text-[15px] text-muted">
+                        <p className="mt-0.5 truncate sb-body-secondary text-muted">
                           {product.productType[lang]}
                           {variant ? ` · ${variant.label[lang]}` : ""}
                         </p>
@@ -566,11 +566,11 @@ export function CartDrawer() {
 
                       <div className="text-right">
                         {item.qty > 1 && (
-                          <p className="text-[14px] text-muted tabular-nums">
+                          <p className="sb-label text-muted tabular-nums">
                             <Price value={unitPrice} lang={lang} /> / {t("cart.perUnit")}
                           </p>
                         )}
-                        <p className="text-[17px] font-semibold text-ink tabular-nums sm:text-[18px]">
+                        <p className="sb-product-price font-semibold text-ink tabular-nums">
                           <Price value={unitPrice * item.qty} lang={lang} />
                         </p>
                       </div>

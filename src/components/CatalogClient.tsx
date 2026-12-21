@@ -242,7 +242,7 @@ function EditorialBundleCard({
 
         <div className="mt-1.5 flex items-end justify-between gap-3">
           <div className="flex items-baseline gap-2 leading-none">
-            <span className="text-lg leading-none font-semibold tracking-wide text-accent transition-colors duration-300 lg:text-[19px] lg:group-hover:text-pearl">
+            <span className="sb-product-price font-semibold tracking-wide text-accent transition-colors duration-300 lg:group-hover:text-pearl">
               <Price value={bundle.bundlePrice} lang={lang} />
             </span>
             <span className="text-xs leading-none text-pearl/50 line-through">
@@ -676,7 +676,7 @@ export function CatalogClient({
           >
             <Link
               href="/quiz"
-              className="group inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap py-2 text-xs font-bold tracking-[0.14em] text-ink uppercase transition-colors hover:text-accent lg:text-[0.875rem]"
+              className="group inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap py-2 sb-meta font-bold tracking-[0.14em] text-ink uppercase transition-colors hover:text-accent"
             >
               <Sparkles className="h-4 w-4 text-accent" strokeWidth={2} />
               <span className="border-b border-ink/40 pb-0.5 transition-colors group-hover:border-accent">

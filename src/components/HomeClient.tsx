@@ -398,7 +398,7 @@ function LabParallaxStage({
           <p className="border-l-2 border-accent pl-3 text-xs font-bold tracking-[0.2em] text-accent uppercase">
             {lang === "uk" ? "За лаштунками лабораторії · Львів" : "Behind the Lviv Lab"}
           </p>
-          <blockquote className="mt-4 font-display text-2xl leading-[1.1] font-semibold text-pearl sm:text-4xl lg:mt-5 lg:text-5xl xl:text-[3.2rem]">
+          <blockquote className="mt-4 sb-section-title-compact font-semibold text-pearl lg:mt-5">
             {lang === "uk"
               ? "«Справжній догляд не маскує шкіру — він повертає їй спокій, природний бар'єр і власне сяйво.»"
               : "“True skincare never masks skin — it restores calm, strengthens the barrier, and reveals your own glow.”"}
@@ -1487,10 +1487,10 @@ export function HomeClient({
                 <p className="sb-micro font-bold tracking-[0.18em] text-accent uppercase">
                   {item.n}
                 </p>
-                <p className="mt-1 font-display text-[18px] font-semibold text-ink lg:text-[21px] 2xl:text-[23px]">
+                <p className="mt-1 font-display sb-lead font-semibold text-ink">
                   {item.label}
                 </p>
-                <p className="mt-1 text-[14px] leading-snug text-muted lg:text-[16px] 2xl:text-[17px]">
+                <p className="mt-1 sb-body-secondary text-muted">
                   {item.sub}
                 </p>
               </div>
@@ -2291,7 +2291,7 @@ export function HomeClient({
                             </span>
                           </div>
 
-                          <h3 className="mt-3 font-display text-2xl leading-[1.08] font-bold text-ink sm:text-3xl lg:text-[2.1rem]">
+                          <h3 className="mt-3 sb-subsection-title font-bold text-ink">
                             {activeItem.name[lang]}
                           </h3>
 

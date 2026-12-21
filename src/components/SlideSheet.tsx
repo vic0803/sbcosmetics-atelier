@@ -194,7 +194,7 @@ export function SlideSheet({
                   id={titleId}
                   className={`font-display text-ink uppercase ${
                     isParchment
-                      ? "text-[22px] leading-tight font-bold tracking-[0.06em] sm:text-[24px]"
+                      ? "sb-card-title font-bold tracking-[0.06em]"
                       : "text-xl font-semibold tracking-[0.08em]"
                   }`}
                 >

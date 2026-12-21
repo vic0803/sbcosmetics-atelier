@@ -275,7 +275,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
         >
           <nav
             aria-label={lang === "uk" ? "Навігаційний ланцюжок" : "Breadcrumb"}
-            className="flex min-w-0 flex-nowrap items-center gap-1.5 overflow-hidden text-[12px] font-medium tracking-[0.11em] text-muted uppercase sm:gap-2 sm:text-[13px] sm:tracking-[0.13em]"
+            className="flex min-w-0 flex-nowrap items-center gap-1.5 overflow-hidden sb-meta font-medium tracking-[0.11em] text-muted uppercase sm:gap-2 sm:tracking-[0.13em]"
           >
             <Link
               href="/"
@@ -620,7 +620,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
           <div className="lg:col-span-6 lg:pt-1">
             {/* 1. Title + Wishlist Heart */}
             <div className="flex items-start justify-between gap-4">
-              <h1 className="font-display text-[32px] leading-[1.02] font-bold tracking-[-0.02em] text-ink uppercase sm:text-[40px] lg:text-[48px]">
+              <h1 className="sb-section-title-compact font-bold text-ink uppercase">
                 <CurtainReveal delay={0.08}>
                   {product.line ? product.line[lang] : product.name[lang]}
                 </CurtainReveal>
@@ -716,7 +716,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                       animate={{ y: 0, opacity: 1 }}
                       exit={{ y: -10, opacity: 0 }}
                       transition={{ duration: 0.24, ease: LUXURY_EASE }}
-                      className="block font-display text-[28px] leading-none font-bold tracking-[-0.015em] text-ink tabular-nums whitespace-nowrap"
+                      className="block font-display text-(length:--sb-font-subsection-title) leading-none font-bold tracking-[-0.015em] text-ink tabular-nums whitespace-nowrap"
                     >
                       <Price value={lineTotal} lang={lang} />
                     </motion.span>
@@ -800,7 +800,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 <p className="text-xs font-semibold tracking-[0.18em] text-accent uppercase">
                   {t("pdp.inci")}
                 </p>
-                <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 font-mono text-[14px] leading-relaxed text-muted lg:text-[15px]">
+                <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 font-mono sb-label text-muted">
                   {ingredientsList.map((ing) => (
                     <li key={ing} className="flex items-start gap-2">
                       <span className="mt-1.5 h-1 w-1 shrink-0 bg-line-strong" />
@@ -863,7 +863,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                       {usageSteps[lang].map((step, idx) => (
                         <li key={step} className="flex items-start gap-3">
                           {usageSteps[lang].length > 1 && (
-                            <span className="mt-0.5 text-[12px] font-semibold tracking-[0.14em] text-accent tabular-nums">
+                            <span className="mt-0.5 sb-meta font-semibold tracking-[0.14em] text-accent tabular-nums">
                               {String(idx + 1).padStart(2, "0")}
                             </span>
                           )}
@@ -901,7 +901,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   key: "inci",
                   title: lang === "uk" ? "Склад" : "Ingredients (INCI)",
                   content: (
-                    <ul className="grid grid-cols-1 gap-y-1.5 font-mono text-[14px] leading-relaxed text-muted sm:grid-cols-2 sm:gap-x-4">
+                    <ul className="grid grid-cols-1 gap-y-1.5 font-mono sb-label text-muted sm:grid-cols-2 sm:gap-x-4">
                       {ingredientsList.map((ing) => (
                         <li key={ing} className="flex items-start gap-2">
                           <span className="mt-1.5 h-1 w-1 shrink-0 bg-line-strong" />
@@ -921,7 +921,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                         setOpenMobileSection(isOpen ? "" : sec.key)
                       }
                       aria-expanded={isOpen}
-                      className="flex min-h-[52px] w-full items-center justify-between py-3.5 text-left text-[15px] font-semibold tracking-[0.13em] text-ink uppercase transition-colors hover:text-accent"
+                      className="flex min-h-[52px] w-full items-center justify-between py-3.5 text-left sb-body-secondary font-semibold tracking-[0.13em] text-ink uppercase transition-colors hover:text-accent"
                     >
                       <span>{sec.title}</span>
                       <ChevronDown
@@ -1107,7 +1107,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 type="button"
                 tabIndex={mobileDockMode === "buy" ? 0 : -1}
                 onClick={handleAdd}
-                className="btn-tactile flex h-[44px] min-w-0 flex-1 items-center justify-center rounded-none bg-aqua px-2.5 text-center text-[14px] leading-tight font-bold tracking-[0.06em] text-ink uppercase hover:bg-ink hover:text-pearl"
+                className="btn-tactile flex h-[44px] min-w-0 flex-1 items-center justify-center rounded-none bg-aqua px-2.5 text-center sb-button-text font-bold tracking-[0.06em] text-ink uppercase hover:bg-ink hover:text-pearl"
               >
                 <span className="truncate">{lang === "uk" ? "У кошик" : "Add to Bag"}</span>
               </button>
@@ -1124,10 +1124,10 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   : "pointer-events-none opacity-0"
               }`}
             >
-              <span className="text-[13px]">
+              <span className="sb-meta">
                 {lang === "uk" ? "Додати" : "Add to"}
               </span>
-              <span className="text-[12px]">
+              <span className="sb-meta">
                 {lang === "uk" ? "у кошик" : "bag"}
                 {qty > 1 ? ` ×${qty}` : ""}
               </span>
@@ -1172,7 +1172,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
               <Link
                 href="/"
                 tabIndex={mobileDockMode === "nav" ? 0 : -1}
-                className="flex h-full flex-col items-center justify-center gap-1 px-0.5 text-[12px] font-semibold tracking-[0.01em] text-muted uppercase transition-colors hover:text-ink"
+                className="flex h-full flex-col items-center justify-center gap-1 px-0.5 sb-meta font-semibold tracking-[0.01em] text-muted uppercase transition-colors hover:text-ink"
               >
                 <Home className="h-[18px] w-[18px]" strokeWidth={1.65} />
                 <span className="truncate leading-none">
@@ -1183,7 +1183,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
               <Link
                 href="/catalog"
                 tabIndex={mobileDockMode === "nav" ? 0 : -1}
-                className="flex h-full flex-col items-center justify-center gap-1 px-0.5 text-[12px] font-semibold tracking-[0.01em] text-muted uppercase transition-colors hover:text-ink"
+                className="flex h-full flex-col items-center justify-center gap-1 px-0.5 sb-meta font-semibold tracking-[0.01em] text-muted uppercase transition-colors hover:text-ink"
               >
                 <Grid2x2 className="h-[18px] w-[18px]" strokeWidth={1.65} />
                 <span className="truncate leading-none">
@@ -1195,7 +1195,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 type="button"
                 onClick={() => openOverlay("cart")}
                 tabIndex={mobileDockMode === "nav" ? 0 : -1}
-                className="relative flex h-full flex-col items-center justify-center gap-1 px-0.5 text-[12px] font-semibold tracking-[0.01em] text-muted uppercase transition-colors hover:text-ink"
+                className="relative flex h-full flex-col items-center justify-center gap-1 px-0.5 sb-meta font-semibold tracking-[0.01em] text-muted uppercase transition-colors hover:text-ink"
               >
                 <span className="relative inline-flex">
                   <BoutiqueBagIcon
@@ -1203,7 +1203,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                     strokeWidth={1.65}
                   />
                   {cartCount > 0 && (
-                    <span className="absolute -top-1.5 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-none bg-aqua px-1 text-[10px] leading-none font-bold text-ink tabular-nums">
+                    <span className="absolute -top-1.5 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-none bg-aqua px-1 text-(length:--sb-font-micro) leading-none font-bold text-ink tabular-nums">
                       {cartCount}
                     </span>
                   )}

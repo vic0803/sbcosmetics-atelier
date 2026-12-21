@@ -155,8 +155,8 @@ export function ProductCard({
               <span
                 className={`border-l-2 border-accent bg-ink/95 leading-none font-bold text-accent uppercase ${
                   compact
-                    ? "px-3 py-1.5 text-(length:--sb-font-micro) tracking-[0.16em] sm:text-[12px]"
-                    : "px-3.5 py-1.5 text-[13px] tracking-[0.18em]"
+                    ? "px-3 py-1.5 text-(length:--sb-font-meta) tracking-[0.16em]"
+                    : "px-3.5 py-1.5 text-(length:--sb-font-meta) tracking-[0.18em]"
                 }`}
               >
                 {product.badge === "bestseller"
@@ -169,8 +169,8 @@ export function ProductCard({
               <span
                 className={`bg-ink/85 leading-none font-semibold text-pearl/90 uppercase ${
                   compact
-                    ? "px-3 py-1.5 text-[13px] tracking-[0.12em] lg:text-[14px]"
-                    : "px-3.5 py-1.5 text-[13px] tracking-[0.12em] lg:text-[14px]"
+                    ? "px-3 py-1.5 text-(length:--sb-font-meta) tracking-[0.12em]"
+                    : "px-3.5 py-1.5 text-(length:--sb-font-meta) tracking-[0.12em]"
                 }`}
               >
                 {product.variants[0]?.label[lang]}
@@ -220,13 +220,9 @@ export function ProductCard({
                   ? "line-clamp-1 font-medium tracking-[0.01em] lg:line-clamp-2 lg:text-center"
                   : "line-clamp-2 font-semibold"
               } ${
-                compact
-                  ? "sb-card-title"
-                  : fillHeight
-                    ? "text-2xl sm:text-2xl lg:text-[32px]"
-                    : seamlessDark
-                      ? "text-[1.45rem] sm:text-[1.65rem] lg:text-[26px] xl:text-[28px]"
-                      : "text-[1.45rem] sm:text-[1.65rem] lg:text-[32px]"
+                compact || seamlessDark
+                  ? "text-(length:--sb-font-card-title)"
+                  : "text-(length:--sb-font-subsection-title)"
               }`}
             >
               {titleOverride ?? (product.line ? product.line[lang] : product.name[lang])}
@@ -240,13 +236,9 @@ export function ProductCard({
                   ? "line-clamp-1 font-medium tracking-[0.01em] lg:line-clamp-2 lg:text-center"
                   : "line-clamp-2 font-semibold"
               } ${
-                compact
-                  ? "sb-card-title"
-                  : fillHeight
-                    ? "text-2xl sm:text-2xl lg:text-[32px]"
-                    : seamlessDark
-                      ? "text-[1.45rem] sm:text-[1.65rem] lg:text-[26px] xl:text-[28px]"
-                      : "text-[1.45rem] sm:text-[1.65rem] lg:text-[32px]"
+                compact || seamlessDark
+                  ? "text-(length:--sb-font-card-title)"
+                  : "text-(length:--sb-font-subsection-title)"
               }`}
             >
               {titleOverride ?? (product.line ? product.line[lang] : product.name[lang])}
@@ -255,7 +247,7 @@ export function ProductCard({
 
           {/* Product Type & Volume (always visible at rest in catalog for instant comparison) */}
           {showTypeAtRest && (
-            <p className="mt-1 truncate text-[15px] font-medium tracking-[0.01em] text-pearl/85 sm:text-[16px]">
+            <p className="mt-1 truncate sb-body-secondary font-medium tracking-[0.01em] text-pearl/85">
               {product.productType[lang]}
               {product.variants[0] ? ` · ${product.variants[0].label[lang]}` : ""}
             </p>
