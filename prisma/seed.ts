@@ -1,10 +1,20 @@
 import crypto from "node:crypto";
-import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "../src/generated/prisma/client";
 import { BUNDLES } from "../src/data/bundles";
 import { JOURNAL_ARTICLES } from "../src/data/journal";
 import { PRODUCTS } from "../src/data/products";
 
-const prisma = new PrismaClient();
+// Prisma 7: every client needs a driver adapter. `npm run db:seed` runs outside Next.js,
+// so load .env here (no-op when the variables are already set).
+try {
+  process.loadEnvFile?.(".env");
+} catch {
+  // .env is optional
+}
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+});
 
 function hashCertificateCode(code: string): string {
   return crypto

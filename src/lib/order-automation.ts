@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import type { Prisma } from "@prisma/client";
+import type { Prisma } from "@/generated/prisma/client";
 import { issueCheckboxReceipt } from "./checkbox";
 import {
   createNovaPoshtaWaybill,

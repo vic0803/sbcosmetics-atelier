@@ -27,3 +27,6 @@ next-env.d.ts
 
 # Local uploaded media (stored in Cloudflare R2 / S3 in production)
 /public/uploads/
+
+# Prisma 7 generated client (npm run db:generate / postinstall)
+/src/generated/

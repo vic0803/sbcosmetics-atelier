@@ -5,7 +5,7 @@ import nextTs from "eslint-config-next/typescript";
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
-  globalIgnores([".next/**", "out/**", "node_modules/**", "next-env.d.ts"]),
+  globalIgnores([".next/**", "out/**", "node_modules/**", "next-env.d.ts", "src/generated/**"]),
   {
     rules: {
       // Images are plain <img> by design (static GitHub Pages export); see docs/DESIGN_SYSTEM.md

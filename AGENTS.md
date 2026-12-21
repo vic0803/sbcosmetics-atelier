@@ -3,7 +3,8 @@
 ## Stack
 - Next.js 15 App Router + React 19 + TypeScript (`strict: true`) + Tailwind CSS v4 + Lucide icons + Motion.
 - Font: licensed local **Futura PT** only (`src/fonts/futura-pt-*.otf`, variable `--font-futura`).
-- Backend: Prisma + PostgreSQL 16 (Docker locally), Better Auth.
+- Backend: Prisma 7 (`prisma-client` generator → `src/generated/prisma`, import from `@/generated/prisma/client`; driver adapter `@prisma/adapter-pg` in `src/lib/prisma.ts`) + PostgreSQL 16 (Docker locally), Better Auth.
+- Client Components must not import server modules (`@/lib/prisma`, `seo-config`, `catalog`, …); shared constants live in client-safe files such as `src/lib/seo-shared.ts` (enforced by `npm test`).
 
 ## Brand
 - **Brand spelling:** always **Sophie Bilynska** (`@sb.cosm`, Lviv, Ukraine).
@@ -38,3 +39,21 @@ npm run build         # Next 16: dev writes to .next/dev, so build can run while
 ```
 `check:design-system` blocks any new violation versus `design-system.baseline.json`. The baseline may only go down
 (`npm run check:design-system -- --update` after removing violations).
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

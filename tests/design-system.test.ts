@@ -137,3 +137,17 @@ test("useReducedMotion is only used through the hydration-safe wrapper", () => {
   const direct = tsx.filter((f) => /\buseReducedMotion\(\)/.test(read(f)));
   assert.deepEqual(direct, []);
 });
+
+test("Client Components never import server-only modules (database, auth, secrets)", () => {
+  const SERVER_ONLY = [
+    "prisma", "seo-config", "catalog", "journal-db", "inventory", "auth", "server-session",
+    "email", "telegram", "order-automation", "outbox-processor", "media-storage", "nova-poshta",
+    "checkbox", "ai-content", "low-stock-alert", "otp-rate-limit", "rate-limit", "order-token",
+    "order-number",
+  ];
+  const re = new RegExp(`^import (?!type )[^;]*from "@/(lib/(${SERVER_ONLY.join("|")})|generated/[^"]*)";`, "m");
+  const offenders = listFiles("src", /\.(ts|tsx)$/)
+    .filter((f) => /^\s*["']use client["']/.test(read(f)))
+    .filter((f) => re.test(read(f)));
+  assert.deepEqual(offenders, [], "move shared constants/types to a client-safe module (e.g. lib/seo-shared.ts)");
+});

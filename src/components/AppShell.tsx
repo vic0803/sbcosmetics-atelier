@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 import { useStore } from "@/context/StoreContext";
-import type { AnnouncementBarConfig } from "@/lib/seo-config";
+import type { AnnouncementBarConfig } from "@/lib/seo-shared";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { MobileBottomBar } from "./MobileBottomBar";

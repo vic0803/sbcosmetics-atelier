@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import type { Prisma, UserRole } from "@prisma/client";
+import type { Prisma, UserRole } from "@/generated/prisma/client";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";

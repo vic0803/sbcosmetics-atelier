@@ -3,7 +3,7 @@ import type {
   OrderPaymentStatus,
   OrderStatus,
   Prisma,
-} from "@prisma/client";
+} from "@/generated/prisma/client";
 import { NextResponse } from "next/server";
 import { ORDER_ROLES, requireAdminApi } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";

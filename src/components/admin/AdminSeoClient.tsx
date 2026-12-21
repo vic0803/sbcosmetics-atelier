@@ -6,7 +6,7 @@ import {
   AI_BOT_NAMES,
   type AiBotName,
   type SiteSeoSettings,
-} from "@/lib/seo-config";
+} from "@/lib/seo-shared";
 
 const BOT_DESCRIPTIONS: Record<AiBotName, string> = {
   GPTBot: "OpenAI (навчання та індексація ChatGPT)",

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { Prisma } from "@prisma/client";
+import { Prisma } from "../src/generated/prisma/client";
 import {
   generateOrderNumber,
   isOrderNumberCollision,
@@ -25,6 +25,26 @@ test("generateOrderNumber returns SB-<year>-<5 digits> across the whole 10000–
     seen.add(n);
   }
   assert.ok(seen.size > 1900, "numbers should be random, not sequential or constant");
+});
+
+/** Shape produced by Prisma 7 driver adapters (captured from @prisma/adapter-pg against Postgres 16). */
+const adapterUniqueError = (constraint: Record<string, unknown>) =>
+  new Prisma.PrismaClientKnownRequestError("Unique constraint failed", {
+    code: "P2002",
+    clientVersion: "test",
+    meta: {
+      modelName: "Order",
+      driverAdapterError: {
+        name: "DriverAdapterError",
+        cause: { originalCode: "23505", kind: "UniqueConstraintViolation", constraint, table: "orders" },
+      },
+    },
+  });
+
+test("isOrderNumberCollision understands Prisma 7 driver-adapter errors", () => {
+  assert.equal(isOrderNumberCollision(adapterUniqueError({ index: "orders_order_number_key" })), true);
+  assert.equal(isOrderNumberCollision(adapterUniqueError({ fields: ["order_number"] })), true);
+  assert.equal(isOrderNumberCollision(adapterUniqueError({ index: "orders_idempotency_key_key" })), false);
 });
 
 test("isOrderNumberCollision only matches unique violations on the order number column", () => {

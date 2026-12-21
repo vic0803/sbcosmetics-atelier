@@ -12,7 +12,7 @@ import { assetPath } from "@/lib/assets";
 import {
   sanitizeSafeHref,
   type AnnouncementBarConfig,
-} from "@/lib/seo-config";
+} from "@/lib/seo-shared";
 
 type HeaderTheme = "hero" | "paper" | "parchment" | "surface" | "navy" | "sapphire";
 
