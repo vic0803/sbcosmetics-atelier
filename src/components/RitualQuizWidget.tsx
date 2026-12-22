@@ -716,7 +716,7 @@ export function RitualQuizWidget() {
                                       opt.value
                                     )
                                   }
-                                  className={`btn-tactile group/opt relative flex flex-col items-start overflow-hidden rounded-none border-l-2 text-left transition-colors duration-300 ${
+                                  className={`btn-tactile group/opt relative flex flex-col items-start overflow-hidden border-l-2 text-left transition-colors duration-300 ${
                                     complete ? "p-4.5 sm:p-5" : "px-5 py-4 sm:px-6 sm:py-4.5"
                                   } ${
                                     selected
@@ -1176,7 +1176,7 @@ export function RitualQuizWidget() {
                         title={
                           lang === "uk" ? "Зберегти ритуал" : "Save ritual"
                         }
-                        className={`btn-tactile flex h-12 w-12 shrink-0 items-center justify-center rounded-none transition-colors sm:hidden ${
+                        className={`btn-tactile flex h-12 w-12 shrink-0 items-center justify-center transition-colors sm:hidden ${
                           showSaveAuthPrompt
                             ? "text-aqua"
                             : "text-pearl/85 hover:text-aqua"
@@ -1254,7 +1254,7 @@ export function RitualQuizWidget() {
                         );
                         openOverlay("cart");
                       }}
-                      className="btn-tactile inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-none bg-aqua px-6 py-3 text-xs font-bold tracking-[0.14em] text-ink uppercase transition-colors hover:bg-pearl sm:min-h-[48px] sm:flex-none sm:py-3.5"
+                      className="btn-tactile inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 bg-aqua px-6 py-3 text-xs font-bold tracking-[0.14em] text-ink uppercase transition-colors hover:bg-pearl sm:min-h-[48px] sm:flex-none sm:py-3.5"
                     >
                       <BoutiqueBagIcon className="h-4 w-4" strokeWidth={1.8} />
                       <span>
@@ -1267,7 +1267,7 @@ export function RitualQuizWidget() {
                     <button
                       type="button"
                       onClick={handleSaveAction}
-                      className={`btn-tactile hidden min-h-[48px] items-center justify-center gap-2 rounded-none border px-5 py-3.5 text-xs font-bold tracking-[0.14em] uppercase transition-colors sm:inline-flex ${
+                      className={`btn-tactile hidden min-h-[48px] items-center justify-center gap-2 border px-5 py-3.5 text-xs font-bold tracking-[0.14em] uppercase transition-colors sm:inline-flex ${
                         showSaveAuthPrompt
                           ? "border-aqua text-aqua"
                           : "border-pearl/30 text-pearl hover:border-aqua hover:text-aqua"

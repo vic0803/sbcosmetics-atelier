@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode } from "react";
+import { cn } from "@/lib/cn";
 
 export type BadgeVariant =
   | "hit"
@@ -49,14 +50,12 @@ export function Badge({
 }: BadgeProps) {
   return (
     <span
-      className={[
-        "inline-flex items-center leading-none font-bold uppercase whitespace-nowrap",
+      className={cn(
+        "inline-flex items-center rounded-(--sb-radius-badge) leading-none font-bold uppercase whitespace-nowrap",
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],
-        className,
-      ]
-        .filter(Boolean)
-        .join(" ")}
+        className
+      )}
       {...rest}
     >
       {children}

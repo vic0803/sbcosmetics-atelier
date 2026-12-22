@@ -117,7 +117,7 @@ export function JournalArticleClient({ article }: { article: JournalArticle }) {
                     <button
                       type="button"
                       onClick={() => addProductToCart(p.id, 1, 0)}
-                      className="btn-tactile mt-3.5 inline-flex min-h-[40px] items-center gap-2 rounded-none bg-ink px-4 py-2 sb-meta font-bold tracking-[0.12em] text-pearl uppercase hover:bg-aqua hover:text-ink"
+                      className="btn-tactile mt-3.5 inline-flex min-h-[40px] items-center gap-2 bg-ink px-4 py-2 sb-meta font-bold tracking-[0.12em] text-pearl uppercase hover:bg-aqua hover:text-ink"
                     >
                       <BoutiqueBagIcon className="h-3.5 w-3.5" />
                       <span>{t("common.addToCart")}</span>

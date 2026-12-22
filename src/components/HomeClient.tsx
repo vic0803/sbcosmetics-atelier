@@ -1168,7 +1168,7 @@ export function HomeClient({
                   <div className="flex w-full justify-center lg:w-auto">
                     <Link
                       href="/catalog"
-                      className="btn-tactile inline-flex min-h-[54px] w-full max-w-[300px] shrink-0 items-center justify-center gap-3 whitespace-nowrap rounded-none bg-ink px-7 py-3.5 sb-button-text font-bold tracking-[0.14em] text-surface uppercase shadow-lg hover:bg-accent hover:text-ink lg:min-h-[60px] lg:w-auto lg:max-w-none lg:px-6 lg:py-4 xl:min-h-[62px] xl:px-10"
+                      className="btn-tactile inline-flex min-h-[54px] w-full max-w-[300px] shrink-0 items-center justify-center gap-3 whitespace-nowrap bg-ink px-7 py-3.5 sb-button-text font-bold tracking-[0.14em] text-surface uppercase shadow-lg hover:bg-accent hover:text-ink lg:min-h-[60px] lg:w-auto lg:max-w-none lg:px-6 lg:py-4 xl:min-h-[62px] xl:px-10"
                     >
                       <span>{lang === "uk" ? "Колекція" : "Collection"}</span>
                       <ArrowRight className="h-4 w-4 shrink-0 lg:h-5 lg:w-5" strokeWidth={2.2} />
@@ -2006,7 +2006,7 @@ export function HomeClient({
                             openOverlay("cart");
                           }}
                           aria-label={`${t("common.addToCart")}: ${bundle.name[lang]}`}
-                          className="btn-tactile pointer-events-auto inline-flex h-10 items-center justify-center gap-1.5 rounded-none bg-aqua px-3.5 text-xs font-bold tracking-[0.12em] text-ink uppercase hover:bg-pearl"
+                          className="btn-tactile pointer-events-auto inline-flex h-10 items-center justify-center gap-1.5 bg-aqua px-3.5 text-xs font-bold tracking-[0.12em] text-ink uppercase hover:bg-pearl"
                         >
                           <BoutiqueBagIcon className="h-3.5 w-3.5" strokeWidth={1.9} />
                           <span>{lang === "uk" ? "У кошик" : "Add"}</span>
@@ -2074,7 +2074,7 @@ export function HomeClient({
                             openOverlay("cart");
                           }}
                           aria-label={`${t("common.addToCart")}: ${BUNDLES[0].name[lang]}`}
-                          className="btn-tactile pointer-events-auto inline-flex h-10 items-center justify-center gap-2 rounded-none bg-aqua px-4 text-xs font-bold tracking-[0.12em] text-ink uppercase transition-colors hover:bg-pearl"
+                          className="btn-tactile pointer-events-auto inline-flex h-10 items-center justify-center gap-2 bg-aqua px-4 text-xs font-bold tracking-[0.12em] text-ink uppercase transition-colors hover:bg-pearl"
                         >
                           <BoutiqueBagIcon className="h-3.5 w-3.5" strokeWidth={1.9} />
                           <span>{lang === "uk" ? "У кошик" : "Add"}</span>

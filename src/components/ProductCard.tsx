@@ -329,7 +329,7 @@ export function ProductCard({
                 <Link
                   href={`/product/${product.id}`}
                   aria-label={t("common.details")}
-                  className="btn-tactile flex h-11 w-11 shrink-0 items-center justify-center rounded-none bg-surface text-ink transition-colors hover:bg-accent"
+                  className="btn-tactile flex h-11 w-11 shrink-0 items-center justify-center bg-surface text-ink transition-colors hover:bg-accent"
                 >
                   <ArrowUpRight className="h-[18px] w-[18px]" strokeWidth={1.9} />
                 </Link>
@@ -390,7 +390,7 @@ export function ProductCard({
 
           <WishlistButton
             productId={product.id}
-            className="btn-tactile pointer-events-auto flex h-9 w-9 items-center justify-center rounded-none border backdrop-blur-md sm:h-10 sm:w-10"
+            className="btn-tactile pointer-events-auto flex h-9 w-9 items-center justify-center border backdrop-blur-md sm:h-10 sm:w-10"
             iconClassName="h-4 w-4"
             strokeWidth={1.8}
             activeClassName="border-accent bg-ink text-accent"

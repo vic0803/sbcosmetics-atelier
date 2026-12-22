@@ -384,7 +384,7 @@ export function Header({
               type="button"
               onClick={() => openOverlay("cart")}
               aria-label={t("nav.cart")}
-              className={`btn-tactile group relative hidden h-10 items-center gap-2.5 rounded-none border px-4 lg:flex ${
+              className={`btn-tactile group relative hidden h-10 items-center gap-2.5 border px-4 lg:flex ${
                 isDarkTheme
                   ? "border-pearl/25 bg-transparent text-pearl hover:border-accent hover:bg-accent hover:text-ink"
                   : "border-ink bg-ink text-surface hover:border-accent hover:bg-accent hover:text-ink"

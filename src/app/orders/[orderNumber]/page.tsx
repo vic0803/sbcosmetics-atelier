@@ -222,7 +222,7 @@ function OrderTrackingInner() {
             <button
               type="button"
               onClick={() => openOverlay("account")}
-              className="btn-tactile rounded-none bg-ink px-6 py-3.5 text-xs font-semibold tracking-[0.14em] text-pearl uppercase hover:bg-ink-soft"
+              className="btn-tactile bg-ink px-6 py-3.5 text-xs font-semibold tracking-[0.14em] text-pearl uppercase hover:bg-ink-soft"
             >
               {lang === "uk" ? "Увійти в кабінет" : "Sign In"}
             </button>
@@ -470,7 +470,7 @@ function OrderTrackingInner() {
                 <button
                   type="button"
                   onClick={() => openOverlay("account")}
-                  className="btn-tactile shrink-0 rounded-none bg-ink px-5 py-2.5 text-(length:--sb-font-micro) font-semibold tracking-[0.14em] whitespace-nowrap text-pearl uppercase hover:bg-ink-soft"
+                  className="btn-tactile shrink-0 bg-ink px-5 py-2.5 text-(length:--sb-font-micro) font-semibold tracking-[0.14em] whitespace-nowrap text-pearl uppercase hover:bg-ink-soft"
                 >
                   {lang === "uk" ? "Увійти" : "Sign In"}
                 </button>

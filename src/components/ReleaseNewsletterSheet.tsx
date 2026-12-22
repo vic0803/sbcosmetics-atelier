@@ -259,7 +259,7 @@ export function ReleaseNewsletterSheet({
             <button
               type="button"
               onClick={handleUnsubscribe}
-              className="btn-tactile mt-3.5 flex min-h-[46px] w-full items-center justify-center rounded-none border border-ink/30 bg-transparent px-5 py-3 text-xs font-bold tracking-[0.14em] text-ink uppercase transition-colors hover:border-ink hover:bg-ink hover:text-pearl"
+              className="btn-tactile mt-3.5 flex min-h-[46px] w-full items-center justify-center border border-ink/30 bg-transparent px-5 py-3 text-xs font-bold tracking-[0.14em] text-ink uppercase transition-colors hover:border-ink hover:bg-ink hover:text-pearl"
             >
               {lang === "uk"
                 ? "Відписатися від розсилки"
@@ -359,7 +359,7 @@ export function ReleaseNewsletterSheet({
 
           <button
             type="submit"
-            className="btn-tactile flex min-h-[50px] w-full items-center justify-center gap-2.5 rounded-none bg-aqua px-6 py-3.5 text-xs font-bold tracking-[0.14em] text-ink uppercase hover:bg-ink hover:text-pearl"
+            className="btn-tactile flex min-h-[50px] w-full items-center justify-center gap-2.5 bg-aqua px-6 py-3.5 text-xs font-bold tracking-[0.14em] text-ink uppercase hover:bg-ink hover:text-pearl"
           >
             <span>
               {lang === "uk"

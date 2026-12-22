@@ -2,6 +2,7 @@
 
 import { Loader2 } from "lucide-react";
 import { type ButtonHTMLAttributes, forwardRef, type ReactNode } from "react";
+import { cn } from "@/lib/cn";
 import type { IconComponent } from "./Button";
 
 export type IconButtonVariant =
@@ -87,14 +88,12 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
           }
           onClick?.(e);
         }}
-        className={[
+        className={cn(
           "btn-tactile inline-flex shrink-0 items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)] disabled:pointer-events-none disabled:opacity-45",
           VARIANT_CLASSES[variant],
           SIZE_CLASSES[size],
-          className,
-        ]
-          .filter(Boolean)
-          .join(" ")}
+          className
+        )}
         {...rest}
       >
         {loading ? (

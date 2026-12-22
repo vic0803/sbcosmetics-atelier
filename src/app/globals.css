@@ -267,9 +267,12 @@
   }
 }
 
-/* Unified 4px luxury corner radius for all tactile CTA buttons (overrides legacy rounded-none, preserves rounded-full pills) */
-.btn-tactile:not(.rounded-full) {
-  border-radius: 4px;
+/* Unified corner radius for all tactile CTA buttons. Layered so that any explicit
+   `rounded-*` utility on the element (e.g. `rounded-full` pills) wins over the token. */
+@layer components {
+  .btn-tactile {
+    border-radius: var(--sb-radius-button);
+  }
 }
 
 /* CreamAlchemySection unified fluid typography & layout (unlayered, zero Tailwind xl/min-width priority conflicts, zero nested scroll) */

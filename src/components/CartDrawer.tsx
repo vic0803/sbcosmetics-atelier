@@ -298,7 +298,7 @@ export function CartDrawer() {
                       <button
                         type="button"
                         onClick={() => addProductToCart(prod.id, 1, 0)}
-                        className="btn-tactile shrink-0 rounded-none border border-parchment-line px-3.5 py-2 sb-meta font-semibold tracking-[0.12em] text-ink uppercase hover:border-ink hover:bg-ink hover:text-pearl"
+                        className="btn-tactile shrink-0 border border-parchment-line px-3.5 py-2 sb-meta font-semibold tracking-[0.12em] text-ink uppercase hover:border-ink hover:bg-ink hover:text-pearl"
                       >
                         + {t("common.quickAdd")}
                       </button>
@@ -703,7 +703,7 @@ export function CartDrawer() {
                 <button
                   type="button"
                   onClick={() => addProductToCart(upsellProduct.id, 1, 0)}
-                  className="btn-tactile shrink-0 rounded-none border border-parchment-line px-3.5 py-2 sb-meta font-semibold tracking-[0.12em] text-ink uppercase hover:border-ink hover:bg-ink hover:text-pearl"
+                  className="btn-tactile shrink-0 border border-parchment-line px-3.5 py-2 sb-meta font-semibold tracking-[0.12em] text-ink uppercase hover:border-ink hover:bg-ink hover:text-pearl"
                 >
                   + {t("common.quickAdd")}
                 </button>

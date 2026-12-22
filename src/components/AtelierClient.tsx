@@ -1102,14 +1102,14 @@ export function AtelierClient() {
             <div className="flex flex-col gap-3 sm:flex-row lg:col-span-5 lg:justify-end">
               <Link
                 href="/quiz"
-                className="btn-tactile inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-none bg-ink px-7 py-3.5 text-xs font-bold tracking-[0.16em] text-pearl uppercase hover:bg-aqua hover:text-ink"
+                className="btn-tactile inline-flex min-h-[52px] items-center justify-center gap-2.5 bg-ink px-7 py-3.5 text-xs font-bold tracking-[0.16em] text-pearl uppercase hover:bg-aqua hover:text-ink"
               >
                 <Sparkles className="h-4 w-4 shrink-0" />
                 <span>{t("home.quizCta")}</span>
               </Link>
               <Link
                 href="/catalog"
-                className="btn-tactile inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-none border border-ink bg-transparent px-7 py-3.5 text-xs font-semibold tracking-[0.16em] text-ink uppercase hover:border-aqua hover:bg-aqua"
+                className="btn-tactile inline-flex min-h-[52px] items-center justify-center gap-2.5 border border-ink bg-transparent px-7 py-3.5 text-xs font-semibold tracking-[0.16em] text-ink uppercase hover:border-aqua hover:bg-aqua"
               >
                 <span>{t("hero.ctaPrimary")}</span>
                 <ArrowRight className="h-4 w-4 shrink-0" />

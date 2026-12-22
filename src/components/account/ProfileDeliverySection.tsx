@@ -661,7 +661,7 @@ export function ProfileDeliverySection({
                     <button
                       type="submit"
                       disabled={saving}
-                      className="btn-tactile rounded-none bg-ink px-6 py-3 sb-meta font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft disabled:opacity-50"
+                      className="btn-tactile bg-ink px-6 py-3 sb-meta font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft disabled:opacity-50"
                     >
                       {saving
                         ? lang === "uk"

@@ -677,7 +677,7 @@ export function NovaPoshtaMapModal({
                               onConfirm(wh);
                               onClose();
                             }}
-                            className="btn-tactile w-full rounded-none bg-ink px-4 py-2 text-xs font-semibold tracking-[0.1em] text-pearl uppercase hover:bg-ink-soft"
+                            className="btn-tactile w-full bg-ink px-4 py-2 text-xs font-semibold tracking-[0.1em] text-pearl uppercase hover:bg-ink-soft"
                           >
                             {lang === "uk" ? "Доставити сюди" : "Deliver here"}
                           </button>
@@ -770,7 +770,7 @@ export function NovaPoshtaMapModal({
                     onConfirm(activeItem);
                     onClose();
                   }}
-                  className="btn-tactile mt-3.5 w-full rounded-none bg-ink px-4 py-2.5 text-xs font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
+                  className="btn-tactile mt-3.5 w-full bg-ink px-4 py-2.5 text-xs font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
                 >
                   {lang === "uk" ? "Доставити сюди" : "Deliver here"}
                 </button>

@@ -254,7 +254,7 @@ function EditorialBundleCard({
             type="button"
             onClick={onAdd}
             aria-label={addLabel}
-            className="btn-tactile flex h-11 w-11 shrink-0 items-center justify-center rounded-none bg-surface text-ink transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-accent lg:absolute lg:right-5 lg:bottom-5 lg:translate-y-3 lg:opacity-0 lg:delay-75 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100"
+            className="btn-tactile flex h-11 w-11 shrink-0 items-center justify-center bg-surface text-ink transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-accent lg:absolute lg:right-5 lg:bottom-5 lg:translate-y-3 lg:opacity-0 lg:delay-75 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100"
           >
             <Plus className="h-[18px] w-[18px]" strokeWidth={1.9} />
           </button>
@@ -408,7 +408,7 @@ function ComingSoonTile({
               {copy.cta[lang]}
             </span>
 
-            <span className="btn-tactile flex h-10 w-10 shrink-0 items-center justify-center rounded-none border border-pearl/35 bg-transparent text-pearl transition-colors group-hover/cta:border-accent group-hover/cta:bg-accent group-hover/cta:text-ink">
+            <span className="btn-tactile flex h-10 w-10 shrink-0 items-center justify-center border border-pearl/35 bg-transparent text-pearl transition-colors group-hover/cta:border-accent group-hover/cta:bg-accent group-hover/cta:text-ink">
               <ArrowUpRight className="h-[18px] w-[18px]" strokeWidth={1.9} />
             </span>
           </button>
@@ -422,7 +422,7 @@ function ComingSoonTile({
               {copy.cta[lang]}
             </span>
 
-            <span className="btn-tactile flex h-10 w-10 shrink-0 items-center justify-center rounded-none border border-pearl/35 bg-transparent text-pearl transition-colors group-hover/cta:border-accent group-hover/cta:bg-accent group-hover/cta:text-ink">
+            <span className="btn-tactile flex h-10 w-10 shrink-0 items-center justify-center border border-pearl/35 bg-transparent text-pearl transition-colors group-hover/cta:border-accent group-hover/cta:bg-accent group-hover/cta:text-ink">
               <ArrowUpRight className="h-[18px] w-[18px]" strokeWidth={1.9} />
             </span>
           </Link>

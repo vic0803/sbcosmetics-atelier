@@ -627,7 +627,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
               </h1>
               <WishlistButton
                 productId={product.id}
-                className="btn-tactile -mr-1.5 mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center transition-colors"
+                className="btn-tactile -mr-1.5 mt-0.5 flex shrink-0 items-center justify-center transition-colors"
                 iconClassName="h-6 w-6"
                 strokeWidth={1.6}
                 activeClassName="text-accent"
@@ -666,7 +666,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                         type="button"
                         onClick={() => setSelectedVariantIndex(idx)}
                         aria-pressed={active}
-                        className={`btn-tactile min-h-[44px] rounded-none border px-4 py-2.5 text-xs font-medium tracking-[0.06em] transition-colors ${
+                        className={`btn-tactile min-h-[44px] border px-4 py-2.5 text-xs font-medium tracking-[0.06em] transition-colors ${
                           active
                             ? "border-ink bg-ink text-pearl hover:border-aqua hover:bg-aqua hover:text-ink"
                             : "border-line bg-surface text-ink hover:border-aqua hover:bg-aqua hover:text-ink"
@@ -1107,7 +1107,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 type="button"
                 tabIndex={mobileDockMode === "buy" ? 0 : -1}
                 onClick={handleAdd}
-                className="btn-tactile flex h-[44px] min-w-0 flex-1 items-center justify-center rounded-none bg-aqua px-2.5 text-center sb-button-text font-bold tracking-[0.06em] text-ink uppercase hover:bg-ink hover:text-pearl"
+                className="btn-tactile flex h-[44px] min-w-0 flex-1 items-center justify-center bg-aqua px-2.5 text-center sb-button-text font-bold tracking-[0.06em] text-ink uppercase hover:bg-ink hover:text-pearl"
               >
                 <span className="truncate">{lang === "uk" ? "У кошик" : "Add to Bag"}</span>
               </button>

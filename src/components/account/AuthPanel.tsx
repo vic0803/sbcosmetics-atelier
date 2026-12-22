@@ -370,7 +370,7 @@ export function AuthPanel({ onSuccess, compact = false }: AuthPanelProps) {
           <button
             type="submit"
             disabled={loading || otpInput.length < 6}
-            className="btn-tactile mt-4 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-none bg-aqua px-5 py-3 text-xs font-bold tracking-[0.14em] text-ink uppercase hover:bg-ink hover:text-pearl disabled:cursor-default disabled:border disabled:border-line disabled:bg-surface-soft disabled:text-muted disabled:hover:bg-surface-soft disabled:hover:text-muted"
+            className="btn-tactile mt-4 flex min-h-[46px] w-full items-center justify-center gap-2 bg-aqua px-5 py-3 text-xs font-bold tracking-[0.14em] text-ink uppercase hover:bg-ink hover:text-pearl disabled:cursor-default disabled:border disabled:border-line disabled:bg-surface-soft disabled:text-muted disabled:hover:bg-surface-soft disabled:hover:text-muted"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             <span>{lang === "uk" ? "Підтвердити та увійти" : "Verify & Sign In"}</span>
@@ -452,7 +452,7 @@ export function AuthPanel({ onSuccess, compact = false }: AuthPanelProps) {
         <button
           type="submit"
           disabled={loading}
-          className="btn-tactile flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-none bg-ink px-6 py-3.5 text-xs font-semibold tracking-[0.14em] text-pearl uppercase hover:bg-ink-soft disabled:cursor-not-allowed disabled:opacity-60"
+          className="btn-tactile flex min-h-[52px] w-full items-center justify-center gap-2.5 bg-ink px-6 py-3.5 text-xs font-semibold tracking-[0.14em] text-pearl uppercase hover:bg-ink-soft disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -476,7 +476,7 @@ export function AuthPanel({ onSuccess, compact = false }: AuthPanelProps) {
         type="button"
         disabled={googleLoading}
         onClick={handleGoogleSignIn}
-        className="btn-tactile flex min-h-[52px] w-full items-center justify-center gap-3 rounded-none border border-line-strong bg-surface px-6 py-3.5 text-xs font-semibold tracking-[0.14em] text-ink uppercase hover:border-ink disabled:cursor-not-allowed disabled:opacity-60"
+        className="btn-tactile flex min-h-[52px] w-full items-center justify-center gap-3 border border-line-strong bg-surface px-6 py-3.5 text-xs font-semibold tracking-[0.14em] text-ink uppercase hover:border-ink disabled:cursor-not-allowed disabled:opacity-60"
       >
         {googleLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon />}
         <span>{t("auth.google")}</span>

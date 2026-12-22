@@ -25,7 +25,7 @@ interface PopoverCoords {
 
 export function WishlistButton({
   productId,
-  className = "btn-tactile flex h-10 w-10 shrink-0 items-center justify-center transition-colors",
+  className = "btn-tactile flex shrink-0 items-center justify-center transition-colors",
   iconClassName = "h-5 w-5",
   strokeWidth = 1.75,
   activeClassName = "text-accent",

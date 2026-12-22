@@ -684,7 +684,7 @@ export function AccountPageClient({
               <Link
                 href="/catalog"
                 onClick={handleNavigateAway}
-                className="btn-tactile mt-6 inline-flex items-center gap-2 rounded-none bg-ink px-6 py-3.5 sb-meta font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
+                className="btn-tactile mt-6 inline-flex items-center gap-2 bg-ink px-6 py-3.5 sb-meta font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
               >
                 <span>{t("hero.ctaPrimary")}</span>
                 <ArrowRight className="h-4 w-4" />
@@ -987,7 +987,7 @@ export function AccountPageClient({
                                       );
                                       openOverlay("cart");
                                     }}
-                                    className="btn-tactile inline-flex items-center gap-2 rounded-none bg-ink px-4 py-2.5 text-xs font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
+                                    className="btn-tactile inline-flex items-center gap-2 bg-ink px-4 py-2.5 text-xs font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
                                   >
                                     <RotateCcw className="h-3.5 w-3.5" />
                                     <span>
@@ -1062,7 +1062,7 @@ export function AccountPageClient({
               <Link
                 href="/catalog"
                 onClick={handleNavigateAway}
-                className="btn-tactile mt-6 inline-flex items-center gap-2 rounded-none bg-ink px-6 py-3.5 sb-meta font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
+                className="btn-tactile mt-6 inline-flex items-center gap-2 bg-ink px-6 py-3.5 sb-meta font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
               >
                 <span>{t("hero.ctaPrimary")}</span>
                 <ArrowRight className="h-4 w-4" />
@@ -1109,7 +1109,7 @@ export function AccountPageClient({
                       <button
                         type="button"
                         onClick={() => addProductToCart(p.id, 1, 0)}
-                        className="btn-tactile mt-3 inline-flex w-fit items-center rounded-none bg-ink px-4 py-2.5 text-xs font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
+                        className="btn-tactile mt-3 inline-flex w-fit items-center bg-ink px-4 py-2.5 text-xs font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
                       >
                         {lang === "uk" ? "До кошика" : "Add to Bag"}
                       </button>
@@ -1195,7 +1195,7 @@ export function AccountPageClient({
                     );
                     openOverlay("cart");
                   }}
-                  className="btn-tactile rounded-none bg-ink px-6 py-3.5 sb-meta font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
+                  className="btn-tactile bg-ink px-6 py-3.5 sb-meta font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
                 >
                   {lang === "uk" ? "Додати весь ритуал у кошик" : "Add Full Ritual to Bag"}
                 </button>
@@ -1218,7 +1218,7 @@ export function AccountPageClient({
               <Link
                 href="/quiz"
                 onClick={handleNavigateAway}
-                className="btn-tactile mt-6 inline-flex items-center gap-2 rounded-none bg-ink px-6 py-3.5 sb-meta font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
+                className="btn-tactile mt-6 inline-flex items-center gap-2 bg-ink px-6 py-3.5 sb-meta font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
               >
                 <span>{lang === "uk" ? "Підібрати догляд" : "Find My Routine"}</span>
                 <ArrowRight className="h-4 w-4" />
@@ -1260,7 +1260,7 @@ export function AccountPageClient({
               />
               <button
                 type="submit"
-                className="btn-tactile shrink-0 rounded-none bg-ink px-6 py-3 sb-meta font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
+                className="btn-tactile shrink-0 bg-ink px-6 py-3 sb-meta font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
               >
                 {lang === "uk" ? "Активувати" : "Activate"}
               </button>
@@ -1495,7 +1495,7 @@ export function AccountPageClient({
                 <div className="flex flex-wrap items-center gap-3 pt-2">
                   <button
                     type="submit"
-                    className="btn-tactile rounded-none bg-ink px-6 py-3 sb-meta font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
+                    className="btn-tactile bg-ink px-6 py-3 sb-meta font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
                   >
                     {t("common.save")}
                   </button>

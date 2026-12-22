@@ -14,6 +14,13 @@
   --sb-section-editorial: clamp(64px, 7vw, 120px);
   --sb-section-divider-gap: clamp(40px, 4vw + 24px, 64px);
 
+  /* Corner Radius — semantic roles (single source of truth; 90° architecture by default) */
+  --sb-radius-button: 4px; /* every .btn-tactile CTA / icon button */
+  --sb-radius-input: 0px;
+  --sb-radius-card: 0px;
+  --sb-radius-badge: 0px;
+  --sb-radius-pill: 9999px;
+
   /* Internal Component Rhythm */
   --sb-heading-gap: clamp(12px, 1vw, 20px);
   --sb-description-gap: clamp(16px, 1.4vw, 24px);

@@ -7,6 +7,7 @@ import {
   forwardRef,
   type ReactNode,
 } from "react";
+import { cn } from "@/lib/cn";
 
 export type ButtonVariant =
   | "primary"
@@ -71,15 +72,13 @@ export function getButtonClasses({
     ? "group inline-flex items-center justify-center gap-2 sb-button-text font-bold tracking-[0.13em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)] disabled:pointer-events-none disabled:opacity-45"
     : "btn-tactile group inline-flex items-center justify-center sb-button-text font-bold tracking-[0.13em] uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)] disabled:pointer-events-none disabled:opacity-45";
 
-  return [
+  return cn(
     base,
     VARIANT_CLASSES[variant],
     isLink ? "py-1.5" : SIZE_CLASSES[size],
-    fullWidth ? "w-full" : "",
-    className,
-  ]
-    .filter(Boolean)
-    .join(" ");
+    fullWidth && "w-full",
+    className
+  );
 }
 
 export function getButtonIconClass(size: ButtonSize = "md"): string {

@@ -1019,14 +1019,14 @@ export function CheckoutClient() {
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/catalog"
-                className="btn-tactile flex min-h-[50px] items-center justify-center gap-2 rounded-none bg-aqua px-7 py-3.5 text-xs font-bold tracking-[0.14em] text-ink uppercase hover:bg-ink hover:text-pearl"
+                className="btn-tactile flex min-h-[50px] items-center justify-center gap-2 bg-aqua px-7 py-3.5 text-xs font-bold tracking-[0.14em] text-ink uppercase hover:bg-ink hover:text-pearl"
               >
                 <span>{t("hero.ctaPrimary")}</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={1.8} />
               </Link>
               <Link
                 href="/quiz"
-                className="btn-tactile flex min-h-[50px] items-center justify-center rounded-none border border-parchment-line px-6 py-3.5 text-xs font-semibold tracking-[0.14em] text-ink uppercase hover:border-ink"
+                className="btn-tactile flex min-h-[50px] items-center justify-center border border-parchment-line px-6 py-3.5 text-xs font-semibold tracking-[0.14em] text-ink uppercase hover:border-ink"
               >
                 {t("hero.ctaSecondary")}
               </Link>
@@ -1855,7 +1855,7 @@ export function CheckoutClient() {
                           <button
                             type="button"
                             onClick={handleApplyPromo}
-                            className="btn-tactile shrink-0 rounded-none border border-ink px-4 py-2.5 sb-meta font-semibold tracking-[0.12em] text-ink uppercase hover:bg-ink hover:text-pearl"
+                            className="btn-tactile shrink-0 border border-ink px-4 py-2.5 sb-meta font-semibold tracking-[0.12em] text-ink uppercase hover:bg-ink hover:text-pearl"
                           >
                             {t("cart.promoApply")}
                           </button>

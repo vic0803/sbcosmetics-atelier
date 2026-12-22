@@ -14,7 +14,7 @@ export default function NotFound() {
       </p>
       <Link
         href="/catalog"
-        className="btn-tactile mt-7 rounded-none bg-ink px-7 py-3.5 text-xs font-bold tracking-[0.16em] text-pearl uppercase hover:bg-accent hover:text-ink"
+        className="btn-tactile mt-7 bg-ink px-7 py-3.5 text-xs font-bold tracking-[0.16em] text-pearl uppercase hover:bg-accent hover:text-ink"
       >
         Відкрити каталог
       </Link>
