@@ -134,7 +134,7 @@ export function NovaPoshtaSelect<T>({
               ? "border-[var(--sb-focus-ring)]"
               : "border-[var(--sb-border-control)] hover:border-ink"
         }`
-      : `flex min-h-[48px] w-full items-center justify-between gap-3 rounded-none border bg-surface px-4 py-3 text-left text-sm transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${
+      : `flex min-h-[48px] w-full items-center justify-between gap-3 rounded-none border bg-surface px-4 py-3 text-left sb-body transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${
           error
             ? "border-danger"
             : open
@@ -177,7 +177,7 @@ export function NovaPoshtaSelect<T>({
         <p
           id={id ? `${id}-error` : undefined}
           role="alert"
-          className={`mt-1.5 font-medium text-danger ${variant === "underline" ? "text-sm" : "text-xs"}`}
+          className={`mt-1.5 font-medium text-danger ${variant === "underline" ? "text-(length:--sb-font-body)" : "text-(length:--sb-font-label)"}`}
         >
           {error}
         </p>
@@ -198,7 +198,7 @@ export function NovaPoshtaSelect<T>({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="w-full rounded-none border border-parchment-line bg-parchment py-2.5 pl-9 pr-8 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
+                className="w-full rounded-none border border-parchment-line bg-parchment py-2.5 pl-9 pr-8 sb-body text-ink placeholder:text-muted focus:border-ink focus:outline-none"
               />
               {query && (
                 <button
@@ -218,9 +218,9 @@ export function NovaPoshtaSelect<T>({
 
           <div role="listbox" className="max-h-[320px] overflow-y-auto overscroll-contain">
             {showMinHint ? (
-              <p className="px-4 py-3.5 text-xs text-muted">{minQueryHint}</p>
+              <p className="px-4 py-3.5 sb-label text-muted">{minQueryHint}</p>
             ) : loading && options.length === 0 ? (
-              <p className="px-4 py-3.5 text-xs text-muted">{loadingMessage}</p>
+              <p className="px-4 py-3.5 sb-label text-muted">{loadingMessage}</p>
             ) : options.length > 0 ? (
               options.map((opt) => {
                 const isSelected = selectedKey === opt.key;
@@ -234,7 +234,7 @@ export function NovaPoshtaSelect<T>({
                       onSelect(opt);
                       setOpen(false);
                     }}
-                    className={`flex w-full items-start justify-between gap-3 border-b border-parchment-line/60 px-4 py-2.5 text-left text-sm transition-colors last:border-b-0 ${
+                    className={`flex w-full items-start justify-between gap-3 border-b border-parchment-line/60 px-4 py-2.5 text-left sb-body transition-colors last:border-b-0 ${
                       isSelected
                         ? "bg-accent-soft/70 font-medium text-ink"
                         : "text-ink hover:bg-parchment"
@@ -243,7 +243,7 @@ export function NovaPoshtaSelect<T>({
                     <span className="min-w-0 flex-1 leading-snug">
                       <span className="block">{opt.label}</span>
                       {opt.sublabel && (
-                        <span className="mt-0.5 block text-xs text-muted">
+                        <span className="mt-0.5 block sb-label text-muted">
                           {opt.sublabel}
                         </span>
                       )}
@@ -258,7 +258,7 @@ export function NovaPoshtaSelect<T>({
                 );
               })
             ) : (
-              <p className="px-4 py-3.5 text-xs text-muted">{emptyMessage}</p>
+              <p className="px-4 py-3.5 sb-label text-muted">{emptyMessage}</p>
             )}
           </div>
         </div>

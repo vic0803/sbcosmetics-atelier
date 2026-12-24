@@ -201,7 +201,7 @@ export function SlideSheet({
                   {title}
                 </h2>
                 {subtitle && (
-                  <p className="mt-0.5 text-xs font-normal tracking-wide text-muted tabular-nums">
+                  <p className="mt-0.5 sb-label font-normal tracking-wide text-muted tabular-nums">
                     {subtitle}
                   </p>
                 )}

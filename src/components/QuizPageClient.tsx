@@ -29,7 +29,7 @@ export function QuizPageClient() {
             initial={{ clipPath: "inset(0 100% 0 0)", opacity: 0.2 }}
             animate={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
             transition={{ duration: 0.9, delay: 0.16, ease: LUXURY_EASE }}
-            className="mt-1.5 text-sm leading-relaxed text-ink-soft/80 sm:text-base"
+            className="mt-1.5 text-(length:--sb-font-body) leading-relaxed text-ink-soft/80 sm:text-(length:--sb-font-lead)"
           >
             {lang === "uk"
               ? "Чотири точні параметри шкіри — і ми зберемо узгоджену формулу догляду Sophie Bilynska без зайвих кроків."

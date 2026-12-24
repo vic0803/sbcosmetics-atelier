@@ -189,7 +189,7 @@ export function WishlistButton({
                   <span className="text-(length:--sb-font-micro) font-bold tracking-[0.15em] text-aqua uppercase">
                     {lang === "uk" ? "Увійти в кабінет" : "Sign in to account"}
                   </span>
-                  <span className="mt-0.5 text-xs leading-snug text-pearl/90">
+                  <span className="mt-0.5 text-(length:--sb-font-label) leading-snug text-pearl/90">
                     {lang === "uk"
                       ? "Щоб зберігати товари в обране →"
                       : "To save favourites to your list →"}

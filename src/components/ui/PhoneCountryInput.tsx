@@ -266,10 +266,10 @@ export function PhoneCountryInput({
           className={
             isUnderline
               ? "flex shrink-0 items-center gap-2 border-r border-line-strong/60 py-3 pr-3.5 sb-body font-medium text-ink transition-colors hover:text-accent"
-              : "flex shrink-0 items-center gap-1.5 border-r border-parchment-line px-3 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-parchment"
+              : "flex shrink-0 items-center gap-1.5 border-r border-parchment-line px-3 py-2.5 sb-body font-medium text-ink transition-colors hover:bg-parchment"
           }
         >
-          <span className={isUnderline ? "text-lg leading-none" : "text-base leading-none"} aria-hidden="true">
+          <span className={isUnderline ? "text-lg leading-none" : "text-(length:--sb-font-lead) leading-none"} aria-hidden="true">
             {currentCountry.flag}
           </span>
           <span className="tabular-nums">{currentCountry.dial}</span>
@@ -298,7 +298,7 @@ export function PhoneCountryInput({
           className={
             isUnderline
               ? "min-w-0 flex-1 bg-transparent py-3 pl-3.5 pr-1 sb-body text-ink tabular-nums placeholder:text-[var(--sb-text-placeholder)] focus:outline-none"
-              : "min-w-0 flex-1 bg-transparent px-3.5 py-2.5 text-sm text-ink tabular-nums placeholder:text-[var(--sb-text-placeholder)] focus:outline-none"
+              : "min-w-0 flex-1 bg-transparent px-3.5 py-2.5 sb-body text-ink tabular-nums placeholder:text-[var(--sb-text-placeholder)] focus:outline-none"
           }
         />
       </div>
@@ -307,7 +307,7 @@ export function PhoneCountryInput({
         <p
           id={id ? `${id}-error` : undefined}
           role="alert"
-          className={`mt-1.5 font-medium text-danger ${isUnderline ? "text-sm" : "text-xs"}`}
+          className={`mt-1.5 font-medium text-danger ${isUnderline ? "text-(length:--sb-font-body)" : "text-(length:--sb-font-label)"}`}
         >
           {error}
         </p>
@@ -328,7 +328,7 @@ export function PhoneCountryInput({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={lang === "uk" ? "Пошук країни або коду…" : "Search country or code…"}
-                className="w-full rounded-none border border-parchment-line bg-parchment py-2 pl-9 pr-8 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
+                className="w-full rounded-none border border-parchment-line bg-parchment py-2 pl-9 pr-8 sb-body text-ink placeholder:text-muted focus:border-ink focus:outline-none"
               />
               {search && (
                 <button
@@ -357,17 +357,17 @@ export function PhoneCountryInput({
                     role="option"
                     aria-selected={isSelected}
                     onClick={() => handleSelectCountry(opt)}
-                    className={`flex w-full items-center justify-between gap-3 border-b border-parchment-line/60 px-3.5 py-2.5 text-left text-sm transition-colors last:border-b-0 ${
+                    className={`flex w-full items-center justify-between gap-3 border-b border-parchment-line/60 px-3.5 py-2.5 text-left sb-body transition-colors last:border-b-0 ${
                       isSelected
                         ? "bg-accent-soft/70 font-medium text-ink"
                         : "text-ink hover:bg-parchment"
                     }`}
                   >
                     <span className="flex min-w-0 items-center gap-2.5">
-                      <span className="text-base leading-none" aria-hidden="true">
+                      <span className="text-(length:--sb-font-lead) leading-none" aria-hidden="true">
                         {opt.flag}
                       </span>
-                      <span className="w-12 shrink-0 text-xs font-semibold text-muted tabular-nums">
+                      <span className="w-12 shrink-0 sb-label font-semibold text-muted tabular-nums">
                         {opt.dial}
                       </span>
                       <span className="truncate text-ink">{opt.name}</span>
@@ -379,7 +379,7 @@ export function PhoneCountryInput({
                 );
               })
             ) : (
-              <p className="px-4 py-3 text-xs text-muted">
+              <p className="px-4 py-3 sb-label text-muted">
                 {lang === "uk" ? "Країну не знайдено" : "No countries found"}
               </p>
             )}

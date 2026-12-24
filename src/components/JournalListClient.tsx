@@ -147,7 +147,7 @@ export function JournalListClient({
               initial={{ clipPath: "inset(0 100% 0 0)", opacity: 0.2 }}
               animate={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
               transition={{ duration: 0.9, delay: 0.16, ease: LUXURY_EASE }}
-              className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-soft/80 sm:text-base"
+              className="mt-2 max-w-3xl text-(length:--sb-font-body) leading-relaxed text-ink-soft/80 sm:text-(length:--sb-font-lead)"
             >
               {lang === "uk"
                 ? "Нотатки технолога про біохімію інгредієнтів, відновлення бар'єру шкіри, ботанічні традиції та усвідомлені щоденні ритуали."
@@ -203,7 +203,7 @@ export function JournalListClient({
                         btn?.scrollIntoView({ behavior: "auto", inline: "nearest", block: "nearest" });
                       }
                     }}
-                    className={`relative inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-1.5 text-xs tracking-[0.14em] uppercase transition-colors md:text-[0.8125rem] xl:text-sm ${
+                    className={`relative inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-1.5 sb-label tracking-[0.14em] uppercase transition-colors ${
                       active ? "font-bold text-ink" : "font-medium text-ink-soft hover:text-ink"
                     }`}
                   >
@@ -251,7 +251,7 @@ export function JournalListClient({
                   aria-label={
                     lang === "uk" ? "Пошук по журналу" : "Search journal essays"
                   }
-                  className="w-full bg-transparent px-2.5 text-sm tracking-[0.02em] text-ink placeholder:text-[var(--sb-text-placeholder)] focus:outline-none focus-visible:outline-none"
+                  className="w-full bg-transparent px-2.5 sb-body tracking-[0.02em] text-ink placeholder:text-[var(--sb-text-placeholder)] focus:outline-none focus-visible:outline-none"
                 />
               </div>
             </div>
@@ -259,7 +259,7 @@ export function JournalListClient({
 
           {/* Search status strip */}
           {isSearching && (
-            <div className="flex items-center justify-between border-b border-line py-4 text-xs text-muted">
+            <div className="flex items-center justify-between border-b border-line py-4 sb-label text-muted">
               <span className="tracking-[0.12em] uppercase tabular-nums">
                 {lang === "uk"
                   ? `Знайдено публікацій: ${filtered.length}`
@@ -286,7 +286,7 @@ export function JournalListClient({
                   ? "За цим запитом матеріалів не знайдено"
                   : "No essays match your search"}
               </p>
-              <p className="mt-2 text-sm text-muted">
+              <p className="mt-2 sb-body text-muted">
                 {lang === "uk"
                   ? "Спробуйте інший інгредієнт або перегляньте всі публікації."
                   : "Try another ingredient or browse the full publication index."}
@@ -297,7 +297,7 @@ export function JournalListClient({
                   setSearchQuery("");
                   setSelectedCat("all");
                 }}
-                className="btn-tactile mt-6 inline-flex min-h-[44px] items-center gap-2 bg-ink px-6 py-2.5 text-xs font-bold tracking-[0.16em] text-pearl uppercase hover:bg-aqua hover:text-ink"
+                className="btn-tactile mt-6 inline-flex min-h-[44px] items-center gap-2 bg-ink px-6 py-2.5 sb-label font-bold tracking-[0.16em] text-pearl uppercase hover:bg-aqua hover:text-ink"
               >
                 <span>{t("common.all")}</span>
               </button>
@@ -348,7 +348,7 @@ export function JournalListClient({
                     {leadArticle.date[lang]} · {leadArticle.readTime[lang]}
                   </p>
 
-                  <span className="mt-7 inline-flex items-center gap-2 self-start text-xs font-semibold tracking-[0.16em] text-ink uppercase transition-colors group-hover:text-accent">
+                  <span className="mt-7 inline-flex items-center gap-2 self-start sb-label font-semibold tracking-[0.16em] text-ink uppercase transition-colors group-hover:text-accent">
                     <span className="border-b border-ink/35 pb-0.5 transition-colors group-hover:border-accent">
                       {t("common.readMore")}
                     </span>
@@ -482,7 +482,7 @@ export function JournalListClient({
           {/* Load More Pagination Control (keeps page clean even with 50+ essays) */}
           {hasMore && (
             <div className="mt-10 flex flex-col items-center justify-between gap-4 sm:flex-row">
-              <p className="text-xs tracking-[0.14em] text-muted uppercase tabular-nums">
+              <p className="sb-label tracking-[0.14em] text-muted uppercase tabular-nums">
                 {lang === "uk"
                   ? `Показано ${displayed.length} з ${filtered.length} публікацій`
                   : `Showing ${displayed.length} of ${filtered.length} essays`}
@@ -490,7 +490,7 @@ export function JournalListClient({
               <button
                 type="button"
                 onClick={() => setVisibleLimit((prev) => prev + LOAD_MORE_STEP)}
-                className="btn-tactile inline-flex min-h-[48px] items-center gap-2.5 border border-ink bg-transparent px-7 py-3 text-xs font-bold tracking-[0.16em] text-ink uppercase hover:border-aqua hover:bg-aqua"
+                className="btn-tactile inline-flex min-h-[48px] items-center gap-2.5 border border-ink bg-transparent px-7 py-3 sb-label font-bold tracking-[0.16em] text-ink uppercase hover:border-aqua hover:bg-aqua"
               >
                 <span>
                   {lang === "uk" ? "Показати більше публікацій" : "Load More Essays"}
@@ -566,7 +566,7 @@ export function JournalListClient({
                         {note.num} · {note.topic[lang]}
                       </span>
                       <p
-                        className={`mt-1.5 font-display text-base font-bold tracking-[0.02em] uppercase transition-colors sm:text-lg ${
+                        className={`mt-1.5 font-display sb-lead font-bold tracking-[0.02em] uppercase transition-colors ${
                           isActive
                             ? "text-pearl"
                             : "text-[var(--sb-text-secondary)] group-hover:text-pearl"
@@ -603,7 +603,7 @@ export function JournalListClient({
                   <h3 className="mt-5 font-display text-2xl leading-[1.15] font-bold tracking-[-0.015em] text-pearl uppercase sm:text-3xl">
                     {activeNote.title[lang]}
                   </h3>
-                  <p className="mt-5 text-base leading-[1.8] text-pearl/78 sm:text-lg">
+                  <p className="mt-5 text-(length:--sb-font-lead) leading-[1.8] text-pearl/78 sm:text-lg">
                     {activeNote.body[lang]}
                   </p>
                 </motion.div>
@@ -639,14 +639,14 @@ export function JournalListClient({
             <div className="flex flex-col gap-3 sm:flex-row lg:col-span-5 lg:justify-end">
               <Link
                 href="/quiz"
-                className="btn-tactile inline-flex min-h-[52px] items-center justify-center gap-2.5 bg-ink px-7 py-3.5 text-xs font-bold tracking-[0.16em] text-pearl uppercase hover:bg-aqua hover:text-ink"
+                className="btn-tactile inline-flex min-h-[52px] items-center justify-center gap-2.5 bg-ink px-7 py-3.5 sb-label font-bold tracking-[0.16em] text-pearl uppercase hover:bg-aqua hover:text-ink"
               >
                 <Sparkles className="h-4 w-4 shrink-0" />
                 <span>{t("home.quizCta")}</span>
               </Link>
               <Link
                 href="/atelier"
-                className="btn-tactile inline-flex min-h-[52px] items-center justify-center gap-2.5 border border-ink bg-transparent px-7 py-3.5 text-xs font-semibold tracking-[0.16em] text-ink uppercase hover:border-aqua hover:bg-aqua"
+                className="btn-tactile inline-flex min-h-[52px] items-center justify-center gap-2.5 border border-ink bg-transparent px-7 py-3.5 sb-label font-semibold tracking-[0.16em] text-ink uppercase hover:border-aqua hover:bg-aqua"
               >
                 <span>{t("nav.atelier")}</span>
                 <ArrowRight className="h-4 w-4 shrink-0" />

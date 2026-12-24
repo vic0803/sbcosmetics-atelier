@@ -245,7 +245,7 @@ function EditorialBundleCard({
             <span className="sb-product-price font-semibold tracking-wide text-accent transition-colors duration-300 lg:group-hover:text-pearl">
               <Price value={bundle.bundlePrice} lang={lang} />
             </span>
-            <span className="text-xs leading-none text-pearl/50 line-through">
+            <span className="text-(length:--sb-font-label) leading-none text-pearl/50 line-through">
               <Price value={bundle.originalPrice} lang={lang} />
             </span>
           </div>
@@ -658,7 +658,7 @@ export function CatalogClient({
               }
               animate={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
               transition={{ duration: 0.9, delay: 0.16, ease: LUXURY_EASE }}
-              className="mt-2 hidden text-sm leading-relaxed text-ink-soft/80 md:block lg:text-base"
+              className="mt-2 hidden text-(length:--sb-font-body) leading-relaxed text-ink-soft/80 md:block lg:text-(length:--sb-font-lead)"
             >
               {t("catalog.subtitle")}
             </motion.p>
@@ -707,7 +707,7 @@ export function CatalogClient({
                     type="button"
                     {...mobileFilterTabs.getTabProps(f.key)}
                     onClick={() => setFilter(f.key)}
-                    className={`relative inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-1 text-xs tracking-[0.12em] uppercase transition-colors ${
+                    className={`relative inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-1 sb-label tracking-[0.12em] uppercase transition-colors ${
                       active ? "font-bold text-ink" : "font-medium text-ink-soft hover:text-ink"
                     }`}
                   >
@@ -861,11 +861,11 @@ export function CatalogClient({
                         : "font-medium text-ink-soft hover:text-ink"
                     }`}
                   >
-                    <span className="text-sm tracking-[0.12em] uppercase">
+                    <span className="sb-body tracking-[0.12em] uppercase">
                       {f.label}
                     </span>
                     <span
-                      className={`text-xs font-semibold tabular-nums transition-colors ${
+                      className={`sb-label font-semibold tabular-nums transition-colors ${
                         active
                           ? "text-accent"
                           : "text-muted group-hover/cat:text-ink"

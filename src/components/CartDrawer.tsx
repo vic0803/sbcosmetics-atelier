@@ -124,7 +124,7 @@ export function CartDrawer() {
       footer={
         cartItems.length > 0 ? (
           <div>
-            <div className="space-y-2 text-xs">
+            <div className="space-y-2 sb-label">
               <div className="flex items-center justify-between text-muted">
                 <span>{t("cart.subtotal")}</span>
                 <span className="tabular-nums">
@@ -169,7 +169,7 @@ export function CartDrawer() {
               </div>
 
               <div className="flex items-baseline justify-between border-t border-parchment-line pt-3">
-                <span className="text-xs font-semibold tracking-[0.14em] text-ink uppercase">
+                <span className="sb-label font-semibold tracking-[0.14em] text-ink uppercase">
                   {t("cart.total")}
                 </span>
                 <div className="relative overflow-hidden">
@@ -225,7 +225,7 @@ export function CartDrawer() {
             <h3 className="font-display text-2xl leading-tight font-bold tracking-[-0.015em] text-ink">
               {t("cart.emptyTitle")}
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted">
+            <p className="mt-2 text-(length:--sb-font-body) leading-relaxed text-muted">
               {t("cart.emptySub")}
             </p>
 
@@ -283,15 +283,15 @@ export function CartDrawer() {
                         <Link
                           href={`/product/${prod.id}`}
                           onClick={closeOverlay}
-                          className="block truncate font-display text-sm font-bold text-ink transition-colors hover:text-accent"
+                          className="block truncate font-display sb-body font-bold text-ink transition-colors hover:text-accent"
                         >
                           {prod.line ? prod.line[lang] : prod.name[lang]}
                         </Link>
-                        <p className="mt-0.5 truncate text-xs text-muted">
+                        <p className="mt-0.5 truncate sb-label text-muted">
                           {prod.productType[lang]}
                           {vol ? ` · ${vol}` : ""}
                         </p>
-                        <p className="mt-1 text-xs font-semibold text-ink tabular-nums">
+                        <p className="mt-1 sb-label font-semibold text-ink tabular-nums">
                           <Price value={prod.price} lang={lang} />
                         </p>
                       </div>
@@ -319,7 +319,7 @@ export function CartDrawer() {
         >
           {/* Free Shipping Progress — Hairline editorial bar, no box */}
           <div className="mb-6 border-b border-parchment-line pb-4">
-            <div className="flex items-center gap-2 text-xs">
+            <div className="flex items-center gap-2 sb-label">
               {remaining === 0 ? (
                 <>
                   <Check
@@ -396,7 +396,7 @@ export function CartDrawer() {
                           <span className="sb-meta font-semibold tracking-[0.14em] text-accent uppercase">
                             {bundle.badge[lang]}
                           </span>
-                          <p className="mt-0.5 font-display text-base leading-snug font-bold tracking-[-0.01em] text-ink">
+                          <p className="mt-0.5 font-display text-(length:--sb-font-lead) leading-snug font-bold tracking-[-0.01em] text-ink">
                             {bundle.name[lang]}
                           </p>
                           <p className="mt-0.5 line-clamp-1 sb-body-secondary text-muted">
@@ -426,7 +426,7 @@ export function CartDrawer() {
                           >
                             <Minus className="h-3.5 w-3.5" strokeWidth={1.75} />
                           </button>
-                          <span className="min-w-6 text-center text-sm font-medium text-ink tabular-nums">
+                          <span className="min-w-6 text-center sb-body font-medium text-ink tabular-nums">
                             {item.qty}
                           </span>
                           <button
@@ -499,7 +499,7 @@ export function CartDrawer() {
                         <Link
                           href={`/product/${product.id}`}
                           onClick={closeOverlay}
-                          className="block font-display text-base leading-snug font-bold tracking-[-0.01em] text-ink transition-colors hover:text-accent"
+                          className="block font-display text-(length:--sb-font-lead) leading-snug font-bold tracking-[-0.01em] text-ink transition-colors hover:text-accent"
                         >
                           {product.line
                             ? product.line[lang]
@@ -544,7 +544,7 @@ export function CartDrawer() {
                         >
                           <Minus className="h-3.5 w-3.5" strokeWidth={1.75} />
                         </button>
-                        <span className="min-w-6 text-center text-sm font-medium text-ink tabular-nums">
+                        <span className="min-w-6 text-center sb-body font-medium text-ink tabular-nums">
                           {item.qty}
                         </span>
                         <button
@@ -585,7 +585,7 @@ export function CartDrawer() {
           {/* Collapsible Promo Code */}
           <div className="border-t border-parchment-line py-4">
             {promoCode ? (
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between sb-label">
                 <span className="font-semibold tracking-[0.1em] text-sage uppercase">
                   {promoCode} · −10%
                 </span>
@@ -606,7 +606,7 @@ export function CartDrawer() {
                     setPromoError(false);
                   }}
                   aria-expanded={promoOpen}
-                  className="flex w-full items-center justify-between py-0.5 text-left text-xs font-medium tracking-[0.12em] text-ink-soft uppercase transition-colors hover:text-ink"
+                  className="flex w-full items-center justify-between py-0.5 text-left sb-label font-medium tracking-[0.12em] text-ink-soft uppercase transition-colors hover:text-ink"
                 >
                   <span>{t("cart.promoToggle")}</span>
                   {promoOpen ? (
@@ -639,7 +639,7 @@ export function CartDrawer() {
                             }}
                             aria-label={t("cart.promoPlaceholder")}
                             placeholder={t("cart.promoPlaceholder")}
-                            className="min-w-0 flex-1 rounded-none border border-[var(--sb-border-control)] bg-transparent px-3.5 py-2.5 text-sm text-ink placeholder:text-[var(--sb-text-placeholder)] focus:border-[var(--sb-focus-ring)]"
+                            className="min-w-0 flex-1 rounded-none border border-[var(--sb-border-control)] bg-transparent px-3.5 py-2.5 sb-body text-ink placeholder:text-[var(--sb-text-placeholder)] focus:border-[var(--sb-focus-ring)]"
                           />
                           <Button
                             type="submit"
@@ -651,7 +651,7 @@ export function CartDrawer() {
                           </Button>
                         </form>
                         {promoError && (
-                          <p className="mt-2 text-xs text-muted">
+                          <p className="mt-2 sb-label text-muted">
                             {t("cart.promoInvalid")}
                           </p>
                         )}
@@ -687,13 +687,13 @@ export function CartDrawer() {
                   <Link
                     href={`/product/${upsellProduct.id}`}
                     onClick={closeOverlay}
-                    className="block truncate font-display text-sm font-bold text-ink transition-colors hover:text-accent"
+                    className="block truncate font-display sb-body font-bold text-ink transition-colors hover:text-accent"
                   >
                     {upsellProduct.line
                       ? upsellProduct.line[lang]
                       : upsellProduct.name[lang]}
                   </Link>
-                  <p className="mt-0.5 truncate text-xs text-muted tabular-nums">
+                  <p className="mt-0.5 truncate sb-label text-muted tabular-nums">
                     {upsellProduct.variants[0]?.label[lang]
                       ? `${upsellProduct.variants[0].label[lang]} · `
                       : ""}

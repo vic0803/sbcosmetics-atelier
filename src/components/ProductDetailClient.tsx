@@ -564,7 +564,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                       />
                     </div>
 
-                    <span className="text-xs font-medium tracking-[0.16em] text-muted tabular-nums">
+                    <span className="sb-label font-medium tracking-[0.16em] text-muted tabular-nums">
                       {String(activeImage + 1).padStart(2, "0")} /{" "}
                       {String(galleryCount).padStart(2, "0")}
                     </span>
@@ -588,7 +588,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                     : undefined
                 }
               >
-                <p className="text-xs font-semibold tracking-[0.18em] text-accent uppercase">
+                <p className="sb-label font-semibold tracking-[0.18em] text-accent uppercase">
                   {lang === "uk" ? "Про засіб" : "About Formula"}
                 </p>
                 <p className="mt-2.5 sb-body text-ink-soft">
@@ -608,7 +608,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 </div>
 
                 {product.story && (
-                  <p className="mt-4 text-sm leading-relaxed text-muted">
+                  <p className="mt-4 text-(length:--sb-font-body) leading-relaxed text-muted">
                     {product.story[lang]}
                   </p>
                 )}
@@ -636,13 +636,13 @@ export function ProductDetailClient({ product }: { product: Product }) {
             </div>
 
             {/* 2. Purpose Subtitle */}
-            <p className="mt-2 text-base font-medium leading-snug text-ink-soft sm:text-lg">
+            <p className="mt-2 text-(length:--sb-font-lead) font-medium leading-snug text-ink-soft sm:text-lg">
               {product.productType[lang]}
             </p>
 
             {/* 3. Weight / Volume Line */}
             {variant && (
-              <p className="mt-3 text-xs font-semibold tracking-[0.14em] text-muted uppercase tabular-nums sm:text-sm">
+              <p className="mt-3 sb-label font-semibold tracking-[0.14em] text-muted uppercase tabular-nums">
                 {/(г|g)$/i.test(variant.label[lang].trim())
                   ? lang === "uk"
                     ? "Вага"
@@ -666,7 +666,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                         type="button"
                         onClick={() => setSelectedVariantIndex(idx)}
                         aria-pressed={active}
-                        className={`btn-tactile min-h-[44px] border px-4 py-2.5 text-xs font-medium tracking-[0.06em] transition-colors ${
+                        className={`btn-tactile min-h-[44px] border px-4 py-2.5 sb-label font-medium tracking-[0.06em] transition-colors ${
                           active
                             ? "border-ink bg-ink text-pearl hover:border-aqua hover:bg-aqua hover:text-ink"
                             : "border-line bg-surface text-ink hover:border-aqua hover:bg-aqua hover:text-ink"
@@ -695,7 +695,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   >
                     <Minus className="h-4 w-4" strokeWidth={1.75} />
                   </button>
-                  <span className="w-7 text-center text-base font-semibold text-ink tabular-nums">
+                  <span className="w-7 text-center sb-lead font-semibold text-ink tabular-nums">
                     {qty}
                   </span>
                   <button
@@ -737,14 +737,14 @@ export function ProductDetailClient({ product }: { product: Product }) {
 
             {/* 4. What It Does — Desktop Open List (on Mobile lives as first open accordion below) */}
             <div className="mt-8 hidden lg:block">
-              <p className="text-xs font-semibold tracking-[0.18em] text-accent uppercase">
+              <p className="sb-label font-semibold tracking-[0.18em] text-accent uppercase">
                 {lang === "uk" ? "Дія та переваги" : "Benefits & Action"}
               </p>
               <ul className="mt-4 grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
                 {product.benefits[lang].map((item) => (
                   <li
                     key={item}
-                    className="flex items-start gap-2.5 text-sm leading-snug text-ink"
+                    className="flex items-start gap-2.5 text-(length:--sb-font-body) leading-snug text-ink"
                   >
                     <Check
                       className="mt-0.5 h-4 w-4 shrink-0 text-accent"
@@ -758,10 +758,10 @@ export function ProductDetailClient({ product }: { product: Product }) {
 
             {/* 5. Key Specs (Desktop open; on Mobile lives in the collapsible accordion below) */}
             <div className="mt-9 hidden lg:block">
-              <p className="text-xs font-semibold tracking-[0.18em] text-accent uppercase">
+              <p className="sb-label font-semibold tracking-[0.18em] text-accent uppercase">
                 {lang === "uk" ? "Основні характеристики" : "Specifications"}
               </p>
-              <dl className="mt-3 divide-y divide-parchment-line/80 text-sm">
+              <dl className="mt-3 divide-y divide-parchment-line/80 sb-body">
                 {specs.map((row) => (
                   <div
                     key={row.label.en}
@@ -779,14 +779,14 @@ export function ProductDetailClient({ product }: { product: Product }) {
             {/* 6. Usage + Full Composition (Open on Desktop; crisp accordions on Mobile) */}
             <div className="mt-10 hidden space-y-9 lg:block">
               <div>
-                <p className="text-xs font-semibold tracking-[0.18em] text-accent uppercase">
+                <p className="sb-label font-semibold tracking-[0.18em] text-accent uppercase">
                   {t("pdp.usage")}
                 </p>
-                <ol className="mt-4 space-y-3 text-sm leading-relaxed text-ink-soft">
+                <ol className="mt-4 space-y-3 text-(length:--sb-font-body) leading-relaxed text-ink-soft">
                   {usageSteps[lang].map((step, idx) => (
                     <li key={step} className="flex items-start gap-3">
                       {usageSteps[lang].length > 1 && (
-                        <span className="mt-0.5 text-xs font-semibold tracking-[0.14em] text-accent tabular-nums">
+                        <span className="mt-0.5 sb-label font-semibold tracking-[0.14em] text-accent tabular-nums">
                           {String(idx + 1).padStart(2, "0")}
                         </span>
                       )}
@@ -797,7 +797,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
               </div>
 
               <div>
-                <p className="text-xs font-semibold tracking-[0.18em] text-accent uppercase">
+                <p className="sb-label font-semibold tracking-[0.18em] text-accent uppercase">
                   {t("pdp.inci")}
                 </p>
                 <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 font-mono sb-label text-muted">
@@ -819,14 +819,14 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   title: lang === "uk" ? "Дія та переваги" : "Benefits & Action",
                   content: (
                     <div className="space-y-4">
-                      <p className="text-sm leading-relaxed text-ink-soft">
+                      <p className="text-(length:--sb-font-body) leading-relaxed text-ink-soft">
                         {product.shortTagline[lang]}
                       </p>
                       <ul className="space-y-2.5">
                         {product.benefits[lang].map((item) => (
                           <li
                             key={item}
-                            className="flex items-start gap-2.5 text-sm leading-snug text-ink"
+                            className="flex items-start gap-2.5 text-(length:--sb-font-body) leading-snug text-ink"
                           >
                             <Check
                               className="mt-0.5 h-4 w-4 shrink-0 text-accent"
@@ -848,7 +848,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                         ))}
                       </div>
                       {product.story && (
-                        <p className="text-sm leading-relaxed text-muted">
+                        <p className="text-(length:--sb-font-body) leading-relaxed text-muted">
                           {product.story[lang]}
                         </p>
                       )}
@@ -859,7 +859,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   key: "usage",
                   title: lang === "uk" ? "Спосіб застосування" : "How to Use",
                   content: (
-                    <ol className="space-y-3 text-sm leading-relaxed text-ink-soft">
+                    <ol className="space-y-3 text-(length:--sb-font-body) leading-relaxed text-ink-soft">
                       {usageSteps[lang].map((step, idx) => (
                         <li key={step} className="flex items-start gap-3">
                           {usageSteps[lang].length > 1 && (
@@ -880,7 +880,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                       ? "Основні характеристики"
                       : "Specifications",
                   content: (
-                    <dl className="divide-y divide-parchment-line/70 text-sm">
+                    <dl className="divide-y divide-parchment-line/70 sb-body">
                       {specs.map((row) => (
                         <div
                           key={row.label.en}
@@ -953,7 +953,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
       {/* DARK ARCHITECTURAL BAND: Active Ingredients */}
       <section data-theme="dark" className="mt-8 bg-ink sb-section-standard text-pearl lg:mt-20">
         <div className="sb-container">
-          <p className="inline-flex items-center gap-2.5 text-xs font-semibold tracking-[0.18em] text-aqua uppercase">
+          <p className="inline-flex items-center gap-2.5 sb-label font-semibold tracking-[0.18em] text-aqua uppercase">
             <span className="h-[1.5px] w-6 bg-aqua" />
             <span>{lang === "uk" ? "Формула" : "Formula"}</span>
           </p>
@@ -972,17 +972,17 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 className="flex flex-col border-l border-pearl/20 pl-5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold tracking-[0.16em] text-aqua uppercase">
+                  <span className="sb-label font-semibold tracking-[0.16em] text-aqua uppercase">
                     {act.role[lang]}
                   </span>
-                  <span className="text-xs font-medium tracking-[0.14em] text-[var(--sb-text-muted)] tabular-nums">
+                  <span className="sb-label font-medium tracking-[0.14em] text-[var(--sb-text-muted)] tabular-nums">
                     {String(idx + 1).padStart(2, "0")}
                   </span>
                 </div>
                 <h3 className="mt-2 font-display text-lg leading-snug font-bold text-pearl sm:text-xl">
                   {act.name[lang]}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-pearl/75">
+                <p className="mt-2 text-(length:--sb-font-body) leading-relaxed text-pearl/75">
                   {act.note[lang]}
                 </p>
               </div>
@@ -1076,7 +1076,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 >
                   <Minus className="h-3.5 w-3.5" strokeWidth={1.75} />
                 </button>
-                <span className="w-6 text-center text-sm font-semibold text-ink tabular-nums">
+                <span className="w-6 text-center sb-body font-semibold text-ink tabular-nums">
                   {qty}
                 </span>
                 <button

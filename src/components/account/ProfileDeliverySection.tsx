@@ -319,15 +319,15 @@ export function ProfileDeliverySection({
   return (
     <div className="border-t border-parchment-line pt-6">
       <div className="mb-1 flex items-center justify-between gap-4">
-        <h2 className="text-sm font-semibold tracking-[0.08em] text-ink uppercase">
+        <h2 className="sb-body font-semibold tracking-[0.08em] text-ink uppercase">
           {lang === "uk" ? "Доставка" : "Delivery"}
         </h2>
-        <span className="flex items-center gap-1.5 text-xs text-muted">
+        <span className="flex items-center gap-1.5 sb-label text-muted">
           <MapPin className="h-3.5 w-3.5 text-accent" strokeWidth={1.7} />
           {lang === "uk" ? "Нова Пошта" : "Nova Poshta"}
         </span>
       </div>
-      <p className="mb-4 text-sm text-muted">
+      <p className="mb-4 sb-body text-muted">
         {lang === "uk"
           ? "Збережіть зручні адреси для кожного способу та позначте основний для швидкого оформлення замовлень."
           : "Save addresses for each delivery method and select your default for faster checkout."}
@@ -404,7 +404,7 @@ export function ProfileDeliverySection({
                         {savedDetails}
                       </p>
                     ) : (
-                      <p className="mt-0.5 text-sm text-muted">
+                      <p className="mt-0.5 sb-body text-muted">
                         {lang === "uk"
                           ? `${method.hintUk} · не вказано`
                           : `${method.hintEn} · not set`}
@@ -417,7 +417,7 @@ export function ProfileDeliverySection({
                   <button
                     type="button"
                     onClick={() => startEdit(method.type)}
-                    className="inline-flex shrink-0 items-center gap-1.5 py-0.5 text-sm font-semibold text-ink transition-colors hover:text-accent"
+                    className="inline-flex shrink-0 items-center gap-1.5 py-0.5 sb-body font-semibold text-ink transition-colors hover:text-accent"
                   >
                     {saved ? (
                       <>
@@ -443,7 +443,7 @@ export function ProfileDeliverySection({
                   <div>
                     <label
                       htmlFor={`prof-city-${method.type}`}
-                      className="mb-1.5 block text-xs font-semibold tracking-[0.1em] text-ink-soft uppercase"
+                      className="mb-1.5 block sb-label font-semibold tracking-[0.1em] text-ink-soft uppercase"
                     >
                       {lang === "uk" ? "Місто (Нова Пошта)" : "City (Nova Poshta)"}
                     </label>
@@ -485,7 +485,7 @@ export function ProfileDeliverySection({
                             setStreetRef(null);
                             setErrorMsg("");
                           }}
-                          className={`border px-2.5 py-1 text-xs font-medium transition-colors ${
+                          className={`border px-2.5 py-1 sb-label font-medium transition-colors ${
                             cityName === qc.name
                               ? "border-ink bg-ink text-pearl"
                               : "border-line bg-surface text-muted hover:border-ink hover:text-ink"
@@ -502,7 +502,7 @@ export function ProfileDeliverySection({
                       <div>
                         <label
                           htmlFor={`prof-street-${method.type}`}
-                          className="mb-1.5 block text-xs font-semibold tracking-[0.1em] text-ink-soft uppercase"
+                          className="mb-1.5 block sb-label font-semibold tracking-[0.1em] text-ink-soft uppercase"
                         >
                           {lang === "uk"
                             ? "Вулиця (Нова Пошта)"
@@ -551,7 +551,7 @@ export function ProfileDeliverySection({
                             setErrorMsg("");
                           }}
                           placeholder={lang === "uk" ? "Будинок *" : "Building *"}
-                          className="w-full rounded-none border border-line bg-surface px-3.5 py-2.5 text-sm text-ink focus:border-ink focus:outline-none"
+                          className="w-full rounded-none border border-line bg-surface px-3.5 py-2.5 sb-body text-ink focus:border-ink focus:outline-none"
                         />
                         <input
                           type="text"
@@ -561,7 +561,7 @@ export function ProfileDeliverySection({
                             setErrorMsg("");
                           }}
                           placeholder={lang === "uk" ? "Квартира" : "Apartment"}
-                          className="w-full rounded-none border border-line bg-surface px-3.5 py-2.5 text-sm text-ink focus:border-ink focus:outline-none"
+                          className="w-full rounded-none border border-line bg-surface px-3.5 py-2.5 sb-body text-ink focus:border-ink focus:outline-none"
                         />
                       </div>
                     </div>
@@ -569,7 +569,7 @@ export function ProfileDeliverySection({
                     <div>
                       <label
                         htmlFor={`prof-target-${method.type}`}
-                        className="mb-1.5 block text-xs font-semibold tracking-[0.1em] text-ink-soft uppercase"
+                        className="mb-1.5 block sb-label font-semibold tracking-[0.1em] text-ink-soft uppercase"
                       >
                         {method.type === "locker"
                           ? lang === "uk"
@@ -627,7 +627,7 @@ export function ProfileDeliverySection({
                           type="button"
                           disabled={!cityRef}
                           onClick={() => setMapModalOpen(true)}
-                          className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-none border border-ink px-4 py-2.5 text-xs font-semibold tracking-[0.1em] text-ink uppercase transition-colors hover:bg-ink hover:text-pearl disabled:cursor-not-allowed disabled:opacity-45"
+                          className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-none border border-ink px-4 py-2.5 sb-label font-semibold tracking-[0.1em] text-ink uppercase transition-colors hover:bg-ink hover:text-pearl disabled:cursor-not-allowed disabled:opacity-45"
                         >
                           <MapIcon className="h-4 w-4" strokeWidth={1.7} />
                           <span>
@@ -639,7 +639,7 @@ export function ProfileDeliverySection({
                   )}
 
                   {/* Make default checkbox */}
-                  <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm text-ink">
+                  <label className="inline-flex cursor-pointer items-center gap-2.5 sb-body text-ink">
                     <input
                       type="checkbox"
                       checked={makeDefault}
@@ -654,7 +654,7 @@ export function ProfileDeliverySection({
                   </label>
 
                   {errorMsg && (
-                    <p className="text-sm font-medium text-red-700">{errorMsg}</p>
+                    <p className="sb-body font-medium text-red-700">{errorMsg}</p>
                   )}
 
                   <div className="flex flex-wrap items-center gap-3 pt-1">

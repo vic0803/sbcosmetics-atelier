@@ -524,7 +524,7 @@ export function AccountPageClient({
   );
 
   const previewSwitcher = (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-parchment-line pb-3 text-xs">
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-parchment-line pb-3 sb-label">
       <span className="font-semibold tracking-[0.08em] text-muted uppercase">
         {lang === "uk" ? "Стан:" : "State:"}
       </span>
@@ -695,7 +695,7 @@ export function AccountPageClient({
               {/* SECTION A: ПОТОЧНЕ ЗАМОВЛЕННЯ (Active / In-Transit) */}
               {activeOrders.length > 0 && (
                 <div className="space-y-4">
-                  <p className="text-xs font-semibold tracking-[0.14em] text-accent uppercase">
+                  <p className="sb-label font-semibold tracking-[0.14em] text-accent uppercase">
                     {activeOrders.length > 1
                       ? lang === "uk"
                         ? "Поточні замовлення"
@@ -724,15 +724,15 @@ export function AccountPageClient({
                         {/* Header row: status, number, date, total */}
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                           <div>
-                            <span className={`text-sm font-semibold ${statusMeta.cls}`}>
+                            <span className={`sb-body font-semibold ${statusMeta.cls}`}>
                               {statusMeta.label}
                             </span>
                             <span className="mx-2 text-line-strong">·</span>
-                            <span className="text-sm text-muted tabular-nums">
+                            <span className="sb-body text-muted tabular-nums">
                               № {order.id} ({order.date})
                             </span>
                           </div>
-                          <span className="text-base font-semibold text-ink tabular-nums">
+                          <span className="sb-lead font-semibold text-ink tabular-nums">
                             <Price value={order.total} lang={lang} />
                           </span>
                         </div>
@@ -751,7 +751,7 @@ export function AccountPageClient({
                                     }`}
                                   />
                                   <p
-                                    className={`text-xs leading-tight ${
+                                    className={`text-(length:--sb-font-label) leading-tight ${
                                       current
                                         ? "font-semibold text-accent"
                                         : done
@@ -769,7 +769,7 @@ export function AccountPageClient({
 
                         {/* Tracking number + branch */}
                         <div className="flex flex-wrap items-center justify-between gap-3 border-y border-parchment-line py-3">
-                          <div className="flex items-start gap-2 text-sm text-ink">
+                          <div className="flex items-start gap-2 sb-body text-ink">
                             <Truck
                               className="mt-0.5 h-4 w-4 shrink-0 text-accent"
                               strokeWidth={1.7}
@@ -784,7 +784,7 @@ export function AccountPageClient({
                               onClick={() =>
                                 handleCopyTtn(order.id, order.trackingNumber)
                               }
-                              className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent transition-colors hover:text-ink tabular-nums"
+                              className="inline-flex items-center gap-1.5 sb-body font-semibold text-accent transition-colors hover:text-ink tabular-nums"
                             >
                               <span>ТТН {order.trackingNumber}</span>
                               {copiedTtn === order.id ? (
@@ -794,7 +794,7 @@ export function AccountPageClient({
                               )}
                             </button>
                           ) : (
-                            <span className="text-xs text-muted">
+                            <span className="sb-label text-muted">
                               {lang === "uk"
                                 ? "ТТН формується…"
                                 : "Tracking pending…"}
@@ -831,13 +831,13 @@ export function AccountPageClient({
                                   >
                                     {product.line ? product.line[lang] : product.name[lang]}
                                   </Link>
-                                  <p className="mt-0.5 truncate text-sm text-muted">
+                                  <p className="mt-0.5 truncate sb-body text-muted">
                                     {product.variants[0]?.label[lang] ??
                                       product.productType[lang]}{" "}
                                     · {qty} {t("cart.perUnit")}
                                   </p>
                                 </div>
-                                <span className="shrink-0 text-sm font-semibold text-ink tabular-nums">
+                                <span className="shrink-0 sb-body font-semibold text-ink tabular-nums">
                                   <Price value={unitPrice * qty} lang={lang} />
                                 </span>
                               </li>
@@ -853,7 +853,7 @@ export function AccountPageClient({
               {/* SECTION B: ІСТОРІЯ ЗАМОВЛЕНЬ (Delivered / Completed) */}
               {pastOrders.length > 0 && (
                 <div className="space-y-3">
-                  <p className="text-xs font-semibold tracking-[0.14em] text-muted uppercase">
+                  <p className="sb-label font-semibold tracking-[0.14em] text-muted uppercase">
                     {lang === "uk" ? "Історія замовлень" : "Order History"}
                   </p>
 
@@ -887,10 +887,10 @@ export function AccountPageClient({
 
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                                <span className="text-sm font-semibold text-sage">
+                                <span className="sb-body font-semibold text-sage">
                                   {lang === "uk" ? "Доставлено" : "Delivered"}
                                 </span>
-                                <span className="text-sm text-muted tabular-nums">
+                                <span className="sb-body text-muted tabular-nums">
                                   {order.date}
                                 </span>
                               </div>
@@ -943,13 +943,13 @@ export function AccountPageClient({
                                             ? product.line[lang]
                                             : product.name[lang]}
                                         </Link>
-                                        <p className="mt-0.5 truncate text-sm text-muted">
+                                        <p className="mt-0.5 truncate sb-body text-muted">
                                           {product.variants[0]?.label[lang] ??
                                             product.productType[lang]}{" "}
                                           · {qty} {t("cart.perUnit")}
                                         </p>
                                       </div>
-                                      <span className="shrink-0 text-sm font-semibold text-ink tabular-nums">
+                                      <span className="shrink-0 sb-body font-semibold text-ink tabular-nums">
                                         <Price value={unitPrice * qty} lang={lang} />
                                       </span>
                                     </li>
@@ -963,7 +963,7 @@ export function AccountPageClient({
                                 <button
                                   type="button"
                                   onClick={() => toggleDeliveryDetails(order.id)}
-                                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted transition-colors hover:text-ink"
+                                  className="inline-flex items-center gap-1.5 sb-body font-semibold text-muted transition-colors hover:text-ink"
                                 >
                                   <span>
                                     {lang === "uk" ? "Деталі доставки" : "Delivery details"}
@@ -987,7 +987,7 @@ export function AccountPageClient({
                                       );
                                       openOverlay("cart");
                                     }}
-                                    className="btn-tactile inline-flex items-center gap-2 bg-ink px-4 py-2.5 text-xs font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
+                                    className="btn-tactile inline-flex items-center gap-2 bg-ink px-4 py-2.5 sb-label font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
                                   >
                                     <RotateCcw className="h-3.5 w-3.5" />
                                     <span>
@@ -998,7 +998,7 @@ export function AccountPageClient({
                               </div>
 
                               {isDeliveryOpen && (
-                                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-parchment-line pt-3 text-sm">
+                                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-parchment-line pt-3 sb-body">
                                   <p className="text-ink">
                                     {order.city}, {order.branch}
                                   </p>
@@ -1011,7 +1011,7 @@ export function AccountPageClient({
                                           order.trackingNumber
                                         )
                                       }
-                                      className="inline-flex items-center gap-1.5 text-sm font-medium text-accent transition-colors hover:text-ink tabular-nums"
+                                      className="inline-flex items-center gap-1.5 sb-body font-medium text-accent transition-colors hover:text-ink tabular-nums"
                                     >
                                       <span>ТТН {order.trackingNumber}</span>
                                       {copiedTtn === order.id ? (
@@ -1021,7 +1021,7 @@ export function AccountPageClient({
                                       )}
                                     </button>
                                   ) : (
-                                    <span className="text-xs text-muted">
+                                    <span className="sb-label text-muted">
                                       {lang === "uk"
                                         ? "ТТН очікується"
                                         : "Tracking pending"}
@@ -1100,7 +1100,7 @@ export function AccountPageClient({
                         >
                           {p.line ? p.line[lang] : p.name[lang]}
                         </Link>
-                        {volume && <p className="mt-0.5 text-sm text-muted">{volume}</p>}
+                        {volume && <p className="mt-0.5 sb-body text-muted">{volume}</p>}
                         <p className="mt-1.5 sb-body-secondary font-semibold text-ink tabular-nums">
                           <Price value={p.price} lang={lang} />
                         </p>
@@ -1109,7 +1109,7 @@ export function AccountPageClient({
                       <button
                         type="button"
                         onClick={() => addProductToCart(p.id, 1, 0)}
-                        className="btn-tactile mt-3 inline-flex w-fit items-center bg-ink px-4 py-2.5 text-xs font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
+                        className="btn-tactile mt-3 inline-flex w-fit items-center bg-ink px-4 py-2.5 sb-label font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
                       >
                         {lang === "uk" ? "До кошика" : "Add to Bag"}
                       </button>
@@ -1157,7 +1157,7 @@ export function AccountPageClient({
               <ul className="divide-y divide-parchment-line border-y border-parchment-line">
                 {savedRecommendation.steps.map((s, index) => (
                   <li key={s.product.id} className="flex items-center gap-3.5 py-4">
-                    <span className="w-6 text-sm font-semibold text-accent tabular-nums">
+                    <span className="w-6 sb-body font-semibold text-accent tabular-nums">
                       0{index + 1}
                     </span>
                     <img
@@ -1168,13 +1168,13 @@ export function AccountPageClient({
                       className="h-14 w-11 shrink-0 rounded-none object-cover bg-paper"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold tracking-[0.1em] text-muted uppercase">
+                      <p className="sb-label font-semibold tracking-[0.1em] text-muted uppercase">
                         {s.slot[lang]}
                       </p>
                       <Link
                         href={`/product/${s.product.id}`}
                         onClick={handleNavigateAway}
-                        className="mt-0.5 block truncate font-display text-base font-semibold text-ink hover:text-accent"
+                        className="mt-0.5 block truncate font-display sb-lead font-semibold text-ink hover:text-accent"
                       >
                         {s.product.line ? s.product.line[lang] : s.product.name[lang]}
                       </Link>
@@ -1241,7 +1241,7 @@ export function AccountPageClient({
           >
             <label
               htmlFor="cert-code"
-              className="block text-xs font-semibold tracking-[0.1em] text-ink-soft uppercase"
+              className="block sb-label font-semibold tracking-[0.1em] text-ink-soft uppercase"
             >
               {lang === "uk" ? "Активувати сертифікат" : "Redeem Certificate Code"}
             </label>
@@ -1256,7 +1256,7 @@ export function AccountPageClient({
                     ? "Введіть код (наприклад, ATELIER-1000)"
                     : "Enter code (e.g. ATELIER-1000)"
                 }
-                className="flex-1 rounded-none border border-line bg-surface px-4 py-3 text-base text-ink uppercase placeholder:normal-case placeholder:text-muted/60 focus:border-ink focus:outline-none"
+                className="flex-1 rounded-none border border-line bg-surface px-4 py-3 sb-lead text-ink uppercase placeholder:normal-case placeholder:text-muted/60 focus:border-ink focus:outline-none"
               />
               <button
                 type="submit"
@@ -1287,14 +1287,14 @@ export function AccountPageClient({
                         {lang === "uk" ? cert.titleUk : cert.titleEn}
                       </p>
                     </div>
-                    <span className="border border-accent/40 px-2.5 py-1 text-xs font-semibold tracking-[0.1em] text-accent uppercase">
+                    <span className="border border-accent/40 px-2.5 py-1 sb-label font-semibold tracking-[0.1em] text-accent uppercase">
                       {lang === "uk" ? "Активний" : "Active"}
                     </span>
                   </div>
 
                   <div className="mt-7 flex items-end justify-between border-t border-pearl/15 pt-4">
                     <div>
-                      <p className="text-xs tracking-[0.1em] text-pearl/60 uppercase">
+                      <p className="sb-label tracking-[0.1em] text-pearl/60 uppercase">
                         {lang === "uk" ? "Код" : "Code"}
                       </p>
                       <p className="mt-0.5 sb-body-secondary font-semibold tracking-[0.1em] text-pearl tabular-nums">
@@ -1305,7 +1305,7 @@ export function AccountPageClient({
                       <p className="text-2xl font-semibold text-accent tabular-nums">
                         <Price value={cert.amount} lang={lang} />
                       </p>
-                      <p className="text-xs text-pearl/65 tabular-nums">
+                      <p className="sb-label text-pearl/65 tabular-nums">
                         {lang === "uk" ? "Діє до" : "Valid until"} {cert.validUntil}
                       </p>
                     </div>
@@ -1327,14 +1327,14 @@ export function AccountPageClient({
           {/* Block 1: Контакти */}
           <div className="border-t border-parchment-line pt-6">
             <div className="mb-4 flex items-center justify-between gap-4">
-              <h2 className="text-sm font-semibold tracking-[0.08em] text-ink uppercase">
+              <h2 className="sb-body font-semibold tracking-[0.08em] text-ink uppercase">
                 {lang === "uk" ? "Контакти" : "Contacts"}
               </h2>
               {!editingContacts && (
                 <button
                   type="button"
                   onClick={() => setEditingContacts(true)}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink transition-colors hover:text-accent"
+                  className="inline-flex items-center gap-1.5 sb-body font-semibold text-ink transition-colors hover:text-accent"
                 >
                   <Pencil className="h-3.5 w-3.5" strokeWidth={1.7} />
                   <span>{lang === "uk" ? "Редагувати" : "Edit"}</span>
@@ -1345,35 +1345,35 @@ export function AccountPageClient({
             {!editingContacts ? (
               <div className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
                 <div>
-                  <p className="text-sm text-muted">E-mail</p>
-                  <p className="mt-0.5 text-base font-medium text-ink">{user.email}</p>
+                  <p className="sb-body text-muted">E-mail</p>
+                  <p className="mt-0.5 sb-lead font-medium text-ink">{user.email}</p>
                 </div>
                 {(user.firstName?.trim() || user.name.trim()) && (
                   <div>
-                    <p className="text-sm text-muted">
+                    <p className="sb-body text-muted">
                       {lang === "uk" ? "Ім'я та прізвище" : "First & Last Name"}
                     </p>
-                    <p className="mt-0.5 text-base font-medium text-ink">
+                    <p className="mt-0.5 sb-lead font-medium text-ink">
                       {[user.firstName, user.lastName].filter(Boolean).join(" ") || user.name}
                     </p>
                   </div>
                 )}
                 {user.phone.trim() && (
                   <div>
-                    <p className="text-sm text-muted">
+                    <p className="sb-body text-muted">
                       {lang === "uk" ? "Телефон" : "Phone"}
                     </p>
-                    <p className="mt-0.5 text-base font-medium text-ink tabular-nums">
+                    <p className="mt-0.5 sb-lead font-medium text-ink tabular-nums">
                       {formatUaPhoneDisplay(user.phone)}
                     </p>
                   </div>
                 )}
                 {user.birthday && (
                   <div>
-                    <p className="text-sm text-muted">
+                    <p className="sb-body text-muted">
                       {lang === "uk" ? "День народження" : "Birthday"}
                     </p>
-                    <p className="mt-0.5 text-base font-medium text-ink tabular-nums">
+                    <p className="mt-0.5 sb-lead font-medium text-ink tabular-nums">
                       {user.birthday}
                     </p>
                   </div>
@@ -1385,7 +1385,7 @@ export function AccountPageClient({
                   <div className="sm:col-span-2">
                     <label
                       htmlFor="prof-email"
-                      className="mb-1.5 block text-xs font-semibold tracking-[0.1em] text-ink-soft uppercase"
+                      className="mb-1.5 block sb-label font-semibold tracking-[0.1em] text-ink-soft uppercase"
                     >
                       E-mail{" "}
                       <span className="font-normal normal-case tracking-normal text-muted">
@@ -1398,13 +1398,13 @@ export function AccountPageClient({
                       value={user.email}
                       readOnly
                       disabled
-                      className="w-full cursor-not-allowed rounded-none border border-line bg-parchment px-4 py-3 text-base text-muted"
+                      className="w-full cursor-not-allowed rounded-none border border-line bg-parchment px-4 py-3 sb-lead text-muted"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="prof-first-name"
-                      className="mb-1.5 block text-xs font-semibold tracking-[0.1em] text-ink-soft uppercase"
+                      className="mb-1.5 block sb-label font-semibold tracking-[0.1em] text-ink-soft uppercase"
                     >
                       {lang === "uk" ? "Ім'я" : "First Name"}
                     </label>
@@ -1414,13 +1414,13 @@ export function AccountPageClient({
                       value={firstNameEdit}
                       onChange={(e) => setFirstNameEdit(e.target.value)}
                       placeholder={lang === "uk" ? "Олена" : "Olena"}
-                      className="w-full rounded-none border border-line bg-surface px-4 py-3 text-base text-ink focus:border-ink focus:outline-none"
+                      className="w-full rounded-none border border-line bg-surface px-4 py-3 sb-lead text-ink focus:border-ink focus:outline-none"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="prof-last-name"
-                      className="mb-1.5 block text-xs font-semibold tracking-[0.1em] text-ink-soft uppercase"
+                      className="mb-1.5 block sb-label font-semibold tracking-[0.1em] text-ink-soft uppercase"
                     >
                       {lang === "uk" ? "Прізвище" : "Last Name"}
                     </label>
@@ -1430,13 +1430,13 @@ export function AccountPageClient({
                       value={lastNameEdit}
                       onChange={(e) => setLastNameEdit(e.target.value)}
                       placeholder={lang === "uk" ? "Коваленко" : "Kovalenko"}
-                      className="w-full rounded-none border border-line bg-surface px-4 py-3 text-base text-ink focus:border-ink focus:outline-none"
+                      className="w-full rounded-none border border-line bg-surface px-4 py-3 sb-lead text-ink focus:border-ink focus:outline-none"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="prof-phone"
-                      className="mb-1.5 block text-xs font-semibold tracking-[0.1em] text-ink-soft uppercase"
+                      className="mb-1.5 block sb-label font-semibold tracking-[0.1em] text-ink-soft uppercase"
                     >
                       {lang === "uk" ? "Телефон" : "Phone"}
                     </label>
@@ -1450,7 +1450,7 @@ export function AccountPageClient({
                   <div>
                     <label
                       htmlFor="prof-birthday"
-                      className="mb-1.5 block text-xs font-semibold tracking-[0.1em] text-ink-soft uppercase"
+                      className="mb-1.5 block sb-label font-semibold tracking-[0.1em] text-ink-soft uppercase"
                     >
                       {lang === "uk" ? "День народження" : "Birthday"}{" "}
                       <span className="font-normal normal-case tracking-normal text-muted">
@@ -1462,18 +1462,18 @@ export function AccountPageClient({
                       type="date"
                       value={birthdayEdit}
                       onChange={(e) => setBirthdayEdit(e.target.value)}
-                      className="w-full rounded-none border border-line bg-surface px-4 py-3 text-base text-ink focus:border-ink focus:outline-none"
+                      className="w-full rounded-none border border-line bg-surface px-4 py-3 sb-lead text-ink focus:border-ink focus:outline-none"
                     />
                   </div>
                   <div>
-                    <p className="mb-1.5 text-xs font-semibold tracking-[0.1em] text-ink-soft uppercase">
+                    <p className="mb-1.5 sb-label font-semibold tracking-[0.1em] text-ink-soft uppercase">
                       {lang === "uk" ? "Мова спілкування" : "Language"}
                     </p>
                     <div className="grid grid-cols-2 border border-line bg-surface">
                       <button
                         type="button"
                         onClick={() => setLang("uk")}
-                        className={`py-3 text-sm font-semibold uppercase ${
+                        className={`py-3 sb-body font-semibold uppercase ${
                           lang === "uk" ? "bg-ink text-pearl" : "text-muted hover:text-ink"
                         }`}
                       >
@@ -1482,7 +1482,7 @@ export function AccountPageClient({
                       <button
                         type="button"
                         onClick={() => setLang("en")}
-                        className={`py-3 text-sm font-semibold uppercase ${
+                        className={`py-3 sb-body font-semibold uppercase ${
                           lang === "en" ? "bg-ink text-pearl" : "text-muted hover:text-ink"
                         }`}
                       >
@@ -1535,7 +1535,7 @@ export function AccountPageClient({
             <h1 className="sb-subsection-title font-semibold text-ink">
               {displayName}
             </h1>
-            <p className="mt-1 text-sm text-muted">{user.email}</p>
+            <p className="mt-1 sb-body text-muted">{user.email}</p>
           </div>
         )}
 
@@ -1561,13 +1561,13 @@ export function AccountPageClient({
               </div>
               <div className="min-w-0 flex-1">
                 <p
-                  className={`text-sm font-semibold ${
+                  className={`sb-body font-semibold ${
                     getOrderStatusMeta(latestOrder.status, lang).cls
                   }`}
                 >
                   {getOrderStatusMeta(latestOrder.status, lang).label}
                 </p>
-                <p className="mt-0.5 text-sm text-muted tabular-nums">{latestOrder.date}</p>
+                <p className="mt-0.5 sb-body text-muted tabular-nums">{latestOrder.date}</p>
                 <p className="mt-1 sb-body-secondary font-semibold text-ink tabular-nums">
                   <Price value={latestOrder.total} lang={lang} />
                 </p>
@@ -1582,7 +1582,7 @@ export function AccountPageClient({
             >
               <span className="flex items-center gap-3.5">
                 <Package className="h-5 w-5 text-ink-soft" strokeWidth={1.6} />
-                <span className="text-base font-medium text-ink">{t("account.tabOrders")}</span>
+                <span className="sb-lead font-medium text-ink">{t("account.tabOrders")}</span>
               </span>
               <ChevronRight className="h-5 w-5 text-muted" strokeWidth={1.6} />
             </button>
@@ -1608,8 +1608,8 @@ export function AccountPageClient({
                 ))}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-base font-semibold text-ink">{t("account.tabWishlist")}</p>
-                <p className="mt-0.5 truncate text-sm text-muted">
+                <p className="sb-lead font-semibold text-ink">{t("account.tabWishlist")}</p>
+                <p className="mt-0.5 truncate sb-body text-muted">
                   {wishlistedProducts.length === 1
                     ? wishlistedProducts[0].line?.[lang] ?? wishlistedProducts[0].name[lang]
                     : lang === "uk"
@@ -1627,7 +1627,7 @@ export function AccountPageClient({
             >
               <span className="flex items-center gap-3.5">
                 <Heart className="h-5 w-5 text-ink-soft" strokeWidth={1.6} />
-                <span className="text-base font-medium text-ink">
+                <span className="sb-lead font-medium text-ink">
                   {t("account.tabWishlist")}
                 </span>
               </span>
@@ -1645,11 +1645,11 @@ export function AccountPageClient({
             >
               <span className="flex items-center gap-3.5">
                 <item.icon className="h-5 w-5 text-ink-soft" strokeWidth={1.6} />
-                <span className="text-base font-medium text-ink">{item.label}</span>
+                <span className="sb-lead font-medium text-ink">{item.label}</span>
               </span>
               <span className="flex items-center gap-2.5">
                 {typeof item.count === "number" && item.count > 0 && (
-                  <span className="text-sm font-semibold text-accent tabular-nums">
+                  <span className="sb-body font-semibold text-accent tabular-nums">
                     {item.count}
                   </span>
                 )}
@@ -1696,8 +1696,8 @@ export function AccountPageClient({
         <aside className="hidden border-r border-parchment-line pr-5 lg:block">
           {!embedded && (
             <div className="pb-6">
-              <p className="text-base font-semibold text-ink">{displayName}</p>
-              <p className="mt-0.5 truncate text-sm text-muted">{user.email}</p>
+              <p className="sb-lead font-semibold text-ink">{displayName}</p>
+              <p className="mt-0.5 truncate sb-body text-muted">{user.email}</p>
             </div>
           )}
 
@@ -1726,7 +1726,7 @@ export function AccountPageClient({
                   </span>
                   {typeof item.count === "number" && item.count > 0 && (
                     <span
-                      className={`text-sm tabular-nums ${
+                      className={`sb-body tabular-nums ${
                         active ? "font-semibold text-accent" : "text-muted"
                       }`}
                     >
@@ -1749,7 +1749,7 @@ export function AccountPageClient({
               <button
                 type="button"
                 onClick={handleLogout}
-                className="inline-flex items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-ink"
+                className="inline-flex items-center gap-2 sb-body font-medium text-muted transition-colors hover:text-ink"
               >
                 <LogOut className="h-4 w-4" strokeWidth={1.6} />
                 <span>{t("auth.logout")}</span>

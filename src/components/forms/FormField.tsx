@@ -60,7 +60,7 @@ export function FormField({
         <p
           id={errorId}
           role="alert"
-          className="mt-1.5 text-sm font-medium text-danger"
+          className="mt-1.5 sb-body font-medium text-danger"
         >
           {error}
         </p>

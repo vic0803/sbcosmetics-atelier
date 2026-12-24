@@ -40,3 +40,15 @@ test("globals.css: btn-tactile radius is token-driven and layered (no unlayered 
     assert.match(spacing, new RegExp(`--sb-radius-${role}:`));
   }
 });
+
+test("UI primitives merge caller className via cn() instead of raw .join(' ')", () => {
+  for (const file of [
+    "src/components/ui/Button.tsx",
+    "src/components/ui/IconButton.tsx",
+    "src/components/ui/Badge.tsx",
+  ]) {
+    const src = readFileSync(file, "utf8");
+    assert.match(src, /from ["']@\/lib\/cn["']/, `${file} must import cn`);
+    assert.doesNotMatch(src, /\.filter\(Boolean\)\s*\.join\(["'] ["']\)/, `${file} must not raw-join className`);
+  }
+});

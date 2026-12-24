@@ -503,7 +503,7 @@ export function NovaPoshtaMapModal({
                   ? "Відділення Нової Пошти"
                   : "Nova Poshta Branches"}
             </h3>
-            <p className="text-xs text-muted">
+            <p className="sb-label text-muted">
               {cityName} · {items.length}{" "}
               {lang === "uk" ? "знайдено" : "found"}
             </p>
@@ -534,7 +534,7 @@ export function NovaPoshtaMapModal({
                   ? "Введіть вулицю або номер…"
                   : "Search street or number…"
               }
-              className="w-full rounded-none border border-parchment-line bg-parchment py-2.5 pl-9 pr-8 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
+              className="w-full rounded-none border border-parchment-line bg-parchment py-2.5 pl-9 pr-8 sb-body text-ink placeholder:text-muted focus:border-ink focus:outline-none"
             />
             {query && (
               <button
@@ -550,7 +550,7 @@ export function NovaPoshtaMapModal({
             <button
               type="button"
               onClick={() => setMobileTab("map")}
-              className={`flex items-center justify-center gap-1.5 py-2 text-xs font-semibold tracking-[0.08em] uppercase ${
+              className={`flex items-center justify-center gap-1.5 py-2 sb-label font-semibold tracking-[0.08em] uppercase ${
                 mobileTab === "map"
                   ? "bg-ink text-pearl"
                   : "bg-surface text-muted"
@@ -562,7 +562,7 @@ export function NovaPoshtaMapModal({
             <button
               type="button"
               onClick={() => setMobileTab("list")}
-              className={`flex items-center justify-center gap-1.5 py-2 text-xs font-semibold tracking-[0.08em] uppercase ${
+              className={`flex items-center justify-center gap-1.5 py-2 sb-label font-semibold tracking-[0.08em] uppercase ${
                 mobileTab === "list"
                   ? "bg-ink text-pearl"
                   : "bg-surface text-muted"
@@ -598,7 +598,7 @@ export function NovaPoshtaMapModal({
                       ? "Введіть вулицю або номер…"
                       : "Search street or number…"
                   }
-                  className="w-full rounded-none border border-parchment-line bg-parchment py-2.5 pl-9 pr-8 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
+                  className="w-full rounded-none border border-parchment-line bg-parchment py-2.5 pl-9 pr-8 sb-body text-ink placeholder:text-muted focus:border-ink focus:outline-none"
                 />
                 {query && (
                   <button
@@ -614,11 +614,11 @@ export function NovaPoshtaMapModal({
 
             <div className="min-h-0 flex-1 divide-y divide-parchment-line/70 overflow-y-auto">
               {loading && items.length === 0 ? (
-                <p className="p-4 text-sm text-muted">
+                <p className="p-4 sb-body text-muted">
                   {lang === "uk" ? "Завантаження точок…" : "Loading locations…"}
                 </p>
               ) : items.length === 0 ? (
-                <p className="p-4 text-sm text-muted">
+                <p className="p-4 sb-body text-muted">
                   {lang === "uk"
                     ? "Нічого не знайдено. Спробуйте інший запит."
                     : "No locations found. Try another search."}
@@ -650,7 +650,7 @@ export function NovaPoshtaMapModal({
                           />
                           <div className="min-w-0 flex-1">
                             <div className="flex items-start justify-between gap-2">
-                              <p className="text-sm leading-snug font-medium text-ink">
+                              <p className="text-(length:--sb-font-body) leading-snug font-medium text-ink">
                                 {wh.description}
                               </p>
                               {distanceMeters !== null && (
@@ -660,7 +660,7 @@ export function NovaPoshtaMapModal({
                               )}
                             </div>
                             {whSched.length > 0 && (
-                              <p className="mt-1 text-xs text-muted">
+                              <p className="mt-1 sb-label text-muted">
                                 {whSched.map((r) => `${r.label}: ${r.hours}`).join(" · ")}
                               </p>
                             )}
@@ -677,7 +677,7 @@ export function NovaPoshtaMapModal({
                               onConfirm(wh);
                               onClose();
                             }}
-                            className="btn-tactile w-full bg-ink px-4 py-2 text-xs font-semibold tracking-[0.1em] text-pearl uppercase hover:bg-ink-soft"
+                            className="btn-tactile w-full bg-ink px-4 py-2 sb-label font-semibold tracking-[0.1em] text-pearl uppercase hover:bg-ink-soft"
                           >
                             {lang === "uk" ? "Доставити сюди" : "Deliver here"}
                           </button>
@@ -704,7 +704,7 @@ export function NovaPoshtaMapModal({
                 type="button"
                 onClick={handleLocateMe}
                 disabled={locating}
-                className="inline-flex items-center gap-2 border border-parchment-line bg-surface px-3.5 py-2 text-xs font-semibold tracking-[0.06em] text-ink shadow-md transition-colors hover:border-accent hover:text-accent disabled:opacity-60"
+                className="inline-flex items-center gap-2 border border-parchment-line bg-surface px-3.5 py-2 sb-label font-semibold tracking-[0.06em] text-ink shadow-md transition-colors hover:border-accent hover:text-accent disabled:opacity-60"
               >
                 <LocateFixed
                   className={`h-4 w-4 text-accent ${locating ? "animate-pulse" : ""}`}
@@ -721,7 +721,7 @@ export function NovaPoshtaMapModal({
                 </span>
               </button>
               {geoError && (
-                <p className="max-w-xs border border-red-200 bg-surface px-3 py-2 text-xs font-medium text-red-700 shadow-md">
+                <p className="max-w-xs border border-red-200 bg-surface px-3 py-2 sb-label font-medium text-red-700 shadow-md">
                   {geoError}
                 </p>
               )}
@@ -736,7 +736,7 @@ export function NovaPoshtaMapModal({
                       className="mt-0.5 h-4 w-4 shrink-0 text-accent"
                       strokeWidth={2}
                     />
-                    <p className="text-sm leading-snug font-semibold text-ink">
+                    <p className="text-(length:--sb-font-body) leading-snug font-semibold text-ink">
                       {activeItem.description}
                     </p>
                   </div>
@@ -751,7 +751,7 @@ export function NovaPoshtaMapModal({
                 </div>
 
                 {scheduleRows.length > 0 && (
-                  <div className="mt-3 flex items-start gap-2 border-t border-parchment-line/70 pt-2.5 text-xs text-ink-soft">
+                  <div className="mt-3 flex items-start gap-2 border-t border-parchment-line/70 pt-2.5 sb-label text-ink-soft">
                     <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted" />
                     <div className="space-y-0.5">
                       {scheduleRows.map((row) => (
@@ -770,7 +770,7 @@ export function NovaPoshtaMapModal({
                     onConfirm(activeItem);
                     onClose();
                   }}
-                  className="btn-tactile mt-3.5 w-full bg-ink px-4 py-2.5 text-xs font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
+                  className="btn-tactile mt-3.5 w-full bg-ink px-4 py-2.5 sb-label font-semibold tracking-[0.12em] text-pearl uppercase hover:bg-ink-soft"
                 >
                   {lang === "uk" ? "Доставити сюди" : "Deliver here"}
                 </button>

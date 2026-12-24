@@ -38,7 +38,7 @@ export function ContactsClient() {
             initial={{ clipPath: "inset(0 100% 0 0)", opacity: 0.2 }}
             animate={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
             transition={{ duration: 0.85, delay: 0.14, ease: LUXURY_EASE }}
-            className="mt-2 text-sm leading-relaxed text-ink-soft/85 sm:text-base"
+            className="mt-2 text-(length:--sb-font-body) leading-relaxed text-ink-soft/85 sm:text-(length:--sb-font-lead)"
           >
             {lang === "uk"
               ? "Усе про доставку Новою Поштою по Україні, безпечну оплату, умови повернення косметичних засобів та зберігання формул Sophie Bilynska."
@@ -68,7 +68,7 @@ export function ContactsClient() {
               {lang === "uk" ? "Нова Пошта · 1–2 дні" : "Nova Poshta · 1–2 Days"}
             </h2>
 
-            <ul className="mt-4 space-y-3 text-sm leading-relaxed text-ink-soft">
+            <ul className="mt-4 space-y-3 text-(length:--sb-font-body) leading-relaxed text-ink-soft">
               <li className="flex items-start gap-3">
                 <span className="mt-2.5 h-[1.5px] w-3 shrink-0 bg-accent" aria-hidden="true" />
                 <span>
@@ -138,7 +138,7 @@ export function ContactsClient() {
               {lang === "uk" ? "Онлайн або при отриманні" : "Online or on Delivery"}
             </h2>
 
-            <ul className="mt-4 space-y-3 text-sm leading-relaxed text-ink-soft">
+            <ul className="mt-4 space-y-3 text-(length:--sb-font-body) leading-relaxed text-ink-soft">
               <li className="flex items-start gap-3">
                 <span className="mt-2.5 h-[1.5px] w-3 shrink-0 bg-accent" aria-hidden="true" />
                 <span>
@@ -210,7 +210,7 @@ export function ContactsClient() {
                 : "Per Ukrainian Consumer Law"}
             </h2>
 
-            <div className="mt-4 space-y-3 text-sm leading-relaxed text-ink-soft">
+            <div className="mt-4 space-y-3 text-(length:--sb-font-body) leading-relaxed text-ink-soft">
               <p>
                 {lang === "uk" ? (
                   <>
@@ -280,7 +280,7 @@ export function ContactsClient() {
                 : "Small Batches from Our Lviv Lab"}
             </h2>
 
-            <ul className="mt-4 space-y-3 text-sm leading-relaxed text-ink-soft">
+            <ul className="mt-4 space-y-3 text-(length:--sb-font-body) leading-relaxed text-ink-soft">
               <li className="flex items-start gap-3">
                 <span className="mt-2.5 h-[1.5px] w-3 shrink-0 bg-accent" aria-hidden="true" />
                 <span>
@@ -315,7 +315,7 @@ export function ContactsClient() {
             <p className="eyebrow text-aqua">
               {lang === "uk" ? "Залишилися запитання?" : "Still have questions?"}
             </p>
-            <p className="mt-1 text-sm text-pearl/88 sm:text-base">
+            <p className="mt-1 sb-body text-pearl/88">
               {lang === "uk"
                 ? "Напишіть нам щодо замовлення, доставки або підбору формули — відповімо найближчим часом."
                 : "Write to us about an order, delivery, or product choice — we'll get back to you shortly."}
@@ -324,7 +324,7 @@ export function ContactsClient() {
           <button
             type="button"
             onClick={() => setContactOpen(true)}
-            className="btn-tactile inline-flex shrink-0 items-center gap-2.5 bg-aqua px-6 py-3 text-xs font-bold tracking-[0.16em] text-ink uppercase transition-colors hover:bg-pearl"
+            className="btn-tactile inline-flex shrink-0 items-center gap-2.5 bg-aqua px-6 py-3 sb-label font-bold tracking-[0.16em] text-ink uppercase transition-colors hover:bg-pearl"
           >
             <MessageSquare className="h-4 w-4" strokeWidth={1.8} />
             <span>{lang === "uk" ? "Напишіть нам" : "Write to Us"}</span>

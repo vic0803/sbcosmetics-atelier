@@ -86,7 +86,7 @@ export function AppShell({
       <div inert={isOverlayOpen}>
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-none focus:bg-ink focus:px-4 focus:py-2.5 focus:text-xs focus:font-bold focus:tracking-[0.14em] focus:text-pearl focus:uppercase focus:shadow-lg"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-none focus:bg-ink focus:px-4 focus:py-2.5 focus:text-(length:--sb-font-label) focus:font-bold focus:tracking-[0.14em] focus:text-pearl focus:uppercase focus:shadow-lg"
         >
           Skip to main content
         </a>

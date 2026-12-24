@@ -237,12 +237,12 @@ export function ReleaseNewsletterSheet({
                     ? "Ви вже підписані на розсилку"
                     : "You're already subscribed"}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+                <p className="mt-2 text-(length:--sb-font-body) leading-relaxed text-ink-soft">
                   {lang === "uk"
                     ? "Ми надішлемо лист першою, щойно нова мала партія буде готова в ательє у Львові."
                     : "We'll email you first as soon as the next small batch is ready in our Lviv atelier."}
                 </p>
-                <div className="mt-4 inline-flex items-center gap-2 border border-parchment-line bg-parchment px-3 py-1.5 text-xs font-medium text-ink">
+                <div className="mt-4 inline-flex items-center gap-2 border border-parchment-line bg-parchment px-3 py-1.5 sb-label font-medium text-ink">
                   <Mail className="h-3.5 w-3.5 text-accent" strokeWidth={1.75} />
                   <span className="truncate">{activeSubscription.email}</span>
                 </div>
@@ -251,7 +251,7 @@ export function ReleaseNewsletterSheet({
           </div>
 
           <div className="border-t border-parchment-line pt-5">
-            <p className="text-xs leading-relaxed text-muted">
+            <p className="text-(length:--sb-font-label) leading-relaxed text-muted">
               {lang === "uk"
                 ? "Більше не хочете отримувати листи про нові релізи? Ви можете скасувати підписку в один клік."
                 : "No longer want to receive release updates? You can unsubscribe in one click."}
@@ -259,7 +259,7 @@ export function ReleaseNewsletterSheet({
             <button
               type="button"
               onClick={handleUnsubscribe}
-              className="btn-tactile mt-3.5 flex min-h-[46px] w-full items-center justify-center border border-ink/30 bg-transparent px-5 py-3 text-xs font-bold tracking-[0.14em] text-ink uppercase transition-colors hover:border-ink hover:bg-ink hover:text-pearl"
+              className="btn-tactile mt-3.5 flex min-h-[46px] w-full items-center justify-center border border-ink/30 bg-transparent px-5 py-3 sb-label font-bold tracking-[0.14em] text-ink uppercase transition-colors hover:border-ink hover:bg-ink hover:text-pearl"
             >
               {lang === "uk"
                 ? "Відписатися від розсилки"
@@ -274,7 +274,7 @@ export function ReleaseNewsletterSheet({
               className="mt-0.5 h-4 w-4 shrink-0 text-accent"
               strokeWidth={1.75}
             />
-            <p className="text-sm leading-relaxed text-ink-soft">
+            <p className="text-(length:--sb-font-body) leading-relaxed text-ink-soft">
               {lang === "uk"
                 ? "Залиште свій email, щоб першою дізнаватися про вихід нових ботанічних формул і лімітованих партій."
                 : "Leave your email to be notified first when new botanical formulas and limited small batches launch."}
@@ -298,7 +298,7 @@ export function ReleaseNewsletterSheet({
                   if (fieldErrors.name) setFieldErrors((p) => ({ ...p, name: undefined }));
                 }}
                 placeholder={lang === "uk" ? "Софія" : "Sophie"}
-                className="mt-2 w-full rounded-none border border-[var(--sb-border-control)] bg-surface px-4 py-3 text-sm text-ink placeholder:text-[var(--sb-text-placeholder)] focus:border-[var(--sb-focus-ring)] focus:outline-none"
+                className="mt-2 w-full rounded-none border border-[var(--sb-border-control)] bg-surface px-4 py-3 sb-body text-ink placeholder:text-[var(--sb-text-placeholder)] focus:border-[var(--sb-focus-ring)] focus:outline-none"
               />
             )}
           </FormField>
@@ -322,7 +322,7 @@ export function ReleaseNewsletterSheet({
                   if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: undefined }));
                 }}
                 placeholder="name@example.com"
-                className="mt-2 w-full rounded-none border border-[var(--sb-border-control)] bg-surface px-4 py-3 text-sm text-ink placeholder:text-[var(--sb-text-placeholder)] focus:border-[var(--sb-focus-ring)] focus:outline-none"
+                className="mt-2 w-full rounded-none border border-[var(--sb-border-control)] bg-surface px-4 py-3 sb-body text-ink placeholder:text-[var(--sb-text-placeholder)] focus:border-[var(--sb-focus-ring)] focus:outline-none"
               />
             )}
           </FormField>
@@ -340,7 +340,7 @@ export function ReleaseNewsletterSheet({
                 }}
                 className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded-none border-parchment-line accent-aqua-dark"
               />
-              <span className="text-xs leading-relaxed text-ink-soft">
+              <span className="text-(length:--sb-font-label) leading-relaxed text-ink-soft">
                 {lang === "uk"
                   ? "Погоджуюся отримувати листи про нові формули, лімітовані партії та новини Sophie Bilynska Cosmetics. Можу відписатися в будь-який момент."
                   : "I agree to receive emails about new formulas, small-batch drops, and news from Sophie Bilynska Cosmetics. I can unsubscribe at any time."}
@@ -350,7 +350,7 @@ export function ReleaseNewsletterSheet({
               <p
                 id="release-newsletter-consent-error"
                 role="alert"
-                className="mt-2 border-l-2 border-danger bg-danger-bg px-3.5 py-2 text-xs font-medium text-danger-hover"
+                className="mt-2 border-l-2 border-danger bg-danger-bg px-3.5 py-2 sb-label font-medium text-danger-hover"
               >
                 {resolveValidationMessage(fieldErrors.consent, lang)}
               </p>
@@ -359,7 +359,7 @@ export function ReleaseNewsletterSheet({
 
           <button
             type="submit"
-            className="btn-tactile flex min-h-[50px] w-full items-center justify-center gap-2.5 bg-aqua px-6 py-3.5 text-xs font-bold tracking-[0.14em] text-ink uppercase hover:bg-ink hover:text-pearl"
+            className="btn-tactile flex min-h-[50px] w-full items-center justify-center gap-2.5 bg-aqua px-6 py-3.5 sb-label font-bold tracking-[0.14em] text-ink uppercase hover:bg-ink hover:text-pearl"
           >
             <span>
               {lang === "uk"

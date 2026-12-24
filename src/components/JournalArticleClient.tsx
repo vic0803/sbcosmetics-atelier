@@ -24,7 +24,7 @@ export function JournalArticleClient({ article }: { article: JournalArticle }) {
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
           <Link
             href="/journal"
-            className="group inline-flex items-center gap-2 text-xs font-semibold tracking-[0.16em] text-ink uppercase transition-colors hover:text-accent"
+            className="group inline-flex items-center gap-2 sb-label font-semibold tracking-[0.16em] text-ink uppercase transition-colors hover:text-accent"
           >
             <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-x-1" />
             <span>{t("home.journalAll")}</span>
@@ -44,7 +44,7 @@ export function JournalArticleClient({ article }: { article: JournalArticle }) {
           <h1 className="sb-page-title font-bold text-ink uppercase">
             {article.title[lang]}
           </h1>
-          <p className="mt-5 max-w-[66ch] text-base leading-relaxed text-muted sm:text-lg">
+          <p className="mt-5 max-w-[66ch] text-(length:--sb-font-lead) leading-relaxed text-muted sm:text-lg">
             {article.excerpt[lang]}
           </p>
         </header>
@@ -70,7 +70,7 @@ export function JournalArticleClient({ article }: { article: JournalArticle }) {
               <h2 className="mt-2 font-display text-xl leading-[1.15] font-bold tracking-[-0.015em] text-ink uppercase sm:text-2xl">
                 {sec.heading[lang]}
               </h2>
-              <p className="mt-4 text-base leading-[1.8] text-ink/82">
+              <p className="mt-4 text-(length:--sb-font-lead) leading-[1.8] text-ink/82">
                 {sec.body[lang]}
               </p>
             </section>
@@ -111,7 +111,7 @@ export function JournalArticleClient({ article }: { article: JournalArticle }) {
                     >
                       {p.line ? p.line[lang] : p.name[lang]}
                     </Link>
-                    <p className="mt-1.5 text-sm font-semibold text-ink tabular-nums">
+                    <p className="mt-1.5 sb-body font-semibold text-ink tabular-nums">
                       <Price value={p.price} lang={lang} />
                     </p>
                     <button

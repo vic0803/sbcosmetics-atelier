@@ -693,7 +693,7 @@ export function CheckoutClient() {
           {/* Header: Status left + Order number copyable right */}
           <div className="border-b border-parchment-line pb-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-sage uppercase">
+              <div className="inline-flex items-center gap-2 sb-label font-semibold tracking-[0.18em] text-sage uppercase">
                 <Check className="h-4 w-4" strokeWidth={2.2} />
                 <span>
                   {lang === "uk" ? "Замовлення оформлено" : "Order Confirmed"}
@@ -704,7 +704,7 @@ export function CheckoutClient() {
                 type="button"
                 onClick={handleCopyOrderId}
                 title={lang === "uk" ? "Скопіювати номер" : "Copy order number"}
-                className="inline-flex items-center gap-2 border border-parchment-line px-3 py-1.5 font-mono text-xs font-medium tracking-[0.08em] text-ink tabular-nums transition-colors hover:border-ink"
+                className="inline-flex items-center gap-2 border border-parchment-line px-3 py-1.5 font-mono sb-label font-medium tracking-[0.08em] text-ink tabular-nums transition-colors hover:border-ink"
               >
                 <span>{placedOrder.id}</span>
                 {copiedOrderId ? (
@@ -719,12 +719,12 @@ export function CheckoutClient() {
               {t("checkout.successTitle")}
             </h1>
 
-            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink-soft sm:text-base">
+            <p className="mt-4 max-w-2xl text-(length:--sb-font-body) leading-relaxed text-ink-soft sm:text-(length:--sb-font-lead)">
               {t("checkout.successDesc")}
             </p>
 
             {/* Separate temporary gateway note — easy to remove once Monobank / NP live */}
-            <p className="mt-3.5 max-w-2xl border-l-2 border-parchment-line pl-4 text-xs leading-relaxed text-muted sm:text-sm">
+            <p className="mt-3.5 max-w-2xl border-l-2 border-parchment-line pl-4 text-(length:--sb-font-label) leading-relaxed text-muted sm:text-(length:--sb-font-body)">
               {t("checkout.successGatewayNote")}
             </p>
           </div>
@@ -736,7 +736,7 @@ export function CheckoutClient() {
                 {lang === "uk" ? "Ваше замовлення" : "Your Order"}
               </h2>
               {totalItemsCount > 0 && (
-                <span className="text-xs text-muted tabular-nums">
+                <span className="sb-label text-muted tabular-nums">
                   {totalItemsCount}{" "}
                   {lang === "uk" ? "шт." : totalItemsCount === 1 ? "item" : "items"}
                 </span>
@@ -765,20 +765,20 @@ export function CheckoutClient() {
                       {item.href ? (
                         <Link
                           href={item.href}
-                          className="block text-sm leading-snug font-medium text-ink transition-colors hover:text-accent"
+                          className="block text-(length:--sb-font-body) leading-snug font-medium text-ink transition-colors hover:text-accent"
                         >
                           {item.title}
                         </Link>
                       ) : (
-                        <p className="text-sm leading-snug font-medium text-ink">
+                        <p className="text-(length:--sb-font-body) leading-snug font-medium text-ink">
                           {item.title}
                         </p>
                       )}
-                      <p className="mt-1 text-xs text-muted tabular-nums">
+                      <p className="mt-1 sb-label text-muted tabular-nums">
                         {item.variant ? `${item.variant} · ` : ""}× {item.qty}
                       </p>
                     </div>
-                    <span className="shrink-0 text-sm font-semibold text-ink tabular-nums">
+                    <span className="shrink-0 sb-body font-semibold text-ink tabular-nums">
                       <Price value={item.totalUah} lang={lang} />
                     </span>
                   </li>
@@ -790,7 +790,7 @@ export function CheckoutClient() {
                   {fallbackItems.map((line, idx) => (
                     <li
                       key={`${line}-${idx}`}
-                      className="py-3.5 text-sm leading-snug text-ink"
+                      className="py-3.5 text-(length:--sb-font-body) leading-snug text-ink"
                     >
                       {line}
                     </li>
@@ -800,7 +800,7 @@ export function CheckoutClient() {
             )}
 
             {/* Totals Breakdown */}
-            <div className="space-y-2 border-b border-parchment-line py-5 text-xs">
+            <div className="space-y-2 border-b border-parchment-line py-5 sb-label">
               {typeof placedOrder.subtotal === "number" &&
                 typeof placedOrder.discountAmount === "number" &&
                 placedOrder.discountAmount > 0 && (
@@ -837,7 +837,7 @@ export function CheckoutClient() {
               </div>
 
               <div className="flex items-baseline justify-between gap-4 pt-3">
-                <span className="text-xs font-semibold tracking-[0.14em] text-ink uppercase">
+                <span className="sb-label font-semibold tracking-[0.14em] text-ink uppercase">
                   {t("cart.total")}
                 </span>
                 <span className="font-display text-2xl font-bold tracking-[-0.015em] text-ink tabular-nums sm:text-3xl">
@@ -853,9 +853,9 @@ export function CheckoutClient() {
               {lang === "uk" ? "Доставка та деталі" : "Delivery & Details"}
             </h2>
 
-            <dl className="divide-y divide-parchment-line border-y border-parchment-line text-sm">
+            <dl className="divide-y divide-parchment-line border-y border-parchment-line sb-body">
               <div className="flex flex-col justify-between gap-1 py-3.5 sm:flex-row sm:items-baseline sm:gap-6">
-                <dt className="shrink-0 text-xs font-medium tracking-[0.1em] text-muted uppercase">
+                <dt className="shrink-0 sb-label font-medium tracking-[0.1em] text-muted uppercase">
                   {lang === "uk" ? "ТТН Нової Пошти" : "Nova Poshta Waybill"}
                 </dt>
                 <dd
@@ -873,7 +873,7 @@ export function CheckoutClient() {
               </div>
 
               <div className="flex flex-col justify-between gap-1 py-3.5 sm:flex-row sm:items-baseline sm:gap-6">
-                <dt className="shrink-0 text-xs font-medium tracking-[0.1em] text-muted uppercase">
+                <dt className="shrink-0 sb-label font-medium tracking-[0.1em] text-muted uppercase">
                   {lang === "uk" ? "Доставка" : "Delivery"}
                 </dt>
                 <dd className="text-ink sm:text-right">
@@ -882,7 +882,7 @@ export function CheckoutClient() {
                     {placedOrder.branch ? `, ${placedOrder.branch}` : ""}
                   </span>
                   {placedOrder.deliveryType && (
-                    <span className="mt-0.5 block text-xs text-muted">
+                    <span className="mt-0.5 block sb-label text-muted">
                       {deliveryTypeLabelMap[placedOrder.deliveryType]}
                     </span>
                   )}
@@ -891,7 +891,7 @@ export function CheckoutClient() {
 
               {placedOrder.recipientName && (
                 <div className="flex flex-col justify-between gap-1 py-3.5 sm:flex-row sm:items-baseline sm:gap-6">
-                  <dt className="shrink-0 text-xs font-medium tracking-[0.1em] text-muted uppercase">
+                  <dt className="shrink-0 sb-label font-medium tracking-[0.1em] text-muted uppercase">
                     {lang === "uk" ? "Отримувач" : "Recipient"}
                   </dt>
                   <dd className="text-ink sm:text-right">
@@ -903,7 +903,7 @@ export function CheckoutClient() {
 
               {placedOrder.paymentMethod && (
                 <div className="flex flex-col justify-between gap-1 py-3.5 sm:flex-row sm:items-baseline sm:gap-6">
-                  <dt className="shrink-0 text-xs font-medium tracking-[0.1em] text-muted uppercase">
+                  <dt className="shrink-0 sb-label font-medium tracking-[0.1em] text-muted uppercase">
                     {lang === "uk" ? "Оплата" : "Payment"}
                   </dt>
                   <dd className="text-ink sm:text-right">
@@ -915,7 +915,7 @@ export function CheckoutClient() {
           </section>
 
           {!user && placedOrder.buyerEmail && (
-            <div className="mt-7 border-l-2 border-accent bg-accent-soft/50 px-5 py-4 text-sm text-ink-soft">
+            <div className="mt-7 border-l-2 border-accent bg-accent-soft/50 px-5 py-4 sb-body text-ink-soft">
               <p>
                 {lang === "uk" ? (
                   <>
@@ -1013,20 +1013,20 @@ export function CheckoutClient() {
             <p className="font-display text-2xl font-bold tracking-[-0.015em] text-ink">
               {t("cart.emptyTitle")}
             </p>
-            <p className="mt-2 text-sm leading-relaxed text-muted">
+            <p className="mt-2 text-(length:--sb-font-body) leading-relaxed text-muted">
               {t("cart.emptySub")}
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/catalog"
-                className="btn-tactile flex min-h-[50px] items-center justify-center gap-2 bg-aqua px-7 py-3.5 text-xs font-bold tracking-[0.14em] text-ink uppercase hover:bg-ink hover:text-pearl"
+                className="btn-tactile flex min-h-[50px] items-center justify-center gap-2 bg-aqua px-7 py-3.5 sb-label font-bold tracking-[0.14em] text-ink uppercase hover:bg-ink hover:text-pearl"
               >
                 <span>{t("hero.ctaPrimary")}</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={1.8} />
               </Link>
               <Link
                 href="/quiz"
-                className="btn-tactile flex min-h-[50px] items-center justify-center border border-parchment-line px-6 py-3.5 text-xs font-semibold tracking-[0.14em] text-ink uppercase hover:border-ink"
+                className="btn-tactile flex min-h-[50px] items-center justify-center border border-parchment-line px-6 py-3.5 sb-label font-semibold tracking-[0.14em] text-ink uppercase hover:border-ink"
               >
                 {t("hero.ctaSecondary")}
               </Link>
@@ -1048,7 +1048,7 @@ export function CheckoutClient() {
                       className="h-4 w-4 shrink-0 text-accent"
                       strokeWidth={1.7}
                     />
-                    <p className="text-xs leading-relaxed text-ink-soft sm:text-sm">
+                    <p className="text-(length:--sb-font-label) leading-relaxed text-ink-soft sm:text-(length:--sb-font-body)">
                       {lang === "uk"
                         ? "Увійдіть за кодом на email або через Google, щоб зберегти ТТН і чек у кабінеті."
                         : "Sign in with an email code or Google to save tracking and receipts in your Account."}
@@ -1068,7 +1068,7 @@ export function CheckoutClient() {
               {/* Step 01: Recipient */}
               <section>
                 <div className="flex items-baseline">
-                  <span className="w-9 shrink-0 text-sm font-semibold tracking-[0.16em] text-accent tabular-nums">
+                  <span className="w-9 shrink-0 sb-body font-semibold tracking-[0.16em] text-accent tabular-nums">
                     01
                   </span>
                   <h2 className="sb-subsection-title font-bold text-ink">
@@ -1178,7 +1178,7 @@ export function CheckoutClient() {
               <section className="border-t border-parchment-line pt-11">
                 <div className="flex flex-wrap items-baseline justify-between gap-3">
                   <div className="flex items-baseline">
-                    <span className="w-9 shrink-0 text-sm font-semibold tracking-[0.16em] text-accent tabular-nums">
+                    <span className="w-9 shrink-0 sb-body font-semibold tracking-[0.16em] text-accent tabular-nums">
                       02
                     </span>
                     <h2 className="sb-subsection-title font-bold text-ink">
@@ -1186,7 +1186,7 @@ export function CheckoutClient() {
                     </h2>
                   </div>
                   <span
-                    className={`inline-flex items-center gap-2 text-sm ${
+                    className={`inline-flex items-center gap-2 sb-body ${
                       freeShipping ? "font-medium text-sage" : "text-muted"
                     }`}
                   >
@@ -1259,7 +1259,7 @@ export function CheckoutClient() {
                             }
                           }
                         }}
-                        className={`relative pb-3.5 text-sm tracking-[0.12em] uppercase transition-colors sm:text-[15px] ${
+                        className={`relative pb-3.5 sb-label tracking-[0.12em] uppercase transition-colors ${
                           active
                             ? "font-bold text-ink after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:bg-accent"
                             : "font-medium text-muted hover:text-ink"
@@ -1353,7 +1353,7 @@ export function CheckoutClient() {
                                 setCityRef(null);
                               }
                             }}
-                            className={`border-b pb-0.5 text-sm transition-colors ${
+                            className={`border-b pb-0.5 sb-body transition-colors ${
                               isSelected
                                 ? "border-accent font-semibold text-ink"
                                 : "border-transparent text-muted hover:border-line-strong hover:text-ink"
@@ -1443,7 +1443,7 @@ export function CheckoutClient() {
                             }`}
                           />
                           {deliveryErrors.building && (
-                            <p id="chk-building-error" role="alert" className="mt-1.5 text-sm font-medium text-[var(--sb-danger)]">
+                            <p id="chk-building-error" role="alert" className="mt-1.5 sb-body font-medium text-[var(--sb-danger)]">
                               {resolveValidationMessage(deliveryErrors.building, lang)}
                             </p>
                           )}
@@ -1475,7 +1475,7 @@ export function CheckoutClient() {
                             }`}
                           />
                           {deliveryErrors.flat && (
-                            <p id="chk-flat-error" role="alert" className="mt-1.5 text-sm font-medium text-[var(--sb-danger)]">
+                            <p id="chk-flat-error" role="alert" className="mt-1.5 sb-body font-medium text-[var(--sb-danger)]">
                               {resolveValidationMessage(deliveryErrors.flat, lang)}
                             </p>
                           )}
@@ -1550,7 +1550,7 @@ export function CheckoutClient() {
                           type="button"
                           disabled={!cityRef}
                           onClick={() => setMapModalOpen(true)}
-                          className="inline-flex min-h-[52px] shrink-0 items-center gap-2 border-b border-accent py-3 text-sm font-semibold tracking-[0.08em] text-accent uppercase transition-colors hover:border-ink hover:text-ink disabled:cursor-not-allowed disabled:opacity-45"
+                          className="inline-flex min-h-[52px] shrink-0 items-center gap-2 border-b border-accent py-3 sb-body font-semibold tracking-[0.08em] text-accent uppercase transition-colors hover:border-ink hover:text-ink disabled:cursor-not-allowed disabled:opacity-45"
                         >
                           <MapIcon className="h-4 w-4" strokeWidth={1.8} />
                           <span>
@@ -1561,7 +1561,7 @@ export function CheckoutClient() {
 
                       {branchSchedule &&
                         formatWarehouseSchedule(branchSchedule, lang).length > 0 && (
-                          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted">
+                          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 sb-body text-muted">
                             <span className="inline-flex items-center gap-1.5 text-ink-soft">
                               <Clock className="h-4 w-4 text-accent" />
                               {lang === "uk" ? "Графік роботи:" : "Hours:"}
@@ -1624,7 +1624,7 @@ export function CheckoutClient() {
               {/* Step 03: Payment */}
               <section className="border-t border-parchment-line pt-11">
                 <div className="flex items-baseline">
-                  <span className="w-9 shrink-0 text-sm font-semibold tracking-[0.16em] text-accent tabular-nums">
+                  <span className="w-9 shrink-0 sb-body font-semibold tracking-[0.16em] text-accent tabular-nums">
                     03
                   </span>
                   <h2 className="sb-subsection-title font-bold text-ink">
@@ -1691,7 +1691,7 @@ export function CheckoutClient() {
                           <p className="sb-body font-medium text-ink">
                             {pm.title}
                           </p>
-                          <p className="mt-0.5 text-sm text-muted">{pm.sub}</p>
+                          <p className="mt-0.5 sb-body text-muted">{pm.sub}</p>
                         </div>
                       </button>
                     );
@@ -1704,13 +1704,13 @@ export function CheckoutClient() {
             {/* Right: Dedicated Sticky Order Summary Column (mirrors PDP Buy Column) */}
             <aside className="min-w-0 border-t border-parchment-line pt-10 lg:sticky lg:top-28 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-10">
               <div className="flex items-baseline justify-between gap-4">
-                <h2 className="font-display text-base font-bold tracking-[0.14em] text-ink uppercase">
+                <h2 className="font-display sb-lead font-bold tracking-[0.14em] text-ink uppercase">
                   {lang === "uk" ? "Ваше замовлення" : "Order Summary"}
                 </h2>
                 <button
                   type="button"
                   onClick={() => openOverlay("cart")}
-                  className="text-sm text-muted underline underline-offset-4 transition-colors hover:text-ink"
+                  className="sb-body text-muted underline underline-offset-4 transition-colors hover:text-ink"
                 >
                   {lang === "uk" ? "Редагувати" : "Edit bag"}
                 </button>
@@ -1737,14 +1737,14 @@ export function CheckoutClient() {
                           />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate font-display text-base font-bold text-ink">
+                          <p className="truncate font-display sb-lead font-bold text-ink">
                             {b.name[lang]}
                           </p>
-                          <p className="mt-0.5 text-sm text-muted tabular-nums">
+                          <p className="mt-0.5 sb-body text-muted tabular-nums">
                             {b.badge[lang]} · × {item.qty}
                           </p>
                         </div>
-                        <span className="shrink-0 text-base font-semibold text-ink tabular-nums">
+                        <span className="shrink-0 sb-lead font-semibold text-ink tabular-nums">
                           <Price value={b.bundlePrice * item.qty} lang={lang} />
                         </span>
                       </li>
@@ -1776,15 +1776,15 @@ export function CheckoutClient() {
                       <div className="min-w-0 flex-1">
                         <Link
                           href={`/product/${p.id}`}
-                          className="block truncate font-display text-base font-bold text-ink transition-colors hover:text-accent"
+                          className="block truncate font-display sb-lead font-bold text-ink transition-colors hover:text-accent"
                         >
                           {p.line ? p.line[lang] : p.name[lang]}
                         </Link>
-                        <p className="mt-0.5 truncate text-sm text-muted tabular-nums">
+                        <p className="mt-0.5 truncate sb-body text-muted tabular-nums">
                           {v ? `${v.label[lang]} · ` : ""}× {item.qty}
                         </p>
                       </div>
-                      <span className="shrink-0 text-base font-semibold text-ink tabular-nums">
+                      <span className="shrink-0 sb-lead font-semibold text-ink tabular-nums">
                         <Price value={price} lang={lang} />
                       </span>
                     </li>
@@ -1795,7 +1795,7 @@ export function CheckoutClient() {
               {/* Collapsible Promo Code */}
               <div className="border-t border-parchment-line py-4">
                 {promoCode ? (
-                  <div className="flex items-center justify-between text-xs">
+                  <div className="flex items-center justify-between sb-label">
                     <span className="font-semibold tracking-[0.1em] text-sage uppercase">
                       {promoCode} · −10%
                     </span>
@@ -1816,7 +1816,7 @@ export function CheckoutClient() {
                         setPromoError(false);
                       }}
                       aria-expanded={promoOpen}
-                      className="flex w-full items-center justify-between py-0.5 text-left text-xs font-medium tracking-[0.12em] text-ink-soft uppercase transition-colors hover:text-ink"
+                      className="flex w-full items-center justify-between py-0.5 text-left sb-label font-medium tracking-[0.12em] text-ink-soft uppercase transition-colors hover:text-ink"
                     >
                       <span>{t("cart.promoToggle")}</span>
                       {promoOpen ? (
@@ -1850,7 +1850,7 @@ export function CheckoutClient() {
                             }}
                             aria-label={t("cart.promoPlaceholder")}
                             placeholder={t("cart.promoPlaceholder")}
-                            className="min-w-0 flex-1 rounded-none border border-[var(--sb-border-control)] bg-transparent px-3.5 py-2.5 text-sm text-ink placeholder:text-[var(--sb-text-placeholder)] focus:border-[var(--sb-focus-ring)]"
+                            className="min-w-0 flex-1 rounded-none border border-[var(--sb-border-control)] bg-transparent px-3.5 py-2.5 sb-body text-ink placeholder:text-[var(--sb-text-placeholder)] focus:border-[var(--sb-focus-ring)]"
                           />
                           <button
                             type="button"
@@ -1861,7 +1861,7 @@ export function CheckoutClient() {
                           </button>
                         </div>
                         {promoError && (
-                          <p className="mt-2 text-xs text-muted">
+                          <p className="mt-2 sb-label text-muted">
                             {t("cart.promoInvalid")}
                           </p>
                         )}
@@ -1872,7 +1872,7 @@ export function CheckoutClient() {
               </div>
 
               {/* Totals Breakdown */}
-              <div className="space-y-2 border-t border-parchment-line pt-4 text-xs">
+              <div className="space-y-2 border-t border-parchment-line pt-4 sb-label">
                 <div className="flex items-center justify-between text-muted">
                   <span>{t("cart.subtotal")}</span>
                   <span className="tabular-nums">
@@ -1923,7 +1923,7 @@ export function CheckoutClient() {
                 )}
 
                 <div className="flex items-baseline justify-between border-t border-parchment-line pt-4">
-                  <span className="text-xs font-semibold tracking-[0.14em] text-ink uppercase">
+                  <span className="sb-label font-semibold tracking-[0.14em] text-ink uppercase">
                     {t("cart.total")}
                   </span>
                   <span className="font-display text-2xl leading-none font-bold tracking-[-0.015em] text-ink tabular-nums">
@@ -1933,7 +1933,7 @@ export function CheckoutClient() {
               </div>
 
               {submitError && (
-                <p className="mt-4 border-l-2 border-accent bg-accent-soft/60 px-3.5 py-2.5 text-xs font-medium text-ink">
+                <p className="mt-4 border-l-2 border-accent bg-accent-soft/60 px-3.5 py-2.5 sb-label font-medium text-ink">
                   {submitError}
                 </p>
               )}

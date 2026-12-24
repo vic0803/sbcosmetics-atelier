@@ -131,7 +131,7 @@ export function ContactModal({
                     ? "Дякуємо, запитання отримано"
                     : "Thank you, message received"}
                 </h3>
-                <p className="mt-2 text-sm text-ink-soft">
+                <p className="mt-2 sb-body text-ink-soft">
                   {lang === "uk"
                     ? "Ми відповімо вам у робочі години на вказаний email або у месенджер."
                     : "We'll reply during working hours via your email or messenger."}
@@ -139,7 +139,7 @@ export function ContactModal({
                 <button
                   type="button"
                   onClick={resetAndClose}
-                  className="btn-tactile mt-6 inline-flex items-center justify-center bg-ink px-7 py-3 text-xs font-bold tracking-[0.16em] text-pearl uppercase hover:bg-accent hover:text-ink"
+                  className="btn-tactile mt-6 inline-flex items-center justify-center bg-ink px-7 py-3 sb-label font-bold tracking-[0.16em] text-pearl uppercase hover:bg-accent hover:text-ink"
                 >
                   {lang === "uk" ? "Закрити" : "Close"}
                 </button>
@@ -149,7 +149,7 @@ export function ContactModal({
                 <div>
                   <label
                     htmlFor="contact-modal-name"
-                    className="block text-xs font-semibold tracking-[0.12em] text-ink/80 uppercase"
+                    className="block sb-label font-semibold tracking-[0.12em] text-ink/80 uppercase"
                   >
                     {lang === "uk" ? "Ім'я" : "Name"} *
                   </label>
@@ -164,12 +164,12 @@ export function ContactModal({
                     aria-invalid={Boolean(errors.name) || undefined}
                     aria-describedby={errors.name ? "contact-modal-name-error" : undefined}
                     placeholder={lang === "uk" ? "Софія" : "Sophie"}
-                    className={`mt-1.5 w-full rounded-none border bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-[var(--sb-text-placeholder)] ${
+                    className={`mt-1.5 w-full rounded-none border bg-surface px-3.5 py-2.5 sb-body text-ink placeholder:text-[var(--sb-text-placeholder)] ${
                       errors.name ? "border-[var(--sb-danger)]" : "border-[var(--sb-border-control)]"
                     }`}
                   />
                   {errors.name && (
-                    <p id="contact-modal-name-error" role="alert" className="mt-1 text-xs text-[var(--sb-danger)]">
+                    <p id="contact-modal-name-error" role="alert" className="mt-1 sb-label text-[var(--sb-danger)]">
                       {resolveValidationMessage(errors.name, lang)}
                     </p>
                   )}
@@ -179,7 +179,7 @@ export function ContactModal({
                   <div>
                     <label
                       htmlFor="contact-modal-email"
-                      className="block text-xs font-semibold tracking-[0.12em] text-ink/80 uppercase"
+                      className="block sb-label font-semibold tracking-[0.12em] text-ink/80 uppercase"
                     >
                       Email *
                     </label>
@@ -195,12 +195,12 @@ export function ContactModal({
                       aria-invalid={Boolean(errors.email) || undefined}
                       aria-describedby={errors.email ? "contact-modal-email-error" : undefined}
                       placeholder="name@gmail.com"
-                      className={`mt-1.5 w-full rounded-none border bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-[var(--sb-text-placeholder)] ${
+                      className={`mt-1.5 w-full rounded-none border bg-surface px-3.5 py-2.5 sb-body text-ink placeholder:text-[var(--sb-text-placeholder)] ${
                         errors.email ? "border-[var(--sb-danger)]" : "border-[var(--sb-border-control)]"
                       }`}
                     />
                     {errors.email && (
-                      <p id="contact-modal-email-error" role="alert" className="mt-1 text-xs text-[var(--sb-danger)]">
+                      <p id="contact-modal-email-error" role="alert" className="mt-1 sb-label text-[var(--sb-danger)]">
                         {resolveValidationMessage(errors.email, lang)}
                       </p>
                     )}
@@ -209,7 +209,7 @@ export function ContactModal({
                   <div>
                     <label
                       htmlFor="contact-modal-phone"
-                      className="block text-xs font-semibold tracking-[0.12em] text-ink/80 uppercase"
+                      className="block sb-label font-semibold tracking-[0.12em] text-ink/80 uppercase"
                     >
                       {lang === "uk" ? "Телефон" : "Phone"} *
                     </label>
@@ -228,12 +228,12 @@ export function ContactModal({
                       aria-invalid={Boolean(errors.phone) || undefined}
                       aria-describedby={errors.phone ? "contact-modal-phone-error" : undefined}
                       placeholder="+380 63 123 45 67"
-                      className={`mt-1.5 w-full rounded-none border bg-surface px-3.5 py-2.5 text-sm text-ink tabular-nums placeholder:text-[var(--sb-text-placeholder)] ${
+                      className={`mt-1.5 w-full rounded-none border bg-surface px-3.5 py-2.5 sb-body text-ink tabular-nums placeholder:text-[var(--sb-text-placeholder)] ${
                         errors.phone ? "border-[var(--sb-danger)]" : "border-[var(--sb-border-control)]"
                       }`}
                     />
                     {errors.phone && (
-                      <p id="contact-modal-phone-error" role="alert" className="mt-1 text-xs text-[var(--sb-danger)]">
+                      <p id="contact-modal-phone-error" role="alert" className="mt-1 sb-label text-[var(--sb-danger)]">
                         {resolveValidationMessage(errors.phone, lang)}
                       </p>
                     )}
@@ -243,7 +243,7 @@ export function ContactModal({
                 <div>
                   <label
                     htmlFor="contact-modal-message"
-                    className="block text-xs font-semibold tracking-[0.12em] text-ink/80 uppercase"
+                    className="block sb-label font-semibold tracking-[0.12em] text-ink/80 uppercase"
                   >
                     {lang === "uk" ? "Ваше запитання" : "Your Question"} *
                   </label>
@@ -263,12 +263,12 @@ export function ContactModal({
                         ? "Підкажіть щодо замовлення, доставки або підбору догляду..."
                         : "Ask us about an order, shipping, or skincare selection..."
                     }
-                    className={`mt-1.5 w-full resize-none rounded-none border bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-[var(--sb-text-placeholder)] ${
+                    className={`mt-1.5 w-full resize-none rounded-none border bg-surface px-3.5 py-2.5 sb-body text-ink placeholder:text-[var(--sb-text-placeholder)] ${
                       errors.message ? "border-[var(--sb-danger)]" : "border-[var(--sb-border-control)]"
                     }`}
                   />
                   {errors.message && (
-                    <p id="contact-modal-message-error" role="alert" className="mt-1 text-xs text-[var(--sb-danger)]">
+                    <p id="contact-modal-message-error" role="alert" className="mt-1 sb-label text-[var(--sb-danger)]">
                       {resolveValidationMessage(errors.message, lang)}
                     </p>
                   )}
@@ -276,7 +276,7 @@ export function ContactModal({
 
                 <button
                   type="submit"
-                  className="btn-tactile flex w-full items-center justify-center gap-2.5 bg-ink px-6 py-3.5 text-xs font-bold tracking-[0.16em] text-pearl uppercase transition-colors hover:bg-accent hover:text-ink"
+                  className="btn-tactile flex w-full items-center justify-center gap-2.5 bg-ink px-6 py-3.5 sb-label font-bold tracking-[0.16em] text-pearl uppercase transition-colors hover:bg-accent hover:text-ink"
                 >
                   <Send className="h-4 w-4" strokeWidth={1.8} />
                   <span>{lang === "uk" ? "Надіслати запитання" : "Send Message"}</span>

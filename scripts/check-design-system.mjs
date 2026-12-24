@@ -72,6 +72,19 @@ const bare = (t) => t.replace(/^(?:[a-z0-9-]+:|\[[^\]]+\]:)+/, "").replace(/^!/,
  * Rule ids are stable keys in the baseline file.
  */
 const RULES = {
+  "tailwind-text-scale": {
+    title: "Legacy Tailwind text-xs / text-sm / text-base (use sb-label / sb-body / sb-lead or text-(length:--sb-font-*))",
+    check(line) {
+      if (isCommentLine(line)) return [];
+      const hits = [];
+      for (const s of classStrings(line)) {
+        for (const t of tokensOf(s)) {
+          if (/^text-(xs|sm|base)$/.test(bare(t))) hits.push(t);
+        }
+      }
+      return hits;
+    },
+  },
   "font-size-literal": {
     title: "Hard-coded font size (use an sb-* typography class or text-(length:--sb-font-*))",
     check(line) {
@@ -152,7 +165,8 @@ function scan() {
   const result = Object.fromEntries(Object.keys(RULES).map((r) => [r, {}]));
   for (const abs of listFiles()) {
     const rel = path.relative(ROOT, abs).split(path.sep).join("/");
-    const lines = fs.readFileSync(abs, "utf8").split("\n");
+    const content = fs.readFileSync(abs, "utf8");
+    const lines = content.split("\n");
     lines.forEach((line, i) => {
       for (const [id, rule] of Object.entries(RULES)) {
         const hits = rule.check(line);
@@ -162,6 +176,26 @@ function scan() {
         entry.lines.push(`${rel}:${i + 1}  ${hits.join(" ")}`);
       }
     });
+    // Also inspect multi-line className={`...`} template literals for cross-line container-override / token-conflict
+    for (const m of content.matchAll(/className\s*=\s*\{\s*`([^`]*\n[^`]*)`/g)) {
+      const snippet = m[1];
+      const lineNo = content.slice(0, m.index).split("\n").length;
+      const flat = `"${snippet.replace(/\$\{[^}]*\}/g, " ").replace(/\s+/g, " ")}"`;
+      for (const id of ["container-override", "token-conflict"]) {
+        const hits = RULES[id].check(flat);
+        if (!hits.length) continue;
+        // Avoid double-counting if the single-line pass already recorded hits on the same span
+        const spanLines = snippet.split("\n").length;
+        const entry = (result[id][rel] ??= { count: 0, lines: [] });
+        const already = entry.lines.some((l) => {
+          const ln = Number(l.split(":")[1]?.split(/\s/)[0]);
+          return ln >= lineNo && ln < lineNo + spanLines;
+        });
+        if (already) continue;
+        entry.count += hits.length;
+        entry.lines.push(`${rel}:${lineNo}  ${hits.join(" ")}`);
+      }
+    }
   }
   return result;
 }

@@ -181,7 +181,7 @@ function OrderTrackingInner() {
         </Link>
 
         {status === "loading" && (
-          <div className="mt-10 border-t border-parchment-line pt-8 text-sm text-muted">
+          <div className="mt-10 border-t border-parchment-line pt-8 sb-body text-muted">
             {lang === "uk"
               ? "Завантажуємо статус замовлення..."
               : "Loading order status..."}
@@ -193,7 +193,7 @@ function OrderTrackingInner() {
             <h1 className="font-display text-3xl font-bold text-ink">
               {lang === "uk" ? "Замовлення не знайдено" : "Order not found"}
             </h1>
-            <p className="mt-3 text-sm text-muted">
+            <p className="mt-3 sb-body text-muted">
               {lang === "uk"
                 ? "Перевірте номер замовлення або відкрийте посилання з листа підтвердження."
                 : "Please check the order number or open the link from your confirmation email."}
@@ -203,7 +203,7 @@ function OrderTrackingInner() {
 
         {status === "forbidden" && (
           <div className="mt-10 space-y-4 border-t border-parchment-line pt-8">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-accent uppercase">
+            <div className="inline-flex items-center gap-2 sb-label font-semibold tracking-[0.14em] text-accent uppercase">
               <Lock className="h-4 w-4" />
               <span>
                 {lang === "uk" ? "Захищений доступ" : "Protected access"}
@@ -214,7 +214,7 @@ function OrderTrackingInner() {
                 ? "Увійдіть, щоб переглянути це замовлення"
                 : "Sign in to view this order"}
             </h1>
-            <p className="max-w-lg text-sm leading-relaxed text-muted">
+            <p className="max-w-lg text-(length:--sb-font-body) leading-relaxed text-muted">
               {lang === "uk"
                 ? "Відкрийте посилання з листа підтвердження або увійдіть у кабінет через email."
                 : "Open the tracking link from your confirmation email or sign in to your account."}
@@ -222,7 +222,7 @@ function OrderTrackingInner() {
             <button
               type="button"
               onClick={() => openOverlay("account")}
-              className="btn-tactile bg-ink px-6 py-3.5 text-xs font-semibold tracking-[0.14em] text-pearl uppercase hover:bg-ink-soft"
+              className="btn-tactile bg-ink px-6 py-3.5 sb-label font-semibold tracking-[0.14em] text-pearl uppercase hover:bg-ink-soft"
             >
               {lang === "uk" ? "Увійти в кабінет" : "Sign In"}
             </button>
@@ -235,7 +235,7 @@ function OrderTrackingInner() {
             <div className="border-b border-parchment-line pb-8">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div
-                  className={`inline-flex items-center gap-2 text-xs font-semibold tracking-[0.16em] uppercase ${
+                  className={`inline-flex items-center gap-2 sb-label font-semibold tracking-[0.16em] uppercase ${
                     activeStep === null ? "text-accent" : "text-sage"
                   }`}
                 >
@@ -253,7 +253,7 @@ function OrderTrackingInner() {
                   title={
                     lang === "uk" ? "Скопіювати номер" : "Copy order number"
                   }
-                  className="inline-flex items-center gap-2 border border-parchment-line px-3 py-1.5 font-mono text-xs font-medium tracking-[0.08em] text-ink tabular-nums transition-colors hover:border-ink"
+                  className="inline-flex items-center gap-2 border border-parchment-line px-3 py-1.5 font-mono sb-label font-medium tracking-[0.08em] text-ink tabular-nums transition-colors hover:border-ink"
                 >
                   <span>{order.orderNumber}</span>
                   {copiedField === "order" ? (
@@ -271,7 +271,7 @@ function OrderTrackingInner() {
                 {lang === "uk" ? "Статус замовлення" : "Order Status"}
               </h1>
 
-              <p className="mt-3 text-sm text-muted">
+              <p className="mt-3 sb-body text-muted">
                 {new Date(order.createdAt).toLocaleDateString(
                   lang === "uk" ? "uk-UA" : "en-US",
                   { day: "numeric", month: "long", year: "numeric" }
@@ -318,7 +318,7 @@ function OrderTrackingInner() {
                 <h2 className="text-(length:--sb-font-micro) font-semibold tracking-[0.16em] text-muted uppercase">
                   {lang === "uk" ? "Ваше замовлення" : "Your Order"}
                 </h2>
-                <span className="text-xs text-muted tabular-nums">
+                <span className="sb-label text-muted tabular-nums">
                   {totalItemsCount}{" "}
                   {lang === "uk"
                     ? "шт."
@@ -335,14 +335,14 @@ function OrderTrackingInner() {
                     className="flex items-baseline justify-between gap-4 py-4"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm leading-snug font-medium text-ink">
+                      <p className="text-(length:--sb-font-body) leading-snug font-medium text-ink">
                         {item.title}
                       </p>
-                      <p className="mt-1 text-xs text-muted tabular-nums">
+                      <p className="mt-1 sb-label text-muted tabular-nums">
                         {item.variant ? `${item.variant} · ` : ""}× {item.qty}
                       </p>
                     </div>
-                    <span className="shrink-0 text-sm font-semibold text-ink tabular-nums">
+                    <span className="shrink-0 sb-body font-semibold text-ink tabular-nums">
                       <Price value={item.totalUah} lang={lang} />
                     </span>
                   </li>
@@ -350,7 +350,7 @@ function OrderTrackingInner() {
               </ul>
 
               {/* Totals Breakdown */}
-              <div className="space-y-2 border-b border-parchment-line py-5 text-xs">
+              <div className="space-y-2 border-b border-parchment-line py-5 sb-label">
                 {hasDiscounts && typeof order.subtotalUah === "number" && (
                   <div className="flex items-center justify-between text-muted">
                     <span>{lang === "uk" ? "Товари" : "Subtotal"}</span>
@@ -379,7 +379,7 @@ function OrderTrackingInner() {
                 )}
 
                 <div className="flex items-baseline justify-between gap-4 pt-2">
-                  <span className="text-xs font-semibold tracking-[0.14em] text-ink uppercase">
+                  <span className="sb-label font-semibold tracking-[0.14em] text-ink uppercase">
                     {lang === "uk" ? "Разом до сплати" : "Total"}
                   </span>
                   <span className="font-display text-2xl font-bold tracking-[-0.015em] text-ink tabular-nums sm:text-3xl">
@@ -395,9 +395,9 @@ function OrderTrackingInner() {
                 {lang === "uk" ? "Доставка та деталі" : "Delivery & Details"}
               </h2>
 
-              <dl className="divide-y divide-parchment-line border-y border-parchment-line text-sm">
+              <dl className="divide-y divide-parchment-line border-y border-parchment-line sb-body">
                 <div className="flex flex-col justify-between gap-1 py-3.5 sm:flex-row sm:items-baseline sm:gap-6">
-                  <dt className="shrink-0 text-xs font-medium tracking-[0.1em] text-muted uppercase">
+                  <dt className="shrink-0 sb-label font-medium tracking-[0.1em] text-muted uppercase">
                     {lang === "uk" ? "ТТН Нової Пошти" : "Nova Poshta Waybill"}
                   </dt>
                   <dd className="sm:text-right">
@@ -433,7 +433,7 @@ function OrderTrackingInner() {
                 </div>
 
                 <div className="flex flex-col justify-between gap-1 py-3.5 sm:flex-row sm:items-baseline sm:gap-6">
-                  <dt className="shrink-0 text-xs font-medium tracking-[0.1em] text-muted uppercase">
+                  <dt className="shrink-0 sb-label font-medium tracking-[0.1em] text-muted uppercase">
                     {lang === "uk" ? "Доставка" : "Delivery"}
                   </dt>
                   <dd className="text-ink sm:text-right">
@@ -442,7 +442,7 @@ function OrderTrackingInner() {
                       {order.delivery.branch ? `, ${order.delivery.branch}` : ""}
                     </span>
                     {deliveryTypeLabel && (
-                      <span className="mt-0.5 block text-xs text-muted">
+                      <span className="mt-0.5 block sb-label text-muted">
                         {deliveryTypeLabel}
                       </span>
                     )}
@@ -450,7 +450,7 @@ function OrderTrackingInner() {
                 </div>
 
                 <div className="flex flex-col justify-between gap-1 py-3.5 sm:flex-row sm:items-baseline sm:gap-6">
-                  <dt className="shrink-0 text-xs font-medium tracking-[0.1em] text-muted uppercase">
+                  <dt className="shrink-0 sb-label font-medium tracking-[0.1em] text-muted uppercase">
                     {lang === "uk" ? "Оплата" : "Payment"}
                   </dt>
                   <dd className="text-ink sm:text-right">
@@ -462,7 +462,7 @@ function OrderTrackingInner() {
 
             {!user && order.isClaimable && (
               <div className="mt-8 flex flex-col items-start justify-between gap-4 border-l-2 border-accent bg-accent-soft/50 px-5 py-4 sm:flex-row sm:items-center">
-                <p className="text-xs leading-relaxed text-ink-soft sm:text-sm">
+                <p className="text-(length:--sb-font-label) leading-relaxed text-ink-soft sm:text-(length:--sb-font-body)">
                   {lang === "uk"
                     ? "Увійдіть за кодом на пошту або через Google, щоб прив'язати це замовлення до кабінету."
                     : "Sign in with an email code or Google to link this order to your account."}

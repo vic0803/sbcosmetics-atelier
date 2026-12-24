@@ -285,7 +285,7 @@ export function AuthPanel({ onSuccess, compact = false }: AuthPanelProps) {
     return (
       <form onSubmit={handleVerifyOtp} noValidate className="space-y-5">
         <div className="flex items-center justify-between gap-3 border-b border-line pb-4">
-          <div className="flex items-center gap-2 text-xs font-semibold tracking-[0.1em] text-accent uppercase">
+          <div className="flex items-center gap-2 sb-label font-semibold tracking-[0.1em] text-accent uppercase">
             <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.8} />
             <span>{lang === "uk" ? "Код надіслано" : "Code sent"}</span>
           </div>
@@ -296,7 +296,7 @@ export function AuthPanel({ onSuccess, compact = false }: AuthPanelProps) {
               setOtpInput("");
               setErrorMsg("");
             }}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-muted transition-colors hover:text-ink"
+            className="inline-flex items-center gap-1.5 sb-label font-medium text-muted transition-colors hover:text-ink"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>{lang === "uk" ? "Змінити email" : "Change email"}</span>
@@ -307,7 +307,7 @@ export function AuthPanel({ onSuccess, compact = false }: AuthPanelProps) {
           <h3 className="font-display text-2xl font-semibold tracking-[-0.02em] text-ink">
             {lang === "uk" ? "Введіть 6-значний код" : "Enter 6-digit code"}
           </h3>
-          <p className="mt-1.5 text-sm leading-relaxed text-muted">
+          <p className="mt-1.5 text-(length:--sb-font-body) leading-relaxed text-muted">
             {lang === "uk" ? (
               <>
                 Ми надіслали одноразовий код на{" "}
@@ -362,7 +362,7 @@ export function AuthPanel({ onSuccess, compact = false }: AuthPanelProps) {
             })}
           </div>
           {errorMsg && (
-            <p className="mt-2.5 text-center text-xs font-medium text-accent">
+            <p className="mt-2.5 text-center sb-label font-medium text-accent">
               {errorMsg}
             </p>
           )}
@@ -370,14 +370,14 @@ export function AuthPanel({ onSuccess, compact = false }: AuthPanelProps) {
           <button
             type="submit"
             disabled={loading || otpInput.length < 6}
-            className="btn-tactile mt-4 flex min-h-[46px] w-full items-center justify-center gap-2 bg-aqua px-5 py-3 text-xs font-bold tracking-[0.14em] text-ink uppercase hover:bg-ink hover:text-pearl disabled:cursor-default disabled:border disabled:border-line disabled:bg-surface-soft disabled:text-muted disabled:hover:bg-surface-soft disabled:hover:text-muted"
+            className="btn-tactile mt-4 flex min-h-[46px] w-full items-center justify-center gap-2 bg-aqua px-5 py-3 sb-label font-bold tracking-[0.14em] text-ink uppercase hover:bg-ink hover:text-pearl disabled:cursor-default disabled:border disabled:border-line disabled:bg-surface-soft disabled:text-muted disabled:hover:bg-surface-soft disabled:hover:text-muted"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             <span>{lang === "uk" ? "Підтвердити та увійти" : "Verify & Sign In"}</span>
           </button>
         </div>
 
-        <div className="flex items-center justify-between gap-2 border-t border-line pt-4 text-xs text-muted">
+        <div className="flex items-center justify-between gap-2 border-t border-line pt-4 sb-label text-muted">
           <span>{lang === "uk" ? "Не отримали лист?" : "Didn't receive the email?"}</span>
           <button
             type="button"
@@ -407,7 +407,7 @@ export function AuthPanel({ onSuccess, compact = false }: AuthPanelProps) {
             {t("auth.title")}
           </h1>
         )}
-        <p className="mt-2.5 text-sm leading-relaxed text-ink-soft">
+        <p className="mt-2.5 text-(length:--sb-font-body) leading-relaxed text-ink-soft">
           {lang === "uk"
             ? "Увійдіть без пароля за одноразовим кодом на email або через Google."
             : "Sign in passwordlessly with a 6-digit email code or Google."}
@@ -437,13 +437,13 @@ export function AuthPanel({ onSuccess, compact = false }: AuthPanelProps) {
                 if (errorMsg) setErrorMsg("");
               }}
               placeholder="name@example.com"
-              className={`w-full rounded-none border bg-surface py-3.5 pl-10 pr-4 text-sm text-ink placeholder:text-muted/55 transition-colors focus:border-ink focus:outline-none ${
+              className={`w-full rounded-none border bg-surface py-3.5 pl-10 pr-4 sb-body text-ink placeholder:text-muted/55 transition-colors focus:border-ink focus:outline-none ${
                 errorMsg ? "border-accent" : "border-line"
               }`}
             />
           </div>
           {errorMsg && (
-            <p role="alert" className="mt-2 text-xs font-medium text-accent">
+            <p role="alert" className="mt-2 sb-label font-medium text-accent">
               {errorMsg}
             </p>
           )}
@@ -452,7 +452,7 @@ export function AuthPanel({ onSuccess, compact = false }: AuthPanelProps) {
         <button
           type="submit"
           disabled={loading}
-          className="btn-tactile flex min-h-[52px] w-full items-center justify-center gap-2.5 bg-ink px-6 py-3.5 text-xs font-semibold tracking-[0.14em] text-pearl uppercase hover:bg-ink-soft disabled:cursor-not-allowed disabled:opacity-60"
+          className="btn-tactile flex min-h-[52px] w-full items-center justify-center gap-2.5 bg-ink px-6 py-3.5 sb-label font-semibold tracking-[0.14em] text-pearl uppercase hover:bg-ink-soft disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -476,13 +476,13 @@ export function AuthPanel({ onSuccess, compact = false }: AuthPanelProps) {
         type="button"
         disabled={googleLoading}
         onClick={handleGoogleSignIn}
-        className="btn-tactile flex min-h-[52px] w-full items-center justify-center gap-3 border border-line-strong bg-surface px-6 py-3.5 text-xs font-semibold tracking-[0.14em] text-ink uppercase hover:border-ink disabled:cursor-not-allowed disabled:opacity-60"
+        className="btn-tactile flex min-h-[52px] w-full items-center justify-center gap-3 border border-line-strong bg-surface px-6 py-3.5 sb-label font-semibold tracking-[0.14em] text-ink uppercase hover:border-ink disabled:cursor-not-allowed disabled:opacity-60"
       >
         {googleLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon />}
         <span>{t("auth.google")}</span>
       </button>
 
-      <div className="flex items-start gap-3 border-l-2 border-accent bg-accent-soft/60 px-4 py-3.5 text-xs leading-relaxed text-ink-soft">
+      <div className="flex items-start gap-3 border-l-2 border-accent bg-accent-soft/60 px-4 py-3.5 text-(length:--sb-font-label) leading-relaxed text-ink-soft">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={1.7} />
         <p>
           {lang === "uk"
@@ -516,7 +516,7 @@ export function AuthPanel({ onSuccess, compact = false }: AuthPanelProps) {
         ].map((perk) => (
           <div key={perk.title} className="bg-parchment p-4">
             <perk.icon className="h-4 w-4 text-accent" strokeWidth={1.6} />
-            <p className="mt-2.5 text-xs font-semibold text-ink">{perk.title}</p>
+            <p className="mt-2.5 sb-label font-semibold text-ink">{perk.title}</p>
             <p className="mt-0.5 text-(length:--sb-font-micro) leading-snug text-muted">{perk.desc}</p>
           </div>
         ))}

@@ -545,7 +545,7 @@ export function RitualQuizWidget() {
               initial={!restoredCompleted ? { opacity: 0, y: 8 } : false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.18, ease: LUXURY_EASE }}
-              className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs font-semibold tracking-[0.12em] text-ink/80 uppercase sm:text-base"
+              className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 sb-label font-semibold tracking-[0.12em] text-ink/80 uppercase"
             >
               <span>
                 {complete
@@ -562,7 +562,7 @@ export function RitualQuizWidget() {
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.1em] text-ink/80 uppercase transition-colors hover:text-ink sm:text-base"
+                    className="inline-flex items-center gap-1.5 sb-label font-semibold tracking-[0.1em] text-ink/80 uppercase transition-colors hover:text-ink"
                   >
                     <RotateCcw className="h-4 w-4 sm:h-4.5 sm:w-4.5" strokeWidth={1.9} />
                     <span>{lang === "uk" ? "Скинути" : "Reset"}</span>
@@ -623,7 +623,7 @@ export function RitualQuizWidget() {
                     >
                       <div className="flex min-w-0 items-baseline gap-3 sm:gap-4">
                         <span
-                          className={`shrink-0 font-display text-base font-bold tracking-[0.12em] tabular-nums sm:text-lg ${
+                          className={`shrink-0 font-display sb-lead font-bold tracking-[0.12em] tabular-nums ${
                             selectedOption || isOpen
                               ? "text-accent"
                               : "text-ink/55"
@@ -644,7 +644,7 @@ export function RitualQuizWidget() {
                           </p>
                           {selectedOption && !isOpen && (
                             <p
-                              className={`mt-1 text-base font-semibold text-accent sm:text-[18px] ${
+                              className={`mt-1 sb-lead font-semibold text-accent ${
                                 complete ? "block" : "sm:hidden"
                               }`}
                             >
@@ -985,7 +985,7 @@ export function RitualQuizWidget() {
                               right: 0,
                             }}
                             transition={{ duration: 0.62, ease: SILK_ROLL_EASE }}
-                            className="text-xs leading-relaxed text-pearl/80 sm:text-sm"
+                            className="text-(length:--sb-font-label) leading-relaxed text-pearl/80 sm:text-(length:--sb-font-body)"
                           >
                             {recommendation.summary[lang]}
                           </motion.p>
@@ -1152,13 +1152,13 @@ export function RitualQuizWidget() {
                                   lang={lang}
                                 />
                               </span>
-                              <span className="text-sm leading-none tabular-nums text-pearl/50 line-through sm:text-base">
+                              <span className="text-(length:--sb-font-body) leading-none tabular-nums text-pearl/50 line-through sm:text-(length:--sb-font-lead)">
                                 <Price
                                   value={recommendation.totalPrice}
                                   lang={lang}
                                 />
                               </span>
-                              <span className="bg-aqua/18 px-2 py-0.5 text-xs font-bold tracking-[0.08em] text-aqua tabular-nums">
+                              <span className="bg-aqua/18 px-2 py-0.5 sb-label font-bold tracking-[0.08em] text-aqua tabular-nums">
                                 −10%
                               </span>
                             </div>
@@ -1196,7 +1196,7 @@ export function RitualQuizWidget() {
                           transition={{ duration: 0.24, ease: LUXURY_EASE }}
                           className="overflow-hidden"
                         >
-                          <div className="mt-3 flex items-center justify-between gap-3 border-t border-pearl/15 pt-3 text-sm text-pearl/90">
+                          <div className="mt-3 flex items-center justify-between gap-3 border-t border-pearl/15 pt-3 sb-body text-pearl/90">
                             <p className="leading-snug">
                               {lang === "uk" ? (
                                 <>
@@ -1254,7 +1254,7 @@ export function RitualQuizWidget() {
                         );
                         openOverlay("cart");
                       }}
-                      className="btn-tactile inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 bg-aqua px-6 py-3 text-xs font-bold tracking-[0.14em] text-ink uppercase transition-colors hover:bg-pearl sm:min-h-[48px] sm:flex-none sm:py-3.5"
+                      className="btn-tactile inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 bg-aqua px-6 py-3 sb-label font-bold tracking-[0.14em] text-ink uppercase transition-colors hover:bg-pearl sm:min-h-[48px] sm:flex-none sm:py-3.5"
                     >
                       <BoutiqueBagIcon className="h-4 w-4" strokeWidth={1.8} />
                       <span>
@@ -1267,7 +1267,7 @@ export function RitualQuizWidget() {
                     <button
                       type="button"
                       onClick={handleSaveAction}
-                      className={`btn-tactile hidden min-h-[48px] items-center justify-center gap-2 border px-5 py-3.5 text-xs font-bold tracking-[0.14em] uppercase transition-colors sm:inline-flex ${
+                      className={`btn-tactile hidden min-h-[48px] items-center justify-center gap-2 border px-5 py-3.5 sb-label font-bold tracking-[0.14em] uppercase transition-colors sm:inline-flex ${
                         showSaveAuthPrompt
                           ? "border-aqua text-aqua"
                           : "border-pearl/30 text-pearl hover:border-aqua hover:text-aqua"

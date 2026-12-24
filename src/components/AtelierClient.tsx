@@ -401,7 +401,7 @@ export function AtelierClient() {
               ))}
             </div>
 
-            <p className="text-base leading-relaxed text-ink/82 sm:text-lg">
+            <p className="text-(length:--sb-font-lead) leading-relaxed text-ink/82 sm:text-lg">
               {t("home.atelierBody")}
             </p>
           </motion.div>
@@ -460,7 +460,7 @@ export function AtelierClient() {
                   <p className="font-display text-xl font-bold tracking-[0.04em] text-pearl uppercase tabular-nums">
                     {fact.value}
                   </p>
-                  <p className="mt-1 text-xs leading-snug text-pearl/88">
+                  <p className="mt-1 text-(length:--sb-font-label) leading-snug text-pearl/88">
                     {fact.label[lang]}
                   </p>
                 </div>
@@ -615,7 +615,7 @@ export function AtelierClient() {
                             {step.num}
                           </span>
                           <span
-                            className={`font-display text-sm font-bold tracking-[0.06em] uppercase transition-colors ${
+                            className={`font-display sb-body font-bold tracking-[0.06em] uppercase transition-colors ${
                               isActive ? "text-ink" : "text-ink-soft group-hover:text-ink"
                             }`}
                           >
@@ -654,7 +654,7 @@ export function AtelierClient() {
                     {activeOrigin.lead[lang]}
                   </p>
 
-                  <p className="mt-6 text-base leading-[1.8] text-muted">
+                  <p className="mt-6 text-(length:--sb-font-lead) leading-[1.8] text-muted">
                     {activeOrigin.body[lang]}
                   </p>
 
@@ -662,7 +662,7 @@ export function AtelierClient() {
                     <p className="sb-meta font-semibold tracking-[0.14em] text-muted uppercase">
                       {activeOrigin.takeaway.label[lang]}
                     </p>
-                    <p className="mt-1 font-display text-sm font-bold tracking-[0.06em] text-ink uppercase">
+                    <p className="mt-1 font-display sb-body font-bold tracking-[0.06em] text-ink uppercase">
                       {activeOrigin.takeaway.value[lang]}
                     </p>
                   </div>
@@ -671,7 +671,7 @@ export function AtelierClient() {
 
               <div className="mt-10 flex max-w-[62ch] flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
                 <div>
-                  <p className="font-display text-sm font-bold tracking-[0.12em] text-ink uppercase">
+                  <p className="font-display sb-body font-bold tracking-[0.12em] text-ink uppercase">
                     Sophie Bilynska
                   </p>
                   <p className="mt-0.5 sb-meta tracking-[0.12em] text-muted uppercase">
@@ -708,10 +708,10 @@ export function AtelierClient() {
               <p className="eyebrow border-l-2 border-aqua pl-3 text-aqua">
                 {lang === "uk" ? "Слово засновниці" : "Founder's Note"}
               </p>
-              <p className="mt-5 text-xs font-semibold tracking-[0.18em] text-pearl/70 uppercase">
+              <p className="mt-5 sb-label font-semibold tracking-[0.18em] text-pearl/70 uppercase">
                 Sophie Bilynska
               </p>
-              <p className="mt-1 text-xs tracking-[0.12em] text-pearl/70 uppercase">
+              <p className="mt-1 sb-label tracking-[0.12em] text-pearl/70 uppercase">
                 {lang === "uk" ? "Сертифікований технолог · Львів" : "Certified Technologist · Lviv"}
               </p>
             </div>
@@ -751,7 +751,7 @@ export function AtelierClient() {
                   : "Four Principles Behind Every Formula"}
               </h2>
             </div>
-            <p className="max-w-sm text-xs tracking-[0.14em] text-muted uppercase">
+            <p className="max-w-sm sb-label tracking-[0.14em] text-muted uppercase">
               {lang === "uk"
                 ? "Наведіть або оберіть принцип, щоб побачити деталі"
                 : "Hover or select a principle to inspect the craft"}
@@ -872,7 +872,7 @@ export function AtelierClient() {
                             transition={{ duration: 0.34, ease: LUXURY_EASE }}
                             className="overflow-hidden"
                           >
-                            <p className="mt-4 max-w-2xl border-l border-line-strong pl-4 text-sm leading-relaxed text-ink/75">
+                            <p className="mt-4 max-w-2xl border-l border-line-strong pl-4 text-(length:--sb-font-body) leading-relaxed text-ink/75">
                               {p.detail[lang]}
                             </p>
                           </motion.div>
@@ -906,7 +906,7 @@ export function AtelierClient() {
                       <h3 className="mt-3 font-display text-xl leading-[1.15] font-bold tracking-[-0.015em] text-ink uppercase">
                         {p.title[lang]}
                       </h3>
-                      <p className="mt-2.5 text-sm leading-relaxed text-muted">
+                      <p className="mt-2.5 text-(length:--sb-font-body) leading-relaxed text-muted">
                         {p.desc[lang]}
                       </p>
                     </div>
@@ -937,7 +937,7 @@ export function AtelierClient() {
                               className="aspect-[16/10] w-full object-cover"
                             />
                           </div>
-                          <p className="mt-4 text-sm leading-relaxed text-ink/80">
+                          <p className="mt-4 text-(length:--sb-font-body) leading-relaxed text-ink/80">
                             {p.detail[lang]}
                           </p>
                           <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line pt-3">
@@ -985,7 +985,7 @@ export function AtelierClient() {
                   ? "Як зростали наші формули"
                   : "How Our Formulas Evolved"}
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
+              <p className="mt-3 text-(length:--sb-font-body) leading-relaxed text-muted sm:text-(length:--sb-font-lead)">
                 {lang === "uk"
                   ? "За кілька років лабораторія у Львові пройшла шлях від перших крафтових партій мила до сертифікованої ботанічної космецевтики. У каталозі ми тримаємо лише актуальні формули, а тут зберігаємо історію того, з чого все починалося."
                   : "Over the years, our Lviv lab grew from early small-batch artisan soaps into certified botanical skincare. Our catalog stays focused on current formulas, while this archive honors where it all began."}
@@ -994,7 +994,7 @@ export function AtelierClient() {
 
             <Link
               href="/catalog?category=body"
-              className="group inline-flex shrink-0 items-center gap-2 self-start text-xs font-semibold tracking-[0.16em] text-ink uppercase transition-colors hover:text-accent lg:self-end"
+              className="group inline-flex shrink-0 items-center gap-2 self-start sb-label font-semibold tracking-[0.16em] text-ink uppercase transition-colors hover:text-accent lg:self-end"
             >
               <span className="border-b border-ink/35 pb-0.5 transition-colors group-hover:border-accent">
                 {lang === "uk"
@@ -1035,10 +1035,10 @@ export function AtelierClient() {
                   <h3 className="font-display text-2xl leading-[1.12] font-bold tracking-[-0.015em] text-ink uppercase sm:text-3xl">
                     {item.title[lang]}
                   </h3>
-                  <p className="mt-3.5 text-sm leading-relaxed text-ink/82">
+                  <p className="mt-3.5 text-(length:--sb-font-body) leading-relaxed text-ink/82">
                     {item.desc[lang]}
                   </p>
-                  <p className="mt-3 text-sm leading-relaxed text-muted">
+                  <p className="mt-3 text-(length:--sb-font-body) leading-relaxed text-muted">
                     {item.story[lang]}
                   </p>
 
@@ -1048,7 +1048,7 @@ export function AtelierClient() {
                         <p className="sb-meta font-semibold tracking-[0.14em] text-muted uppercase">
                           {h.label[lang]}
                         </p>
-                        <p className="mt-1 font-display text-xs font-bold tracking-[0.05em] text-ink uppercase sm:text-sm">
+                        <p className="mt-1 font-display sb-label font-bold tracking-[0.05em] text-ink uppercase">
                           {h.value[lang]}
                         </p>
                       </div>
@@ -1102,14 +1102,14 @@ export function AtelierClient() {
             <div className="flex flex-col gap-3 sm:flex-row lg:col-span-5 lg:justify-end">
               <Link
                 href="/quiz"
-                className="btn-tactile inline-flex min-h-[52px] items-center justify-center gap-2.5 bg-ink px-7 py-3.5 text-xs font-bold tracking-[0.16em] text-pearl uppercase hover:bg-aqua hover:text-ink"
+                className="btn-tactile inline-flex min-h-[52px] items-center justify-center gap-2.5 bg-ink px-7 py-3.5 sb-label font-bold tracking-[0.16em] text-pearl uppercase hover:bg-aqua hover:text-ink"
               >
                 <Sparkles className="h-4 w-4 shrink-0" />
                 <span>{t("home.quizCta")}</span>
               </Link>
               <Link
                 href="/catalog"
-                className="btn-tactile inline-flex min-h-[52px] items-center justify-center gap-2.5 border border-ink bg-transparent px-7 py-3.5 text-xs font-semibold tracking-[0.16em] text-ink uppercase hover:border-aqua hover:bg-aqua"
+                className="btn-tactile inline-flex min-h-[52px] items-center justify-center gap-2.5 border border-ink bg-transparent px-7 py-3.5 sb-label font-semibold tracking-[0.16em] text-ink uppercase hover:border-aqua hover:bg-aqua"
               >
                 <span>{t("hero.ctaPrimary")}</span>
                 <ArrowRight className="h-4 w-4 shrink-0" />

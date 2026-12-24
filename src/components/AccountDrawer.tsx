@@ -31,7 +31,7 @@ export function AccountDrawer() {
               onClick={() => {
                 logout();
               }}
-              className="inline-flex items-center gap-2 py-1 text-sm font-medium text-muted transition-colors hover:text-ink"
+              className="inline-flex items-center gap-2 py-1 sb-body font-medium text-muted transition-colors hover:text-ink"
             >
               <LogOut className="h-4 w-4" strokeWidth={1.6} />
               <span>{t("auth.logout")}</span>
