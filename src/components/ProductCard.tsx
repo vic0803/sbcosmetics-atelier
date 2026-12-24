@@ -180,7 +180,7 @@ export function ProductCard({
 
           <WishlistButton
             productId={product.id}
-            className="btn-tactile pointer-events-auto flex h-[44px] w-[44px] items-center justify-center drop-shadow-[0_1px_4px_rgba(14,22,30,0.5)] transition-colors lg:pointer-events-none lg:group-hover:pointer-events-auto lg:group-focus-within:pointer-events-auto"
+            className="btn-tactile pointer-events-auto flex h-[44px] w-[44px] items-center justify-center sb-drop-shadow-icon transition-colors lg:pointer-events-none lg:group-hover:pointer-events-auto lg:group-focus-within:pointer-events-auto"
             iconClassName="h-5 w-5"
             strokeWidth={1.75}
             activeClassName="text-accent"
@@ -312,7 +312,7 @@ export function ProductCard({
                 type="button"
                 onClick={handleQuickAdd}
                 aria-label={t("common.addToCart")}
-                className={`flex h-[44px] w-[44px] shrink-0 cursor-pointer items-center justify-center drop-shadow-[0_1px_4px_rgba(14,22,30,0.55)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-75 ${
+                className={`flex h-[44px] w-[44px] shrink-0 cursor-pointer items-center justify-center sb-drop-shadow-icon transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-75 ${
                   justAdded
                     ? "scale-115 text-accent"
                     : "text-accent hover:scale-105 hover:text-pearl"
@@ -347,8 +347,8 @@ export function ProductCard({
       <div
         className={`relative aspect-[3/4] w-full overflow-hidden rounded-2xl border transition-all duration-300 ${
           dark
-            ? "border-pearl/12 bg-espresso shadow-[0_8px_28px_rgba(0,0,0,0.28)] group-hover:border-accent/55"
-            : "border-line bg-surface shadow-[0_2px_12px_rgba(23,26,28,0.03)] group-hover:border-accent/60 group-hover:shadow-[0_14px_34px_rgba(23,26,28,0.08)]"
+            ? "border-pearl/12 bg-espresso shadow-(--sb-shadow-card-dark) group-hover:border-accent/55"
+            : "border-line bg-surface shadow-(--sb-shadow-card) group-hover:border-accent/60 group-hover:shadow-(--sb-shadow-card-hover)"
         }`}
       >
         <Link

@@ -166,7 +166,7 @@ export function SlideSheet({
                   : "lg:w-[460px]"
             } ${
               isParchment
-                ? "border-t border-parchment-line bg-parchment shadow-[0_0_40px_rgba(14,22,30,0.16)] lg:border-l"
+                ? "border-t border-parchment-line bg-parchment shadow-(--sb-shadow-sheet) lg:border-l"
                 : "border-t border-line bg-surface shadow-2xl lg:border-l"
             }`}
           >

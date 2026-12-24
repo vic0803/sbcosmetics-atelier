@@ -449,7 +449,7 @@ export function AtelierClient() {
             initial={{ clipPath: "inset(0 100% 0 0)", opacity: 0.2 }}
             animate={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
             transition={{ duration: 0.9, delay: 0.16, ease: LUXURY_EASE }}
-            className="sb-container pointer-events-none absolute inset-x-0 top-0 z-10 hidden grid-cols-12 items-start gap-12 pt-7 text-pearl [text-shadow:0_1px_14px_rgba(14,22,30,0.5)] lg:grid"
+            className="sb-container pointer-events-none absolute inset-x-0 top-0 z-10 hidden grid-cols-12 items-start gap-12 pt-7 text-pearl sb-shadow-text-soft lg:grid"
           >
             <div className="col-span-5 grid grid-cols-3 gap-6">
               {heroFacts.map((fact) => (

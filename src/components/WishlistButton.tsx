@@ -179,7 +179,7 @@ export function WishlistButton({
                   left: coords.left,
                   width: coords.width,
                 }}
-                className="z-[90] flex items-stretch rounded-none border border-pearl/15 border-l-2 border-l-aqua bg-ink text-pearl shadow-[0_14px_36px_rgba(14,22,30,0.32)]"
+                className="z-[90] flex items-stretch rounded-none border border-pearl/15 border-l-2 border-l-aqua bg-ink text-pearl shadow-(--sb-shadow-popover)"
               >
                 <button
                   type="button"

@@ -129,3 +129,23 @@
     0 1px 8px rgba(15, 25, 34, 0.92),
     0 0 2px rgba(15, 25, 34, 0.8);
 }
+
+/* Level 4: Standardized Elevation & Surface Shadows */
+:root {
+  --sb-shadow-card: 0 2px 12px rgba(15, 25, 34, 0.04);
+  --sb-shadow-card-hover: 0 14px 34px rgba(15, 25, 34, 0.09);
+  --sb-shadow-card-dark: 0 8px 28px rgba(0, 0, 0, 0.28);
+  --sb-shadow-bar: 0 12px 32px rgba(15, 25, 34, 0.14);
+  --sb-shadow-sheet: 0 0 40px rgba(15, 25, 34, 0.16);
+  --sb-shadow-popover: 0 14px 36px rgba(15, 25, 34, 0.32);
+}
+
+@layer components {
+  .sb-shadow-text-soft {
+    text-shadow: 0 1px 14px rgba(15, 25, 34, 0.5);
+  }
+
+  .sb-drop-shadow-icon {
+    filter: drop-shadow(0 1px 4px rgba(15, 25, 34, 0.52));
+  }
+}
