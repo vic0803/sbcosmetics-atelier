@@ -144,7 +144,7 @@ export function Footer() {
                 <button
                   type="button"
                   onClick={() => openOverlay("account")}
-                  className="hover:text-pearl"
+                  className="inline-flex min-h-[24px] items-center hover:text-pearl"
                 >
                   {t("nav.account")}
                 </button>
@@ -153,7 +153,7 @@ export function Footer() {
                 <button
                   type="button"
                   onClick={() => openOverlay("cart")}
-                  className="hover:text-pearl"
+                  className="inline-flex min-h-[24px] items-center hover:text-pearl"
                 >
                   {t("nav.cart")}
                 </button>

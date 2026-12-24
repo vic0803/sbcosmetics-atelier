@@ -538,7 +538,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                               type="button"
                               onClick={() => selectImage(idx)}
                               aria-label={`${product.name[lang]} — ${idx + 1}`}
-                              className="flex items-center py-2"
+                              className="flex min-h-[24px] min-w-[24px] items-center justify-center py-2"
                             >
                               <span
                                 className={`block h-[2px] transition-all duration-300 ${

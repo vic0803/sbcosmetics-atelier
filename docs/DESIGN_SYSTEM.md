@@ -10,7 +10,7 @@ The system has three layers:
 2. **Contract** — `AGENTS.md` (rules) + this document (reference and allowed exceptions).
 3. **Automatic control** — `npm run check:design-system` (baseline guard) and `tests/design-system.test.ts` (zero-tolerance rules).
 
-Live preview of all primitives: **`/dev/ui-kit`** (noindex).
+Live preview of all primitives & tokens: **`/dev/ui-kit`** (noindex) — covers buttons (light/dark), sizes & states, `ButtonLink`, `IconButton`, `Badge`, all 15 `sb-*` typography roles, colour swatches, corner radius tokens, and form controls (`FormField`, `PhoneCountryInput`).
 
 Scope: the public storefront (`src/app`, `src/components`). The admin back office (`/admin`, `src/components/admin`)
 still uses its own legacy palette and is excluded from the checks.
@@ -65,6 +65,7 @@ overrides them. Use a token **or** a utility for a property, never both on one e
   `--sb-font-card-title`, `--sb-font-product-price`, `--sb-font-lead`, `--sb-font-body`, `--sb-font-secondary`,
   `--sb-font-eyebrow`, `--sb-font-label`, `--sb-font-button`, `--sb-font-meta`, `--sb-font-micro`.
 - No new `text-[NNpx]`, `text-[N.Nrem]` or `text-[clamp(…)]`.
+- No new legacy Tailwind `text-xs`, `text-sm`, or `text-base` in storefront components (use `sb-label`, `sb-body`, `sb-lead`, or `text-(length:--sb-font-*)`).
 - Font size must never get smaller at a larger breakpoint (`text-base sm:text-[15px]` is a bug: `text-base` is 1.125rem here).
 - Nothing below 11 px (`sb-micro`). Only exception: numeric counter bubbles over icons (`h-4 min-w-4`).
 
@@ -82,6 +83,11 @@ Defined in `src/styles/spacing.css` (`@layer components`).
 | `--sb-description-gap` | 16 → 24 px | Heading → description |
 | `--sb-action-gap` | 24 → 40 px | Description → CTA row |
 | `--sb-grid-gap` | 16 → 32 px | Card grids |
+| `--sb-radius-button` | `4px` | Tactile CTA & icon buttons (`.btn-tactile`, layered in `@layer components` so `rounded-*` utilities win) |
+| `--sb-radius-input` | `0px` | Inputs & boxed form controls (`rounded-(--sb-radius-input)`) |
+| `--sb-radius-card` | `0px` | Cards (`rounded-(--sb-radius-card)`) |
+| `--sb-radius-badge` | `0px` | Badges (`rounded-(--sb-radius-badge)`) |
+| `--sb-radius-pill` | `9999px` | Pill controls (`rounded-(--sb-radius-pill)` / `rounded-full`) |
 
 Use the variables as `mt-[var(--sb-heading-gap)]`, `gap-[var(--sb-grid-gap)]`. Avoid new one-off `py-[..]`/`mt-[..]` values for section rhythm.
 
@@ -149,7 +155,8 @@ Easings: `--ease-standard` `(0.4,0,0.2,1)`, `--ease-out` `(0.22,1,0.36,1)` (bran
 
 Shared rules:
 
-- Corners: square or 4 px (`.btn-tactile` sets 4 px). No `rounded-lg`/`rounded-xl` on storefront controls; pills only via `rounded-full` where already used.
+- **Class merging:** all UI primitives (`Button`, `ButtonLink`, `IconButton`, `Badge`, `PhoneCountryInput`) merge caller `className` via `cn()` from `src/lib/cn.ts` (`tailwind-merge` extended with `sb-*` typography and section groups), so caller overrides like `hidden lg:flex` or `rounded-full` always win over internal defaults.
+- Corners: token-driven via `--sb-radius-*` (`.btn-tactile` sets `var(--sb-radius-button)` inside `@layer components`, inputs/cards/badges are 0 px). No `rounded-lg`/`rounded-xl` on storefront controls; pills only via `rounded-full` where already used.
 - Hover accent is aqua; focus is the global `:focus-visible` ring (`--sb-focus-ring`). Never remove it with `outline-none` / `focus:outline-none` without a `focus-visible:` replacement.
 - Touch targets ≥ 24 × 24 px everywhere, ≥ 44 × 44 px for primary mobile controls.
 - Accessible name must contain the visible text (`aria-label="Ще: відкрити навігацію"` for a button showing «Ще»).
@@ -187,18 +194,22 @@ npm run check:design-system             # fails on any NEW violation vs the base
 npm run check:design-system -- --list   # show every current violation with file:line
 npm run check:design-system -- --update # after removing violations: lock the lower counts in
 npm run verify                          # typecheck + lint + design-system check + all tests
+npm run test:visual                     # Playwright visual regression (9 pages + header × 5 breakpoints)
+npm run test:visual:update              # update local visual baselines after an intentional UI change
 ```
 
 Rules checked per storefront `.tsx` file (counts compared with the baseline):
 
 | Rule id | Catches |
 |---|---|
+| `tailwind-text-scale` | legacy Tailwind `text-xs`, `text-sm`, `text-base` (use `sb-label`/`sb-body`/`sb-lead` or `text-(length:--sb-font-*)`) |
 | `font-size-literal` | `text-[NNpx]`, `text-[N.Nrem]`, `text-[clamp(…)]` … (tokens via `text-(length:--sb-font-*)` are fine) |
 | `color-literal` | `#hex`, `rgb()/rgba()/hsl()/oklch()` outside the allow-list above |
-| `container-override` | `sb-container` together with `max-w-*`, `mx-*`, `px-*`, `w-*` |
-| `token-conflict` | an `sb-*` token and a utility that set the same property on one element |
+| `container-override` | `sb-container` together with `max-w-*`, `mx-*`, `px-*`, `w-*` (single- and multi-line templates) |
+| `token-conflict` | an `sb-*` token and a utility that set the same property on one element (single- and multi-line templates) |
 
-Zero-tolerance rules in `tests/design-system.test.ts` (`npm test`): tokens stay layered, no reverse font scaling,
-no retired colours, nothing below 11 px, no direct `useReducedMotion()`.
+Zero-tolerance rules in `tests/design-system.test.ts` and `tests/ui-primitives.test.ts` (`npm test`): tokens stay layered,
+no reverse font scaling, no retired colours, nothing below 11 px, no direct `useReducedMotion()`, UI primitives use `cn()`,
+and `.btn-tactile` radius stays token-driven and layered.
 
 Adding a deliberate new exception: document it in section 7 first, then run `--update` and commit both files together.
