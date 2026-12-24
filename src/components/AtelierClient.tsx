@@ -582,7 +582,7 @@ export function AtelierClient() {
                         onMouseEnter={() => setActiveOriginIdx(idx)}
                         onFocus={() => setActiveOriginIdx(idx)}
                         onClick={() => setActiveOriginIdx(idx)}
-                        className="group relative block w-full py-3.5 pl-6 text-left transition-colors duration-300"
+                        className="group relative block w-full py-3.5 pl-6 text-left transition-colors duration-[var(--motion-medium)]"
                       >
                         {/* Active vertical progress bar overlapping the timeline rule */}
                         {isActive && (
@@ -601,7 +601,7 @@ export function AtelierClient() {
                         )}
                         <span
                           aria-hidden="true"
-                          className={`absolute top-5 -left-[3.5px] h-1.5 w-1.5 rounded-none transition-colors duration-300 ${
+                          className={`absolute top-5 -left-[3.5px] h-1.5 w-1.5 rounded-none transition-colors duration-[var(--motion-medium)] ${
                             isActive ? "bg-[var(--sb-aqua-light)]" : "bg-line-strong group-hover:bg-accent"
                           }`}
                         />
@@ -816,17 +816,17 @@ export function AtelierClient() {
                         setActivePillarIdx(idx);
                       }
                     }}
-                    className="group relative cursor-pointer py-8 outline-none transition-colors duration-300 lg:py-9"
+                    className="group relative cursor-pointer py-8 outline-none transition-colors duration-[var(--motion-medium)] lg:py-9"
                   >
                     <span
                       aria-hidden="true"
-                      className={`pointer-events-none absolute inset-y-6 left-0 w-[2px] bg-aqua transition-opacity duration-300 ${
+                      className={`pointer-events-none absolute inset-y-6 left-0 w-[2px] bg-aqua transition-opacity duration-[var(--motion-medium)] ${
                         isActive ? "opacity-100" : "opacity-0"
                       }`}
                     />
 
                     <div
-                      className={`transition-all duration-300 ${
+                      className={`transition-all duration-[var(--motion-medium)] ${
                         isActive ? "pl-5" : "pl-0"
                       }`}
                     >
@@ -911,7 +911,7 @@ export function AtelierClient() {
                       </p>
                     </div>
                     <ChevronDown
-                      className={`mt-1 h-4 w-4 shrink-0 text-muted transition-transform duration-300 ${
+                      className={`mt-1 h-4 w-4 shrink-0 text-muted transition-transform duration-[var(--motion-medium)] ${
                         isOpen ? "rotate-180 text-accent" : ""
                       }`}
                       strokeWidth={1.75}
@@ -1001,7 +1001,7 @@ export function AtelierClient() {
                   ? "Актуальний догляд для тіла"
                   : "Explore Current Body Care"}
               </span>
-              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-[var(--motion-medium)] group-hover:translate-x-1" />
             </Link>
           </div>
 
@@ -1018,7 +1018,7 @@ export function AtelierClient() {
               >
                 {/* Col 1–2: Architectural Numeral + Status */}
                 <div className="flex items-baseline justify-between gap-4 lg:col-span-2 lg:flex-col lg:items-start lg:justify-start lg:gap-3">
-                  <span className="font-display text-4xl leading-none font-bold tracking-[-0.03em] text-ink/18 tabular-nums transition-colors duration-300 group-hover:text-accent lg:text-5xl">
+                  <span className="font-display text-4xl leading-none font-bold tracking-[-0.03em] text-ink/18 tabular-nums transition-colors duration-[var(--motion-medium)] group-hover:text-accent lg:text-5xl">
                     {item.step}
                   </span>
                   <span
@@ -1065,7 +1065,7 @@ export function AtelierClient() {
                     alt={item.title[lang]}
                     loading="lazy"
                     decoding="async"
-                    className={`aspect-[16/10] w-full object-cover transition-all duration-700 ease-out group-hover:scale-[1.03] ${
+                    className={`aspect-[16/10] w-full object-cover transition-all duration-[var(--motion-cinematic)] ease-out group-hover:scale-[1.03] ${
                       item.archived ? "grayscale-[25%] group-hover:grayscale-0" : ""
                     }`}
                   />

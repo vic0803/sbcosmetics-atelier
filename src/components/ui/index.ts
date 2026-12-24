@@ -21,3 +21,4 @@ export {
   type BadgeVariant,
 } from "./Badge";
 export { PhoneCountryInput } from "./PhoneCountryInput";
+export { TextInput, TextArea } from "./TextControl";

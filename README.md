@@ -3,7 +3,7 @@
 Modern e-commerce storefront for **Sophie Bilynska Cosmetics** (Lviv, Ukraine).
 
 - **Live Preview:** https://vic0803.github.io/sbcosmetics-atelier/
-- **Stack:** Next.js 15 App Router · React 19 · TypeScript (`strict`) · Tailwind CSS v4 · `motion/react` · Local licensed `Futura PT`.
+- **Stack:** Next.js 16.5 App Router (Turbopack) · React 19 · TypeScript 6 (`strict`) · Tailwind CSS v4 · Prisma 7 + PostgreSQL 16 · Better Auth · `motion/react` · Local licensed `Futura PT`.
 
 ## Features
 - 11 real products & 3 curated Atelier gift sets (`uk` / `en`)

@@ -26,7 +26,7 @@ export function JournalArticleClient({ article }: { article: JournalArticle }) {
             href="/journal"
             className="group inline-flex items-center gap-2 sb-label font-semibold tracking-[0.16em] text-ink uppercase transition-colors hover:text-accent"
           >
-            <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-x-1" />
+            <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-[var(--motion-medium)] group-hover:-translate-x-1" />
             <span>{t("home.journalAll")}</span>
           </Link>
 
@@ -101,7 +101,7 @@ export function JournalArticleClient({ article }: { article: JournalArticle }) {
                       srcSet={imageSrcSet(p.image)}
                       sizes="96px"
                       alt={p.name[lang]}
-                      className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+                      className="h-full w-full object-cover transition-transform duration-[var(--motion-showcase)] hover:scale-105"
                     />
                   </Link>
                   <div className="min-w-0 flex-1">

@@ -354,7 +354,7 @@ export function AuthPanel({ onSuccess, compact = false }: AuthPanelProps) {
                   onKeyDown={(e) => handleOtpKeyDown(index, e)}
                   onFocus={(e) => e.currentTarget.select()}
                   placeholder="·"
-                  className={`h-12 w-full rounded-none border bg-surface text-center font-display text-xl font-medium tabular-nums text-ink placeholder:text-muted/40 transition-colors focus:border-ink focus:outline-none ${
+                  className={`h-12 w-full rounded-none border bg-surface text-center font-display text-xl font-medium tabular-nums text-ink placeholder:text-[var(--sb-text-placeholder)] transition-colors focus:border-ink focus:outline-none ${
                     digit ? "border-ink/45" : "border-line"
                   }`}
                 />
@@ -437,7 +437,7 @@ export function AuthPanel({ onSuccess, compact = false }: AuthPanelProps) {
                 if (errorMsg) setErrorMsg("");
               }}
               placeholder="name@example.com"
-              className={`w-full rounded-none border bg-surface py-3.5 pl-10 pr-4 sb-body text-ink placeholder:text-muted/55 transition-colors focus:border-ink focus:outline-none ${
+              className={`w-full rounded-none border bg-surface py-3.5 pl-10 pr-4 sb-body text-ink placeholder:text-[var(--sb-text-placeholder)] transition-colors focus:border-ink focus:outline-none ${
                 errorMsg ? "border-accent" : "border-line"
               }`}
             />

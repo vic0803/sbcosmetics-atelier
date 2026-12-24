@@ -53,3 +53,10 @@ test("UI primitives merge caller className via cn() instead of raw .join(' ')", 
     assert.doesNotMatch(src, /\.filter\(Boolean\)\s*\.join\(["'] ["']\)/, `${file} must not raw-join className`);
   }
 });
+
+test("cn: size roles and utility sizes merge per breakpoint without removing colors", () => {
+  assert.equal(cn("sb-body text-ink", "text-sm"), "text-ink text-sm");
+  assert.equal(cn("text-sm", "sb-body"), "sb-body");
+  assert.equal(cn("sb-label lg:sb-body", "lg:text-base"), "sb-label lg:text-base");
+  assert.equal(cn("sb-label", "text-(length:--sb-font-body)"), "text-(length:--sb-font-body)");
+});

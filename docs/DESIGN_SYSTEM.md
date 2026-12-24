@@ -118,7 +118,8 @@ Semantic variables (switch automatically inside `[data-theme="dark"]`, `.bg-ink`
 
 - Mark dark sections with `data-theme="dark"` so text, accent and focus-ring tokens flip together.
 - Opacity modifiers on tokens are fine (`text-ink/70`, `bg-ink/95`); raw `#hex`, `rgb()`, `rgba()` are not.
-- Image overlays: `sb-overlay-image-top`, `sb-overlay-product-default|hover|seamless`; text on photos: `sb-shadow-text-on-image`.
+- Image overlays: `sb-overlay-image-top`, `sb-overlay-product-default|hover|seamless`; text/icon shadows: `sb-shadow-text-on-image`, `sb-shadow-text-soft`, `sb-drop-shadow-icon`.
+- Elevation shadows (`src/styles/colors.css`): `--sb-shadow-card`, `--sb-shadow-card-hover`, `--sb-shadow-card-dark`, `--sb-shadow-bar`, `--sb-shadow-sheet`, `--sb-shadow-popover` (use via `shadow-(--sb-shadow-*)`).
 - Contrast: body text ≥ 4.5:1, large text (≥24 px or ≥18.66 px bold) ≥ 3:1. Values in `colors.css` comments are verified.
 - Retired values that must not come back: `#16212C`, `#131F2A`, `#2B849E`, `rgba(22,33,44,…)`.
 
@@ -193,10 +194,18 @@ Everything that already deviates is frozen in `design-system.baseline.json`. The
 npm run check:design-system             # fails on any NEW violation vs the baseline
 npm run check:design-system -- --list   # show every current violation with file:line
 npm run check:design-system -- --update # after removing violations: lock the lower counts in
-npm run verify                          # typecheck + lint + design-system check + all tests
+npm run verify                          # typecheck + lint + design-system check + all unit tests
+npm run verify:ui                       # Playwright responsive + UI audit across viewports & interactive flows
 npm run test:visual                     # Playwright visual regression (9 pages + header × 5 breakpoints)
-npm run test:visual:update              # update local visual baselines after an intentional UI change
+npm run test:visual:update              # update local visual baselines ONLY after manual diff review
 ```
+
+### AI-agent governance rules
+
+- Read this document before editing storefront UI and check `src/components/ui/` + `src/components/forms/` before creating new components.
+- Always merge primitive `className` props through `cn()` (`src/lib/cn.ts`).
+- Update `/dev/ui-kit` whenever a standard primitive or token changes.
+- Never raise `design-system.baseline.json` counts without explicit approval, and never run `test:visual:update` automatically to hide a visual diff.
 
 Rules checked per storefront `.tsx` file (counts compared with the baseline):
 

@@ -276,7 +276,7 @@ export function CartDrawer() {
                           srcSet={imageSrcSet(prod.image)}
                           sizes="96px"
                           alt={prod.name[lang]}
-                          className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.04]"
+                          className="h-full w-full object-cover transition-transform duration-[var(--motion-showcase)] hover:scale-[1.04]"
                         />
                       </Link>
                       <div className="min-w-0 flex-1">
@@ -350,7 +350,7 @@ export function CartDrawer() {
             </div>
             <div className="mt-2.5 h-[2px] w-full overflow-hidden rounded-none bg-parchment-line">
               <div
-                className={`h-full rounded-none transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`h-full rounded-none transition-all duration-[var(--motion-showcase)] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   remaining === 0 ? "bg-sage" : "bg-aqua-dark"
                 }`}
                 style={{ width: `${progress}%` }}
@@ -489,7 +489,7 @@ export function CartDrawer() {
                       srcSet={imageSrcSet(product.image)}
                       sizes="96px"
                       alt={product.name[lang]}
-                      className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.04]"
+                      className="h-full w-full object-cover transition-transform duration-[var(--motion-showcase)] hover:scale-[1.04]"
                     />
                   </Link>
 
@@ -680,7 +680,7 @@ export function CartDrawer() {
                     srcSet={imageSrcSet(upsellProduct.image)}
                     sizes="96px"
                     alt={upsellProduct.name[lang]}
-                    className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.04]"
+                    className="h-full w-full object-cover transition-transform duration-[var(--motion-showcase)] hover:scale-[1.04]"
                   />
                 </Link>
                 <div className="min-w-0 flex-1">

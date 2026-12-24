@@ -370,7 +370,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                         className="group flex min-h-[44px] max-w-14 flex-1 items-center py-3"
                       >
                         <span
-                          className={`block h-[2px] w-full transition-colors duration-300 ${
+                          className={`block h-[2px] w-full transition-colors duration-[var(--motion-medium)] ${
                             activeImage === idx
                               ? "bg-accent"
                               : "bg-line-strong group-hover:bg-ink/50"
@@ -411,7 +411,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                                 onClick={() => selectImage(idx)}
                                 aria-label={`${product.name[lang]} — ${idx + 1}`}
                                 aria-current={isCurrent ? "true" : undefined}
-                                className={`relative h-full w-full overflow-hidden border transition-all duration-300 ${
+                                className={`relative h-full w-full overflow-hidden border transition-all duration-[var(--motion-medium)] ${
                                   isCurrent
                                     ? "border-accent ring-1 ring-accent"
                                     : "border-parchment-line opacity-65 hover:border-ink/40 hover:opacity-100"
@@ -441,7 +441,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                                 aria-label={`${product.name[lang]} — ${idx + 1}`}
                                 aria-current={isCurrent ? "true" : undefined}
                                 style={{ height: "calc((100% - 50px) / 6)" }}
-                                className={`relative w-full shrink-0 overflow-hidden border transition-all duration-300 ${
+                                className={`relative w-full shrink-0 overflow-hidden border transition-all duration-[var(--motion-medium)] ${
                                   isCurrent
                                     ? "border-accent ring-1 ring-accent"
                                     : "border-parchment-line opacity-65 hover:border-ink/40 hover:opacity-100"
@@ -541,7 +541,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                               className="flex min-h-[24px] min-w-[24px] items-center justify-center py-2"
                             >
                               <span
-                                className={`block h-[2px] transition-all duration-300 ${
+                                className={`block h-[2px] transition-all duration-[var(--motion-medium)] ${
                                   isCurrent
                                     ? "w-7 bg-accent"
                                     : "w-3.5 bg-line-strong hover:bg-ink/50"
@@ -1058,7 +1058,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
           >
             <div
               aria-hidden={mobileDockMode !== "buy"}
-              className={`absolute inset-0 flex items-center justify-between gap-1.5 px-2 transition-opacity duration-200 ${
+              className={`absolute inset-0 flex items-center justify-between gap-1.5 px-2 transition-opacity duration-[var(--motion-fast)] ${
                 mobileDockMode === "buy"
                   ? "opacity-100 delay-100"
                   : "pointer-events-none opacity-0"
@@ -1118,7 +1118,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
               onClick={handleAdd}
               aria-hidden={mobileDockMode !== "nav"}
               tabIndex={mobileDockMode === "nav" ? 0 : -1}
-              className={`absolute inset-0 flex h-full w-full flex-col items-center justify-center gap-0.5 px-1.5 text-center leading-tight font-bold tracking-[0.04em] text-ink uppercase transition-opacity duration-200 ${
+              className={`absolute inset-0 flex h-full w-full flex-col items-center justify-center gap-0.5 px-1.5 text-center leading-tight font-bold tracking-[0.04em] text-ink uppercase transition-opacity duration-[var(--motion-fast)] ${
                 mobileDockMode === "nav"
                   ? "opacity-100 delay-100"
                   : "pointer-events-none opacity-0"
@@ -1149,7 +1149,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
               aria-expanded={mobileDockMode !== "buy"}
               aria-hidden={mobileDockMode !== "buy"}
               tabIndex={mobileDockMode === "buy" ? 0 : -1}
-              className={`absolute inset-0 flex h-full w-full flex-col items-center justify-center gap-1 text-[12px] font-semibold tracking-[0.01em] text-ink uppercase transition-opacity duration-200 hover:text-accent ${
+              className={`absolute inset-0 flex h-full w-full flex-col items-center justify-center gap-1 text-[12px] font-semibold tracking-[0.01em] text-ink uppercase transition-opacity duration-[var(--motion-fast)] hover:text-accent ${
                 mobileDockMode === "buy"
                   ? "opacity-100 delay-100"
                   : "pointer-events-none opacity-0"
@@ -1163,7 +1163,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
 
             <div
               aria-hidden={mobileDockMode !== "nav"}
-              className={`absolute inset-0 grid grid-cols-[1fr_1fr_1fr_38px] items-center transition-opacity duration-200 ${
+              className={`absolute inset-0 grid grid-cols-[1fr_1fr_1fr_38px] items-center transition-opacity duration-[var(--motion-fast)] ${
                 mobileDockMode === "nav"
                   ? "opacity-100 delay-100"
                   : "pointer-events-none opacity-0"

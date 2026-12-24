@@ -12,6 +12,7 @@ interface FormFieldProps {
   labelClassName?: string;
   children: (a11yProps: {
     id: string;
+    required: boolean;
     "aria-invalid": boolean | undefined;
     "aria-describedby": string | undefined;
   }) => ReactNode;
@@ -33,7 +34,7 @@ export function FormField({
 }: FormFieldProps) {
   const errorId = `${id}-error`;
   const hintId = `${id}-hint`;
-  const describedBy = [error ? errorId : null, hint ? hintId : null]
+  const describedBy = [error ? errorId : null, hint && !error ? hintId : null]
     .filter(Boolean)
     .join(" ");
 
@@ -46,6 +47,7 @@ export function FormField({
 
       {children({
         id,
+        required,
         "aria-invalid": error ? true : undefined,
         "aria-describedby": describedBy || undefined,
       })}

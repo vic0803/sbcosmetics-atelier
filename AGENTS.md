@@ -1,7 +1,7 @@
 # Sophie Bilynska Cosmetics — Atelier Storefront (`sbcosmetics-atelier`)
 
 ## Stack
-- Next.js 15 App Router + React 19 + TypeScript (`strict: true`) + Tailwind CSS v4 + Lucide icons + Motion.
+- Next.js 16.5 App Router (Turbopack) + React 19 + TypeScript 6 (`strict: true`) + Tailwind CSS v4 + Lucide icons + Motion 15.
 - Font: licensed local **Futura PT** only (`src/fonts/futura-pt-*.otf`, variable `--font-futura`).
 - Backend: Prisma 7 (`prisma-client` generator → `src/generated/prisma`, import from `@/generated/prisma/client`; driver adapter `@prisma/adapter-pg` in `src/lib/prisma.ts`) + PostgreSQL 16 (Docker locally), Better Auth.
 - Client Components must not import server modules (`@/lib/prisma`, `seo-config`, `catalog`, …); shared constants live in client-safe files such as `src/lib/seo-shared.ts` (enforced by `npm test`).
@@ -17,24 +17,30 @@
 Full reference and the list of allowed exceptions: [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md). Read it before creating a page or component.
 
 Do:
+- Read [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) before any UI change and check existing primitives (`src/components/ui/`, `src/components/forms/`) before creating new ones.
+- Merge caller `className` in UI primitives via `cn()` from `src/lib/cn.ts` (`tailwind-merge` with `sb-*` groups).
 - Wrap section content in `.sb-container` (nothing else on that element; nest a div for narrower columns).
 - Text sizes only via `sb-*` classes from `src/styles/typography.css` (or `text-(length:--sb-font-*)`).
-- Section rhythm via `sb-section-compact | standard | editorial`, page top via `sb-page-top[-breadcrumb]`.
+- Section rhythm via `sb-section-compact | standard | editorial`, page top via `sb-page-top[-breadcrumb]`, radii via `--sb-radius-*`, elevation shadows via `--sb-shadow-*`.
 - Colours only via tokens: `ink`, `ink-soft`, `muted`, `parchment`, `paper`, `ivory`, `surface`, `pearl`, `line*`, `accent`, `aqua`, `aqua-dark`, `sage`, `danger*`. Dark sections get `data-theme="dark"`.
-- Buttons, icon buttons and badges via `@/components/ui` (`Button`, `ButtonLink`, `IconButton`, `Badge`); form fields via `FormField`.
+- Buttons, icon buttons and badges via `@/components/ui` (`Button`, `ButtonLink`, `IconButton`, `Badge`, `PhoneCountryInput`); form fields via `FormField`.
+- Update `/dev/ui-kit` (`src/components/dev/UiKitClient.tsx`) whenever a standard UI primitive or token changes.
 - Motion durations/easings from `src/styles/motion.css` / `src/lib/motion.ts`; reduced motion via `useSafeReducedMotion()`.
 - Touch targets ≥ 24 px (≥ 44 px for primary mobile controls); keep the global `:focus-visible` ring.
 
 Don't:
-- No new `text-[NNpx]` / `text-[clamp(…)]`, no raw `#hex` / `rgba()` in components, no `max-w-* / mx-* / px-*` next to `sb-container`.
+- No new parallel typography scales (`text-xs`, `text-sm`, `text-base`), no new `text-[NNpx]` / `text-[clamp(…)]`, no raw `#hex` / `rgba()` without documented justification, no `max-w-* / mx-* / px-*` next to `sb-container`.
 - No `sb-*` token together with a utility that sets the same property (e.g. `sb-body leading-relaxed`).
 - No font size that shrinks at a larger breakpoint; nothing below 11 px.
+- Never increase `design-system.baseline.json` counts without explicit approval, and never overwrite Playwright visual baselines (`test:visual:update`) automatically to silence a diff.
 - Don't touch Header, the home Hero, `CreamAlchemySection` or the «Культові формули» carousel layout without an explicit request.
 - Don't "fix" the exceptions listed in `docs/DESIGN_SYSTEM.md` §7.
 
 ## Verification
 ```bash
-npm run verify        # typecheck + lint + check:design-system + all tests
+npm run verify        # typecheck + lint + check:design-system + all unit tests
+npm run verify:ui     # Playwright responsive + UI audit (overflow, price/title clip, focus, UA/EN)
+npm run test:visual   # Playwright visual regression against local baselines
 npm run build         # Next 16: dev writes to .next/dev, so build can run while dev is up
 ```
 `check:design-system` blocks any new violation versus `design-system.baseline.json`. The baseline may only go down

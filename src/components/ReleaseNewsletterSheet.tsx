@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, Mail, Sparkles } from "lucide-react";
 import { SlideSheet } from "./SlideSheet";
 import { useStore } from "@/context/StoreContext";
+import { TextInput } from "@/components/ui/TextControl";
 import { FormField } from "@/components/forms/FormField";
 import {
   extractFieldErrors,
@@ -288,7 +289,7 @@ export function ReleaseNewsletterSheet({
             error={resolveValidationMessage(fieldErrors.name, lang)}
           >
             {(a11y) => (
-              <input
+              <TextInput
                 {...a11y}
                 type="text"
                 autoComplete="name"
@@ -298,7 +299,7 @@ export function ReleaseNewsletterSheet({
                   if (fieldErrors.name) setFieldErrors((p) => ({ ...p, name: undefined }));
                 }}
                 placeholder={lang === "uk" ? "Софія" : "Sophie"}
-                className="mt-2 w-full rounded-none border border-[var(--sb-border-control)] bg-surface px-4 py-3 sb-body text-ink placeholder:text-[var(--sb-text-placeholder)] focus:border-[var(--sb-focus-ring)] focus:outline-none"
+                className="mt-2"
               />
             )}
           </FormField>
@@ -311,7 +312,7 @@ export function ReleaseNewsletterSheet({
             error={resolveValidationMessage(fieldErrors.email, lang)}
           >
             {(a11y) => (
-              <input
+              <TextInput
                 {...a11y}
                 type="email"
                 autoComplete="email"
@@ -322,7 +323,7 @@ export function ReleaseNewsletterSheet({
                   if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: undefined }));
                 }}
                 placeholder="name@example.com"
-                className="mt-2 w-full rounded-none border border-[var(--sb-border-control)] bg-surface px-4 py-3 sb-body text-ink placeholder:text-[var(--sb-text-placeholder)] focus:border-[var(--sb-focus-ring)] focus:outline-none"
+                className="mt-2"
               />
             )}
           </FormField>

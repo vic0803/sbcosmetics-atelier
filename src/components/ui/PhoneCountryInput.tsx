@@ -45,6 +45,7 @@ interface CountryOption {
 
 interface PhoneCountryInputProps {
   id?: string;
+  required?: boolean;
   value: string; // E.164 or raw phone string (e.g. "+380977617444" or "")
   onChange: (nextE164: string) => void;
   lang: Lang;
@@ -73,6 +74,7 @@ function parseExternalPhone(
 
 export function PhoneCountryInput({
   id,
+  required,
   value,
   onChange,
   lang,
@@ -286,6 +288,7 @@ export function PhoneCountryInput({
         <input
           id={id}
           type="tel"
+          required={required}
           size={1}
           inputMode="tel"
           autoComplete="tel"

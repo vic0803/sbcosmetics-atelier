@@ -661,7 +661,7 @@ export function RitualQuizWidget() {
                           </span>
                         )}
                         <ChevronDown
-                          className={`h-5 w-5 text-ink/70 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:text-ink ${
+                          className={`h-5 w-5 text-ink/70 transition-transform duration-[var(--motion-medium)] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:text-ink ${
                             isOpen ? "rotate-180 text-ink" : "rotate-0"
                           }`}
                           strokeWidth={1.9}
@@ -716,7 +716,7 @@ export function RitualQuizWidget() {
                                       opt.value
                                     )
                                   }
-                                  className={`btn-tactile group/opt relative flex flex-col items-start overflow-hidden border-l-2 text-left transition-colors duration-300 ${
+                                  className={`btn-tactile group/opt relative flex flex-col items-start overflow-hidden border-l-2 text-left transition-colors duration-[var(--motion-medium)] ${
                                     complete ? "p-4.5 sm:p-5" : "px-5 py-4 sm:px-6 sm:py-4.5"
                                   } ${
                                     selected
@@ -730,7 +730,7 @@ export function RitualQuizWidget() {
                                     className="pointer-events-none absolute inset-0 z-0 origin-left scale-x-0 bg-aqua transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/opt:scale-x-100"
                                   />
                                   <span
-                                    className={`relative z-10 font-display leading-snug font-semibold transition-colors duration-300 ${
+                                    className={`relative z-10 font-display leading-snug font-semibold transition-colors duration-[var(--motion-medium)] ${
                                       complete
                                         ? "text-(length:--sb-font-card-title)"
                                         : "text-(length:--sb-font-subsection-title)"
@@ -739,7 +739,7 @@ export function RitualQuizWidget() {
                                     {opt.label[lang]}
                                   </span>
                                   <span
-                                    className={`relative z-10 mt-2 leading-snug transition-colors duration-300 ${
+                                    className={`relative z-10 mt-2 leading-snug transition-colors duration-[var(--motion-medium)] ${
                                       complete
                                         ? "text-(length:--sb-font-body)"
                                         : "text-(length:--sb-font-lead)"
@@ -811,7 +811,7 @@ export function RitualQuizWidget() {
                             className="flex h-6 items-center justify-center px-0.5"
                           >
                             <span
-                              className={`block h-[2.5px] rounded-none transition-all duration-300 ${
+                              className={`block h-[2.5px] rounded-none transition-all duration-[var(--motion-medium)] ${
                                 isActive
                                   ? "w-10 bg-accent"
                                   : "w-5 bg-ink/20 hover:bg-ink/45"
@@ -1106,7 +1106,7 @@ export function RitualQuizWidget() {
                               className="flex h-6 min-w-6 items-center justify-center"
                             >
                               <span
-                                className={`block h-[2.5px] rounded-none transition-all duration-300 ${
+                                className={`block h-[2.5px] rounded-none transition-all duration-[var(--motion-medium)] ${
                                   isActive
                                     ? "w-7 bg-accent"
                                     : "w-2 bg-ink/20 hover:bg-ink/40"

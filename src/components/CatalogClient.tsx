@@ -175,7 +175,7 @@ function MobileCatalogCarousel<T>({
                   className="flex h-6 min-w-6 items-center justify-center"
                 >
                   <span
-                    className={`block h-[2.5px] rounded-none transition-all duration-300 ${
+                    className={`block h-[2.5px] rounded-none transition-all duration-[var(--motion-medium)] ${
                       isActive
                         ? "w-7 bg-accent"
                         : "w-2 bg-ink/20 hover:bg-ink/40"
@@ -213,14 +213,14 @@ function EditorialBundleCard({
         loading="lazy"
         decoding="async"
         draggable={false}
-        className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] lg:group-hover:scale-[1.04]"
+        className="absolute inset-0 h-full w-full object-cover transition-transform duration-[var(--motion-cinematic)] ease-[cubic-bezier(0.22,1,0.36,1)] lg:group-hover:scale-[1.04]"
       />
 
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-ink/45 via-ink/15 to-transparent transition-opacity duration-400 lg:opacity-0 lg:group-hover:opacity-100" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-ink/45 via-ink/15 to-transparent transition-opacity duration-[var(--motion-slow)] lg:opacity-0 lg:group-hover:opacity-100" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[36%] bg-gradient-to-t from-ink/90 via-ink/45 to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[64%] bg-gradient-to-t from-ink/96 via-ink/74 to-transparent transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:opacity-0 lg:group-hover:opacity-100" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[64%] bg-gradient-to-t from-ink/96 via-ink/74 to-transparent transition-opacity duration-[var(--motion-showcase)] ease-[cubic-bezier(0.22,1,0.36,1)] lg:opacity-0 lg:group-hover:opacity-100" />
 
-      <div className="relative z-10 flex items-center justify-between p-4 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] sm:p-5 lg:-translate-y-3 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100">
+      <div className="relative z-10 flex items-center justify-between p-4 transition-all duration-[var(--motion-slow)] ease-[cubic-bezier(0.22,1,0.36,1)] sm:p-5 lg:-translate-y-3 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100">
         <Badge variant="hit">{bundle.badge[lang]}</Badge>
       </div>
 
@@ -229,7 +229,7 @@ function EditorialBundleCard({
           {bundle.name[lang]}
         </h2>
 
-        <div className="grid grid-rows-[1fr] transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:grid-rows-[0fr] lg:opacity-0 lg:delay-75 lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100">
+        <div className="grid grid-rows-[1fr] transition-all duration-[var(--motion-slow)] ease-[cubic-bezier(0.22,1,0.36,1)] lg:grid-rows-[0fr] lg:opacity-0 lg:delay-75 lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100">
           <div className="overflow-hidden">
             <p className="mt-1.5 line-clamp-2 sb-body-secondary font-medium text-accent/95">
               {bundle.subtitle[lang]}
@@ -242,7 +242,7 @@ function EditorialBundleCard({
 
         <div className="mt-1.5 flex items-end justify-between gap-3">
           <div className="flex items-baseline gap-2 leading-none">
-            <span className="sb-product-price font-semibold tracking-wide text-accent transition-colors duration-300 lg:group-hover:text-pearl">
+            <span className="sb-product-price font-semibold tracking-wide text-accent transition-colors duration-[var(--motion-medium)] lg:group-hover:text-pearl">
               <Price value={bundle.bundlePrice} lang={lang} />
             </span>
             <span className="text-(length:--sb-font-label) leading-none text-pearl/50 line-through">
@@ -254,7 +254,7 @@ function EditorialBundleCard({
             type="button"
             onClick={onAdd}
             aria-label={addLabel}
-            className="btn-tactile flex h-11 w-11 shrink-0 items-center justify-center bg-surface text-ink transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-accent lg:absolute lg:right-5 lg:bottom-5 lg:translate-y-3 lg:opacity-0 lg:delay-75 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100"
+            className="btn-tactile flex h-11 w-11 shrink-0 items-center justify-center bg-surface text-ink transition-all duration-[var(--motion-slow)] ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-accent lg:absolute lg:right-5 lg:bottom-5 lg:translate-y-3 lg:opacity-0 lg:delay-75 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100"
           >
             <Plus className="h-[18px] w-[18px]" strokeWidth={1.9} />
           </button>
@@ -373,7 +373,7 @@ function ComingSoonTile({
         loading="lazy"
         decoding="async"
         draggable={false}
-        className="absolute inset-0 h-full w-full object-cover opacity-30 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] lg:group-hover:scale-[1.04]"
+        className="absolute inset-0 h-full w-full object-cover opacity-30 transition-transform duration-[var(--motion-cinematic)] ease-[cubic-bezier(0.22,1,0.36,1)] lg:group-hover:scale-[1.04]"
       />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-espresso via-ink/75 to-ink/55" />
 
@@ -855,7 +855,7 @@ export function CatalogClient({
                     type="button"
                     {...desktopFilterTabs.getTabProps(f.key)}
                     onClick={() => setFilter(f.key)}
-                    className={`group/cat relative flex items-center justify-between py-2.5 text-left transition-colors duration-200 ${
+                    className={`group/cat relative flex items-center justify-between py-2.5 text-left transition-colors duration-[var(--motion-fast)] ${
                       active
                         ? "font-bold text-ink"
                         : "font-medium text-ink-soft hover:text-ink"
@@ -878,7 +878,7 @@ export function CatalogClient({
                     {!active && (
                       <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] origin-left scale-x-0 bg-ink/25 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/cat:scale-x-100"
+                        className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] origin-left scale-x-0 bg-ink/25 transition-transform duration-[var(--motion-medium)] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/cat:scale-x-100"
                       />
                     )}
 

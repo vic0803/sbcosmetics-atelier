@@ -27,6 +27,7 @@ import {
   type NovaPoshtaSelectOption,
 } from "@/components/delivery/NovaPoshtaSelect";
 import { PhoneCountryInput } from "@/components/ui/PhoneCountryInput";
+import { TextInput } from "@/components/ui/TextControl";
 import { FormField } from "@/components/forms/FormField";
 import { Button, ButtonLink } from "@/components/ui";
 import { useStore, type OrderRecord } from "@/context/StoreContext";
@@ -493,6 +494,10 @@ export function CheckoutClient() {
         : branch.trim();
 
     setDeliveryErrors({});
+    if (process.env.NEXT_PUBLIC_SB_LOCAL_PREVIEW === "1") {
+      setSubmitError(lang === "uk" ? "Демо без бази даних. Замовлення не надіслано." : "Offline demo. No order was sent.");
+      return;
+    }
     setSubmitting(true);
 
     try {
@@ -636,8 +641,6 @@ export function CheckoutClient() {
     }
   };
 
-  const inputClass =
-    "w-full min-h-[52px] rounded-none border-0 border-b border-[var(--sb-border-control)] bg-transparent px-0 py-3 sb-body text-ink placeholder:text-[var(--sb-text-placeholder)] transition-colors hover:border-ink focus:border-[var(--sb-focus-ring)] focus:outline-none";
   const labelClass =
     "mb-1.5 block sb-label font-semibold tracking-[0.09em] text-[var(--sb-text-secondary)] uppercase";
 
@@ -1085,7 +1088,8 @@ export function CheckoutClient() {
                     error={resolveValidationMessage(deliveryErrors.firstName, lang)}
                   >
                     {(a11y) => (
-                      <input
+                      <TextInput
+                        appearance="underline"
                         {...a11y}
                         type="text"
                         autoComplete="given-name"
@@ -1095,11 +1099,6 @@ export function CheckoutClient() {
                           setDeliveryErrors((prev) => ({ ...prev, firstName: undefined }));
                         }}
                         placeholder={lang === "uk" ? "Олена" : "Olena"}
-                        className={`${inputClass} ${
-                          deliveryErrors.firstName
-                            ? "border-[var(--sb-danger)] focus:border-[var(--sb-danger)]"
-                            : ""
-                        }`}
                       />
                     )}
                   </FormField>
@@ -1111,7 +1110,8 @@ export function CheckoutClient() {
                     error={resolveValidationMessage(deliveryErrors.lastName, lang)}
                   >
                     {(a11y) => (
-                      <input
+                      <TextInput
+                        appearance="underline"
                         {...a11y}
                         type="text"
                         autoComplete="family-name"
@@ -1121,11 +1121,6 @@ export function CheckoutClient() {
                           setDeliveryErrors((prev) => ({ ...prev, lastName: undefined }));
                         }}
                         placeholder={lang === "uk" ? "Коваленко" : "Kovalenko"}
-                        className={`${inputClass} ${
-                          deliveryErrors.lastName
-                            ? "border-[var(--sb-danger)] focus:border-[var(--sb-danger)]"
-                            : ""
-                        }`}
                       />
                     )}
                   </FormField>
@@ -1137,7 +1132,8 @@ export function CheckoutClient() {
                     error={resolveValidationMessage(deliveryErrors.email, lang)}
                   >
                     {(a11y) => (
-                      <input
+                      <TextInput
+                        appearance="underline"
                         {...a11y}
                         type="email"
                         autoComplete="email"
@@ -1147,11 +1143,6 @@ export function CheckoutClient() {
                           setDeliveryErrors((prev) => ({ ...prev, email: undefined }));
                         }}
                         placeholder="name@example.com"
-                        className={`${inputClass} ${
-                          deliveryErrors.email
-                            ? "border-[var(--sb-danger)] focus:border-[var(--sb-danger)]"
-                            : ""
-                        }`}
                       />
                     )}
                   </FormField>
@@ -1161,6 +1152,7 @@ export function CheckoutClient() {
                     </label>
                     <PhoneCountryInput
                       id="chk-phone"
+                      required
                       variant="underline"
                       value={phone}
                       lang={lang}
@@ -1421,7 +1413,8 @@ export function CheckoutClient() {
                           <label htmlFor="chk-building" className={labelClass}>
                             {lang === "uk" ? "Будинок *" : "Building *"}
                           </label>
-                          <input
+                          <TextInput
+                            appearance="underline"
                             id="chk-building"
                             type="text"
                             required
@@ -1436,11 +1429,6 @@ export function CheckoutClient() {
                           aria-invalid={Boolean(deliveryErrors.building) || undefined}
                           aria-describedby={deliveryErrors.building ? "chk-building-error" : undefined}
                             placeholder={lang === "uk" ? "Напр. 15А" : "e.g. 15A"}
-                            className={`${inputClass} ${
-                              deliveryErrors.building
-                                ? "border-[var(--sb-danger)] focus:border-[var(--sb-danger)]"
-                                : ""
-                            }`}
                           />
                           {deliveryErrors.building && (
                             <p id="chk-building-error" role="alert" className="mt-1.5 sb-body font-medium text-[var(--sb-danger)]">
@@ -1452,7 +1440,8 @@ export function CheckoutClient() {
                           <label htmlFor="chk-flat" className={labelClass}>
                             {lang === "uk" ? "Квартира" : "Apartment"}
                           </label>
-                          <input
+                          <TextInput
+                            appearance="underline"
                             id="chk-flat"
                             type="text"
                             value={flat}
@@ -1468,11 +1457,6 @@ export function CheckoutClient() {
                             placeholder={
                               lang === "uk" ? "Необов'язково" : "Optional"
                             }
-                            className={`${inputClass} ${
-                              deliveryErrors.flat
-                                ? "border-[var(--sb-danger)] focus:border-[var(--sb-danger)]"
-                                : ""
-                            }`}
                           />
                           {deliveryErrors.flat && (
                             <p id="chk-flat-error" role="alert" className="mt-1.5 sb-body font-medium text-[var(--sb-danger)]">
@@ -1932,8 +1916,13 @@ export function CheckoutClient() {
                 </div>
               </div>
 
+              {process.env.NEXT_PUBLIC_SB_LOCAL_PREVIEW === "1" && !submitError && (
+                <p className="mt-4 sb-body-secondary text-ink-soft">
+                  {lang === "uk" ? "Демо без бази даних. Замовлення не надсилаються." : "Offline demo. Orders are disabled."}
+                </p>
+              )}
               {submitError && (
-                <p className="mt-4 border-l-2 border-accent bg-accent-soft/60 px-3.5 py-2.5 sb-label font-medium text-ink">
+                <p role="alert" className="mt-4 border-l-2 border-accent bg-accent-soft/60 px-3.5 py-2.5 sb-label font-medium text-ink">
                   {submitError}
                 </p>
               )}

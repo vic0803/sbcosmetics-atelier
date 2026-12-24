@@ -1551,7 +1551,7 @@ export function HomeClient({
                     loading="lazy"
                     decoding="async"
                     draggable={false}
-                    className={`pointer-events-none absolute inset-0 h-full w-full object-contain transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    className={`pointer-events-none absolute inset-0 h-full w-full object-contain transition-opacity duration-[var(--motion-showcase)] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       isActive ? "opacity-100" : "opacity-0"
                     }`}
                   />
@@ -1582,7 +1582,7 @@ export function HomeClient({
                     type="button"
                     {...careTabs.getTabProps(cat.key)}
                     onClick={() => setActiveCareKey(cat.key)}
-                    className={`relative px-3 py-3 text-base transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)] ${
+                    className={`relative px-3 py-3 sb-lead transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)] ${
                       isActive
                         ? "font-semibold text-ink"
                         : "font-normal text-ink-soft hover:text-ink"
@@ -1619,7 +1619,7 @@ export function HomeClient({
             <div className="mt-5 flex justify-center">
               <Link
                 href="/catalog"
-                className="group inline-flex items-center gap-1.5 py-1 text-sm font-medium text-ink transition-colors hover:text-accent"
+                className="group inline-flex items-center gap-1.5 py-1 sb-body font-medium text-ink transition-colors hover:text-accent"
               >
                 <span>{lang === "uk" ? "Увесь каталог" : "Full Catalog"}</span>
                 <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -1667,7 +1667,7 @@ export function HomeClient({
                       >
                         <div className="flex items-baseline gap-6 xl:gap-7">
                           <span
-                            className={`text-sm font-semibold tracking-[0.12em] tabular-nums transition-colors xl:text-base ${
+                            className={`sb-body font-semibold tracking-[0.12em] tabular-nums transition-colors ${
                               isActive
                                 ? "text-ink"
                                 : "text-muted group-hover:text-ink"
@@ -1687,7 +1687,7 @@ export function HomeClient({
                         </div>
 
                         <ArrowUpRight
-                          className={`h-5 w-5 transition-all duration-300 xl:h-6 xl:w-6 ${
+                          className={`h-5 w-5 transition-all duration-[var(--motion-medium)] xl:h-6 xl:w-6 ${
                             isActive
                               ? "translate-x-0.5 -translate-y-0.5 text-accent"
                               : "text-ink/38 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
@@ -1698,7 +1698,7 @@ export function HomeClient({
                         {/* Active accent rule directly below the active item */}
                         <span
                           aria-hidden="true"
-                          className={`pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] origin-left transition-all duration-300 ${
+                          className={`pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] origin-left transition-all duration-[var(--motion-medium)] ${
                             isActive
                               ? "scale-x-100 bg-accent opacity-100"
                               : "scale-x-0 bg-ink/15 opacity-0"
@@ -1713,11 +1713,11 @@ export function HomeClient({
                 <div className="mt-8 xl:mt-10">
                   <Link
                     href="/catalog"
-                    className="group inline-flex items-center gap-3 text-sm font-bold tracking-[0.18em] text-ink uppercase transition-colors hover:text-accent"
+                    className="group inline-flex items-center gap-3 sb-body font-bold tracking-[0.18em] text-ink uppercase transition-colors hover:text-accent"
                   >
                     <span>{lang === "uk" ? "Увесь каталог" : "Full Catalog"}</span>
                     <ArrowRight
-                      className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1.5 xl:h-5 xl:w-5"
+                      className="h-4 w-4 transition-transform duration-[var(--motion-medium)] group-hover:translate-x-1.5 xl:h-5 xl:w-5"
                       strokeWidth={2}
                     />
                   </Link>
@@ -1738,7 +1738,7 @@ export function HomeClient({
                     loading="lazy"
                     decoding="async"
                     draggable={false}
-                    className={`pointer-events-none absolute inset-0 h-full w-full object-contain object-center will-change-[opacity] transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    className={`pointer-events-none absolute inset-0 h-full w-full object-contain object-center will-change-[opacity] transition-opacity duration-[var(--motion-showcase)] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       isActive ? "opacity-100" : "opacity-0"
                     }`}
                   />
@@ -1781,7 +1781,7 @@ export function HomeClient({
               <span className="eyebrow border-l-2 border-accent pl-3 text-accent">
                 {lang === "uk" ? "Флагман у русі · Хіт №1" : "Flagship in Motion · No. 1 Hit"}
               </span>
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-pearl/75">
+              <span className="inline-flex items-center gap-1.5 sb-label font-semibold text-pearl/75">
                 <Star className="h-3.5 w-3.5 fill-accent text-accent" />
                 4.95 · 131 {t("pdp.reviewsLabel")}
               </span>
@@ -1838,11 +1838,11 @@ export function HomeClient({
                   ]
               ).map((row) => (
                 <div key={row.n} className="flex items-start gap-4 py-2.5 lg:py-4">
-                  <span className="mt-0.5 text-xs font-bold tracking-[0.16em] text-accent">
+                  <span className="mt-0.5 sb-label font-bold tracking-[0.16em] text-accent">
                     {row.n}
                   </span>
                   <div>
-                    <p className="font-display text-base font-semibold text-pearl lg:text-lg">
+                    <p className="font-display sb-lead font-semibold text-pearl">
                       {row.title}
                     </p>
                     <p className="mt-0.5 sb-body-secondary text-pearl/70">
@@ -1939,7 +1939,7 @@ export function HomeClient({
 
                 <Link
                   href="/catalog?category=sets"
-                  className="group inline-flex items-center gap-1.5 py-1 text-xs font-bold tracking-[0.14em] text-ink uppercase transition-colors hover:text-accent"
+                  className="group inline-flex items-center gap-1.5 py-1 sb-label font-bold tracking-[0.14em] text-ink uppercase transition-colors hover:text-accent"
                 >
                   <span className="border-b border-ink/35 pb-0.5 transition-colors group-hover:border-accent">
                     {lang === "uk" ? "Усі набори" : "Explore All Sets"}
@@ -2006,7 +2006,7 @@ export function HomeClient({
                             openOverlay("cart");
                           }}
                           aria-label={`${t("common.addToCart")}: ${bundle.name[lang]}`}
-                          className="btn-tactile pointer-events-auto inline-flex h-10 items-center justify-center gap-1.5 bg-aqua px-3.5 text-xs font-bold tracking-[0.12em] text-ink uppercase hover:bg-pearl"
+                          className="btn-tactile pointer-events-auto inline-flex h-10 items-center justify-center gap-1.5 bg-aqua px-3.5 sb-label font-bold tracking-[0.12em] text-ink uppercase hover:bg-pearl"
                         >
                           <BoutiqueBagIcon className="h-3.5 w-3.5" strokeWidth={1.9} />
                           <span>{lang === "uk" ? "У кошик" : "Add"}</span>
@@ -2035,19 +2035,19 @@ export function HomeClient({
                       loading="lazy"
                       decoding="async"
                       draggable={false}
-                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-[var(--motion-cinematic)] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
                     />
                     <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-ink/50 via-ink/15 to-transparent" />
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[54%] bg-gradient-to-t from-ink/95 via-ink/68 to-transparent" />
 
                     <div className="pointer-events-none relative z-20 p-5 lg:p-6">
-                      <span className="border-l-2 border-aqua bg-ink/95 px-3 py-1.5 text-xs leading-none font-bold tracking-[0.16em] text-aqua uppercase">
+                      <span className="border-l-2 border-aqua bg-ink/95 px-3 py-1.5 sb-label font-bold tracking-[0.16em] text-aqua uppercase">
                         {BUNDLES[0].badge[lang]}
                       </span>
                     </div>
 
                     <div className="pointer-events-none relative z-20 mt-auto p-5 lg:p-6">
-                      <p className="text-xs font-semibold tracking-[0.16em] text-aqua uppercase">
+                      <p className="sb-label font-semibold tracking-[0.16em] text-aqua uppercase">
                         {lang === "uk" ? "Готовий набір" : "Curated Set"}
                       </p>
                       <h3 className="mt-1 sb-card-title font-bold text-pearl">
@@ -2074,7 +2074,7 @@ export function HomeClient({
                             openOverlay("cart");
                           }}
                           aria-label={`${t("common.addToCart")}: ${BUNDLES[0].name[lang]}`}
-                          className="btn-tactile pointer-events-auto inline-flex h-10 items-center justify-center gap-2 bg-aqua px-4 text-xs font-bold tracking-[0.12em] text-ink uppercase transition-colors hover:bg-pearl"
+                          className="btn-tactile pointer-events-auto inline-flex h-10 items-center justify-center gap-2 bg-aqua px-4 sb-label font-bold tracking-[0.12em] text-ink uppercase transition-colors hover:bg-pearl"
                         >
                           <BoutiqueBagIcon className="h-3.5 w-3.5" strokeWidth={1.9} />
                           <span>{lang === "uk" ? "У кошик" : "Add"}</span>
@@ -2103,7 +2103,7 @@ export function HomeClient({
                       loading="lazy"
                       decoding="async"
                       draggable={false}
-                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-[var(--motion-cinematic)] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
                     />
                     <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-ink/50 to-transparent" />
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[72%] bg-gradient-to-t from-ink/95 via-ink/72 to-transparent" />
@@ -2216,13 +2216,13 @@ export function HomeClient({
                       >
                         <span className="inline-flex items-baseline gap-2">
                           <span
-                            className={`text-xs font-bold tracking-[0.14em] tabular-nums transition-colors ${
+                            className={`sb-label font-bold tracking-[0.14em] tabular-nums transition-colors ${
                               isSelected ? "text-accent" : "text-muted"
                             }`}
                           >
                             {item.num}
                           </span>
-                          <span className="text-xs font-bold tracking-[0.13em] uppercase">
+                          <span className="sb-label font-bold tracking-[0.13em] uppercase">
                             {item.shortLabel[lang]}
                           </span>
                         </span>
@@ -2261,10 +2261,10 @@ export function HomeClient({
                     </AnimatePresence>
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-ink/75 via-ink/25 to-transparent" />
                     <div className="absolute bottom-4 left-4 z-10 flex items-center gap-2.5 border-l-2 border-aqua bg-ink/90 px-3 py-1.5 backdrop-blur-xs">
-                      <span className="text-xs font-bold tracking-[0.15em] text-aqua tabular-nums">
+                      <span className="sb-label font-bold tracking-[0.15em] text-aqua tabular-nums">
                         {activeItem.num}
                       </span>
-                      <span className="text-xs font-semibold tracking-[0.12em] text-pearl uppercase">
+                      <span className="sb-label font-semibold tracking-[0.12em] text-pearl uppercase">
                         {activeItem.role[lang]}
                       </span>
                     </div>
@@ -2283,7 +2283,7 @@ export function HomeClient({
                       >
                         <div>
                           <div className="flex items-center justify-between gap-4">
-                            <span className="text-xs font-bold tracking-[0.16em] text-accent uppercase">
+                            <span className="sb-label font-bold tracking-[0.16em] text-accent uppercase">
                               {activeItem.role[lang]}
                             </span>
                             <span aria-hidden="true" className="font-display text-3xl leading-none font-light text-ink/20 tabular-nums lg:text-4xl">
@@ -2295,25 +2295,26 @@ export function HomeClient({
                             {activeItem.name[lang]}
                           </h3>
 
-                          <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink-soft sm:text-base">
+                          <p className="mt-4 max-w-xl sb-body text-ink-soft">
                             {activeItem.desc[lang]}
                           </p>
                         </div>
 
-                        <div className="mt-8 pt-6 border-t border-line/80">
-                          <p className="text-xs font-bold tracking-[0.16em] text-muted uppercase">
+                        <div className="@container mt-8 border-t border-line/80 pt-6">
+                          <p className="sb-label font-bold tracking-[0.16em] text-muted uppercase">
                             {lang === "uk" ? "У складі формул" : "Featured in Formulas"}
                           </p>
 
-                          <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                          <div className="mt-3.5 grid grid-cols-1 gap-3 @[560px]:grid-cols-2">
                             {linkedProducts.map((p) => (
                               <div
                                 key={p.id}
-                                className="group flex items-center gap-3.5 rounded-none bg-surface p-2.5 pr-3.5 transition-colors hover:bg-paper"
+                                data-active-formula-card={p.id}
+                                className="group flex items-center gap-2 rounded-none bg-surface p-2 @[360px]:gap-3.5 @[360px]:p-2.5 @[360px]:pr-3.5 transition-colors hover:bg-paper"
                               >
                                 <Link
                                   href={`/product/${p.id}`}
-                                  className="relative h-16 w-16 shrink-0 overflow-hidden bg-espresso"
+                                  className="relative h-11 w-11 shrink-0 @[360px]:h-16 @[360px]:w-16 overflow-hidden bg-espresso"
                                 >
                                   <img
                                     loading="lazy"
@@ -2322,25 +2323,25 @@ export function HomeClient({
                                     srcSet={imageSrcSet(p.image)}
                                     sizes="64px"
                                     alt={p.name[lang]}
-                                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                    className="h-full w-full object-cover transition-transform duration-[var(--motion-showcase)] group-hover:scale-105"
                                   />
                                 </Link>
 
                                 <div className="min-w-0 flex-1">
                                   <Link
                                     href={`/product/${p.id}`}
-                                    className="block truncate font-display text-sm font-semibold text-ink transition-colors hover:text-accent"
+                                    className="line-clamp-2 font-display sb-body-secondary font-semibold text-ink transition-colors hover:text-accent"
                                   >
                                     {p.line ? p.line[lang] : p.name[lang]}
                                   </Link>
-                                  <p className="mt-0.5 text-xs font-medium text-muted tabular-nums">
+                                  <p className="mt-0.5 whitespace-nowrap sb-label font-medium text-muted tabular-nums">
                                     <Price value={p.price} lang={lang} />
                                   </p>
                                 </div>
 
                                 <IconButton
                                   variant="solid"
-                                  size="sm"
+                                  size="md"
                                   icon={Plus}
                                   iconStrokeWidth={2}
                                   onClick={() => {
@@ -2405,7 +2406,7 @@ export function HomeClient({
                             srcSet={imageSrcSet(reviewedProduct.image)}
                             sizes="(min-width: 1024px) 34vw, 92vw"
                             alt={rev.productName[lang]}
-                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                            className="h-full w-full object-cover transition-transform duration-[var(--motion-showcase)] group-hover:scale-[1.04]"
                           />
                           <span className="absolute bottom-2 left-2 bg-ink/90 px-2.5 py-1 sb-meta font-semibold tracking-[0.12em] text-pearl uppercase">
                             {reviewedProduct.line ? reviewedProduct.line[lang] : rev.productName[lang]}
@@ -2422,7 +2423,7 @@ export function HomeClient({
                         <p className="mt-3 min-h-[72px] sb-body text-ink-soft">
                           «{rev.text[lang]}»
                         </p>
-                        <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-xs font-semibold text-ink">
+                        <div className="mt-4 flex items-center justify-between border-t border-line pt-3 sb-label font-semibold text-ink">
                           <span>{rev.author[lang]}</span>
                           <span className="text-accent">{rev.city[lang]}</span>
                         </div>
@@ -2454,7 +2455,7 @@ export function HomeClient({
                           srcSet={imageSrcSet(reviewedProduct.image)}
                           sizes="(min-width: 1024px) 34vw, 92vw"
                           alt={rev.productName[lang]}
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                          className="h-full w-full object-cover transition-transform duration-[var(--motion-showcase)] group-hover:scale-[1.04]"
                         />
                         <span className="absolute bottom-2 left-2 bg-ink/90 px-2.5 py-1 sb-meta font-semibold tracking-[0.12em] text-pearl uppercase">
                           {reviewedProduct.line ? reviewedProduct.line[lang] : rev.productName[lang]}
@@ -2471,7 +2472,7 @@ export function HomeClient({
                       <p className="mt-3 flex-1 sb-body text-ink-soft">
                         «{rev.text[lang]}»
                       </p>
-                      <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-xs font-semibold text-ink">
+                      <div className="mt-4 flex items-center justify-between border-t border-line pt-3 sb-label font-semibold text-ink">
                         <span>{rev.author[lang]}</span>
                         <span className="text-accent">{rev.city[lang]}</span>
                       </div>

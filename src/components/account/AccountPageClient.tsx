@@ -904,7 +904,7 @@ export function AccountPageClient({
                                 <Price value={order.total} lang={lang} />
                               </span>
                               <ChevronDown
-                                className={`h-4 w-4 text-muted transition-transform duration-200 ${
+                                className={`h-4 w-4 text-muted transition-transform duration-[var(--motion-fast)] ${
                                   isExpanded ? "rotate-180 text-ink" : ""
                                 }`}
                               />
@@ -1256,7 +1256,7 @@ export function AccountPageClient({
                     ? "Введіть код (наприклад, ATELIER-1000)"
                     : "Enter code (e.g. ATELIER-1000)"
                 }
-                className="flex-1 rounded-none border border-line bg-surface px-4 py-3 sb-lead text-ink uppercase placeholder:normal-case placeholder:text-muted/60 focus:border-ink focus:outline-none"
+                className="flex-1 rounded-none border border-line bg-surface px-4 py-3 sb-lead text-ink uppercase placeholder:normal-case placeholder:text-[var(--sb-text-placeholder)] focus:border-ink focus:outline-none"
               />
               <button
                 type="submit"

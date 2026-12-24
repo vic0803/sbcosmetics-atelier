@@ -325,7 +325,7 @@ export function JournalListClient({
                     srcSet={imageSrcSet(leadArticle.cover)}
                     sizes="(min-width: 1024px) 66vw, 92vw"
                     alt={leadArticle.title[lang]}
-                    className="aspect-[16/10] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                    className="aspect-[16/10] w-full object-cover transition-transform duration-[var(--motion-cinematic)] ease-out group-hover:scale-[1.03]"
                   />
                 </div>
 
@@ -336,7 +336,7 @@ export function JournalListClient({
                     <span className="text-accent">{leadArticle.category[lang]}</span>
                   </div>
 
-                  <h2 className="mt-4 sb-section-title-compact font-bold text-ink uppercase transition-colors duration-300 group-hover:text-accent">
+                  <h2 className="mt-4 sb-section-title-compact font-bold text-ink uppercase transition-colors duration-[var(--motion-medium)] group-hover:text-accent">
                     {leadArticle.title[lang]}
                   </h2>
 
@@ -352,7 +352,7 @@ export function JournalListClient({
                     <span className="border-b border-ink/35 pb-0.5 transition-colors group-hover:border-accent">
                       {t("common.readMore")}
                     </span>
-                    <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    <ArrowUpRight className="h-4 w-4 transition-transform duration-[var(--motion-medium)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </span>
                 </div>
               </Link>
@@ -378,7 +378,7 @@ export function JournalListClient({
                       alt={article.title[lang]}
                       loading="lazy"
                       decoding="async"
-                      className="aspect-[16/10] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                      className="aspect-[16/10] w-full object-cover transition-transform duration-[var(--motion-cinematic)] ease-out group-hover:scale-[1.03]"
                     />
                   </div>
 
@@ -391,7 +391,7 @@ export function JournalListClient({
                     <span className="text-muted tabular-nums">{article.readTime[lang]}</span>
                   </div>
 
-                  <h3 className="mt-3.5 font-display text-xl leading-[1.15] font-bold tracking-[-0.015em] text-ink uppercase transition-colors duration-300 group-hover:text-accent sm:text-2xl">
+                  <h3 className="mt-3.5 font-display text-xl leading-[1.15] font-bold tracking-[-0.015em] text-ink uppercase transition-colors duration-[var(--motion-medium)] group-hover:text-accent sm:text-2xl">
                     {article.title[lang]}
                   </h3>
 
@@ -403,7 +403,7 @@ export function JournalListClient({
                     <span className="text-muted tabular-nums">{article.date[lang]}</span>
                     <span className="inline-flex items-center gap-1.5 font-semibold text-ink transition-colors group-hover:text-accent">
                       <span>{t("common.readMore")}</span>
-                      <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-[var(--motion-medium)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </span>
                   </div>
                 </Link>
@@ -437,7 +437,7 @@ export function JournalListClient({
                   >
                     {/* Index + Category */}
                     <div className="flex items-baseline justify-between gap-3 sm:col-span-3 lg:col-span-2 lg:flex-col lg:items-start lg:gap-1.5">
-                      <span aria-hidden="true" className="font-display text-2xl leading-none font-bold tracking-[-0.03em] text-ink/20 tabular-nums transition-colors duration-300 group-hover:text-accent lg:text-3xl">
+                      <span aria-hidden="true" className="font-display text-2xl leading-none font-bold tracking-[-0.03em] text-ink/20 tabular-nums transition-colors duration-[var(--motion-medium)] group-hover:text-accent lg:text-3xl">
                         {formatIndex(archiveStartOffset + idx)}
                       </span>
                       <span className="sb-meta font-semibold tracking-[0.14em] text-accent uppercase">
@@ -447,7 +447,7 @@ export function JournalListClient({
 
                     {/* Title + Compact 1-2 line Excerpt + Date */}
                     <div className="sm:col-span-6 lg:col-span-7">
-                      <h3 className="sb-card-title font-bold tracking-[-0.01em] text-ink uppercase transition-colors duration-300 group-hover:text-accent">
+                      <h3 className="sb-card-title font-bold tracking-[-0.01em] text-ink uppercase transition-colors duration-[var(--motion-medium)] group-hover:text-accent">
                         {article.title[lang]}
                       </h3>
                       <p className="mt-2 line-clamp-2 sb-body-secondary text-muted">
@@ -468,10 +468,10 @@ export function JournalListClient({
                           alt={article.title[lang]}
                           loading="lazy"
                           decoding="async"
-                          className="aspect-[16/10] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                          className="aspect-[16/10] w-full object-cover transition-transform duration-[var(--motion-cinematic)] ease-out group-hover:scale-[1.04]"
                         />
                       </div>
-                      <ArrowUpRight className="h-4 w-4 shrink-0 text-muted transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" />
+                      <ArrowUpRight className="h-4 w-4 shrink-0 text-muted transition-all duration-[var(--motion-medium)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" />
                     </div>
                   </Link>
                 ))}
@@ -543,16 +543,16 @@ export function JournalListClient({
                     onMouseEnter={() => setActiveNoteIdx(idx)}
                     onFocus={() => setActiveNoteIdx(idx)}
                     onClick={() => setActiveNoteIdx(idx)}
-                    className="group relative flex w-full items-baseline justify-between gap-4 py-5 text-left transition-colors duration-300"
+                    className="group relative flex w-full items-baseline justify-between gap-4 py-5 text-left transition-colors duration-[var(--motion-medium)]"
                   >
                     <span
                       aria-hidden="true"
-                      className={`pointer-events-none absolute inset-y-3 left-0 w-[2px] bg-[var(--sb-aqua-light)] transition-opacity duration-300 ${
+                      className={`pointer-events-none absolute inset-y-3 left-0 w-[2px] bg-[var(--sb-aqua-light)] transition-opacity duration-[var(--motion-medium)] ${
                         isActive ? "opacity-100" : "opacity-0"
                       }`}
                     />
                     <div
-                      className={`transition-all duration-300 ${
+                      className={`transition-all duration-[var(--motion-medium)] ${
                         isActive ? "pl-4" : "pl-0"
                       }`}
                     >
@@ -576,7 +576,7 @@ export function JournalListClient({
                       </p>
                     </div>
                     <ArrowRight
-                      className={`h-4 w-4 shrink-0 transition-all duration-300 ${
+                      className={`h-4 w-4 shrink-0 transition-all duration-[var(--motion-medium)] ${
                         isActive
                           ? "translate-x-0 text-aqua opacity-100"
                           : "-translate-x-1 text-pearl/40 opacity-0 group-hover:translate-x-0 group-hover:opacity-70"

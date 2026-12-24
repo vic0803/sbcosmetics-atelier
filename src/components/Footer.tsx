@@ -65,7 +65,7 @@ export function Footer() {
                 height={172}
                 loading="lazy"
                 decoding="async"
-                className="h-[172px] w-[172px] shrink-0 object-contain transition-transform duration-300 group-hover:scale-105 sm:h-36 sm:w-36 lg:h-36 lg:w-36"
+                className="h-[172px] w-[172px] shrink-0 object-contain transition-transform duration-[var(--motion-medium)] group-hover:scale-105 sm:h-36 sm:w-36 lg:h-36 lg:w-36"
               />
               <img
                 src={assetPath("/assets/logo/wordmark-white.png")}

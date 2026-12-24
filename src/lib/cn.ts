@@ -32,6 +32,10 @@ const SB_SECTION_RHYTHM = [
 
 const twMerge = extendTailwindMerge<"sb-type" | "sb-section">({
   extend: {
+    conflictingClassGroups: {
+      "sb-type": ["font-size"],
+      "font-size": ["sb-type"],
+    },
     classGroups: {
       "sb-type": [{ sb: [...SB_TYPE_ROLES] }],
       "sb-section": [{ sb: [...SB_SECTION_RHYTHM] }],

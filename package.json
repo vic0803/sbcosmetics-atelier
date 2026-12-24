@@ -27,7 +27,8 @@
     "pretypecheck": "node scripts/optimize-images.mjs",
     "test:visual": "playwright test e2e/visual.spec.ts",
     "test:visual:update": "playwright test e2e/visual.spec.ts --update-snapshots",
-    "test:responsive": "playwright test e2e/responsive-audit.spec.ts"
+    "test:responsive": "playwright test e2e/responsive-audit.spec.ts",
+    "verify:ui": "playwright test e2e/responsive-audit.spec.ts e2e/ui-audit.spec.ts"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",

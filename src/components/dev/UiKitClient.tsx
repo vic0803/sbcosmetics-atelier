@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
+import { TextInput, TextArea } from "@/components/ui/TextControl";
 import { FormField } from "@/components/forms/FormField";
 import { BoutiqueBagIcon } from "@/components/icons/BoutiqueBagIcon";
 import { Price } from "@/components/Price";
@@ -496,11 +497,10 @@ export function UiKitClient() {
               required
             >
               {(a11y) => (
-                <input
+                <TextInput
                   {...a11y}
                   type="text"
                   defaultValue="Софія Білинська"
-                  className="min-h-[46px] w-full rounded-(--sb-radius-input) border border-[var(--sb-border-control)] bg-surface px-3.5 sb-body text-ink focus:border-ink focus:outline-none"
                 />
               )}
             </FormField>
@@ -512,13 +512,19 @@ export function UiKitClient() {
               required
             >
               {(a11y) => (
-                <input
+                <TextInput
                   {...a11y}
                   type="email"
                   defaultValue="invalid-email"
-                  className="min-h-[46px] w-full rounded-(--sb-radius-input) border border-danger bg-surface px-3.5 sb-body text-ink focus:border-ink focus:outline-none"
                 />
               )}
+            </FormField>
+
+            <FormField id="uikit-underline" label={lang === "uk" ? "Прізвище" : "Last name"}>
+              {(a11y) => <TextInput {...a11y} appearance="underline" placeholder={lang === "uk" ? "Білинська" : "Bilynska"} />}
+            </FormField>
+            <FormField id="uikit-comment" label={lang === "uk" ? "Запитання" : "Question"}>
+              {(a11y) => <TextArea {...a11y} rows={2} />}
             </FormField>
 
             <FormField
