@@ -46,6 +46,7 @@ test("UI primitives merge caller className via cn() instead of raw .join(' ')", 
     "src/components/ui/Button.tsx",
     "src/components/ui/IconButton.tsx",
     "src/components/ui/Badge.tsx",
+    "src/components/ui/PhoneCountryInput.tsx",
   ]) {
     const src = readFileSync(file, "utf8");
     assert.match(src, /from ["']@\/lib\/cn["']/, `${file} must import cn`);

@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
+import { FormField } from "@/components/forms/FormField";
 import { BoutiqueBagIcon } from "@/components/icons/BoutiqueBagIcon";
 import { Price } from "@/components/Price";
 import {
@@ -24,6 +25,7 @@ import {
   IconButton,
   type IconButtonSize,
   type IconButtonVariant,
+  PhoneCountryInput,
 } from "@/components/ui";
 import { useStore } from "@/context/StoreContext";
 
@@ -74,10 +76,54 @@ const BADGE_VARIANTS: BadgeVariant[] = [
   "danger",
 ];
 
+const TYPOGRAPHY_SCALE: Array<{ cls: string; token: string; sampleUk: string; sampleEn: string }> = [
+  { cls: "sb-page-title font-bold uppercase", token: "--sb-font-page-title", sampleUk: "Заголовок сторінки", sampleEn: "Page Title" },
+  { cls: "sb-section-title-large font-bold uppercase", token: "--sb-font-section-title-large", sampleUk: "Великий заголовок секції", sampleEn: "Large Section Title" },
+  { cls: "sb-section-title font-bold uppercase", token: "--sb-font-section-title", sampleUk: "Заголовок секції", sampleEn: "Section Title" },
+  { cls: "sb-section-title-compact font-bold uppercase", token: "--sb-font-section-title-compact", sampleUk: "Компактний заголовок", sampleEn: "Compact Section Title" },
+  { cls: "sb-subsection-title font-bold uppercase", token: "--sb-font-subsection-title", sampleUk: "Підзаголовок секції", sampleEn: "Subsection Title" },
+  { cls: "sb-card-title font-bold", token: "--sb-font-card-title", sampleUk: "Назва продукту в картці", sampleEn: "Product Card Title" },
+  { cls: "sb-product-price font-bold tabular-nums", token: "--sb-font-product-price", sampleUk: "1 200 ₴", sampleEn: "1 200 ₴" },
+  { cls: "sb-lead", token: "--sb-font-lead", sampleUk: "Вступний лід-абзац для описів формул та сторінок ательє.", sampleEn: "Lead paragraph for formula introductions and atelier pages." },
+  { cls: "sb-body", token: "--sb-font-body", sampleUk: "Основний текст опису, інструкцій та інформаційних блоків.", sampleEn: "Primary body copy for descriptions, rituals, and content blocks." },
+  { cls: "sb-body-secondary text-ink-soft", token: "--sb-font-secondary", sampleUk: "Допоміжний текст другого рівня для приміток та карток.", sampleEn: "Secondary copy for supporting notes and card details." },
+  { cls: "sb-eyebrow text-accent", token: "--sb-font-eyebrow", sampleUk: "Надзаголовок секції", sampleEn: "Section Eyebrow" },
+  { cls: "sb-label font-semibold uppercase tracking-[0.1em]", token: "--sb-font-label", sampleUk: "Мітка поля або фільтра", sampleEn: "Field or Filter Label" },
+  { cls: "sb-button-text font-bold uppercase tracking-[0.13em]", token: "--sb-font-button", sampleUk: "Текст кнопки CTA", sampleEn: "CTA Button Label" },
+  { cls: "sb-meta text-muted", token: "--sb-font-meta", sampleUk: "Метадані · 50 мл · Наявність", sampleEn: "Metadata · 50 ml · In Stock" },
+  { cls: "sb-micro font-bold uppercase tracking-[0.14em] text-muted", token: "--sb-font-micro", sampleUk: "Мікро-бейдж", sampleEn: "Micro Badge" },
+];
+
+const COLOR_SWATCHES: Array<{ name: string; token: string; bgClass: string; border?: boolean }> = [
+  { name: "Paper", token: "--sb-paper", bgClass: "bg-paper", border: true },
+  { name: "Parchment", token: "--sb-parchment", bgClass: "bg-parchment", border: true },
+  { name: "Ivory", token: "--sb-ivory", bgClass: "bg-ivory", border: true },
+  { name: "Surface", token: "--sb-surface", bgClass: "bg-surface", border: true },
+  { name: "Pearl", token: "--sb-white", bgClass: "bg-pearl", border: true },
+  { name: "Ink", token: "--sb-obsidian", bgClass: "bg-ink" },
+  { name: "Ink Soft", token: "--sb-ink-soft", bgClass: "bg-ink-soft" },
+  { name: "Muted", token: "--sb-muted", bgClass: "bg-muted" },
+  { name: "Accent", token: "--sb-accent", bgClass: "bg-accent" },
+  { name: "Aqua", token: "--sb-aqua-light", bgClass: "bg-aqua" },
+  { name: "Aqua Dark", token: "--sb-aqua-dark", bgClass: "bg-aqua-dark" },
+  { name: "Sage", token: "--sb-sage", bgClass: "bg-sage" },
+  { name: "Danger", token: "--sb-danger", bgClass: "bg-danger" },
+];
+
+const RADIUS_TOKENS: Array<{ name: string; token: string; cls: string }> = [
+  { name: "Button", token: "--sb-radius-button (4px)", cls: "rounded-(--sb-radius-button)" },
+  { name: "Input", token: "--sb-radius-input (0px)", cls: "rounded-(--sb-radius-input)" },
+  { name: "Card", token: "--sb-radius-card (0px)", cls: "rounded-(--sb-radius-card)" },
+  { name: "Badge", token: "--sb-radius-badge (0px)", cls: "rounded-(--sb-radius-badge)" },
+  { name: "Pill", token: "--sb-radius-pill (9999px)", cls: "rounded-(--sb-radius-pill)" },
+];
+
 export function UiKitClient() {
   const { lang, setLang } = useStore();
   const [demoLoading, setDemoLoading] = useState(false);
   const [clickCount, setClickCount] = useState(0);
+  const [demoPhoneBoxed, setDemoPhoneBoxed] = useState("+380631790642");
+  const [demoPhoneUnderline, setDemoPhoneUnderline] = useState("+380");
 
   const triggerSimulatedAction = () => {
     if (demoLoading) return;
@@ -127,7 +173,7 @@ export function UiKitClient() {
 
         {/* 1. BUTTON VARIANTS — LIGHT SURFACE */}
         <section className="sb-section-standard border-b border-line">
-          <p className="eyebrow text-accent">01 · Buttons — Light Surface (#FDFCFB)</p>
+          <p className="eyebrow text-accent">01 · Buttons — Light Surface (bg-parchment)</p>
           <h2 className="mt-[var(--sb-heading-gap)] sb-subsection-title font-bold text-ink uppercase">
             {lang === "uk" ? "Усі 7 варіантів кнопок" : "All 7 Button Variants"}
           </h2>
@@ -156,7 +202,7 @@ export function UiKitClient() {
 
           {/* Dark Surface Preview */}
           <div data-theme="dark" className="mt-8 bg-ink p-6 text-pearl sm:p-8">
-            <p className="eyebrow text-aqua">Dark Obsidian Surface (#0F1922)</p>
+            <p className="eyebrow text-aqua">Dark Obsidian Surface (data-theme=&quot;dark&quot;)</p>
             <div className="mt-5 flex flex-wrap items-center gap-4">
               <Button variant="inverse" size="lg" iconLeft={BoutiqueBagIcon}>
                 {lang === "uk" ? "Додати у кошик · " : "Add to Bag · "}
@@ -331,7 +377,7 @@ export function UiKitClient() {
         </section>
 
         {/* 5. BADGES */}
-        <section className="sb-section-standard">
+        <section className="sb-section-standard border-b border-line">
           <p className="eyebrow text-accent">05 · Badge (sm & md)</p>
           <h2 className="mt-[var(--sb-heading-gap)] sb-subsection-title font-bold text-ink uppercase">
             {lang === "uk" ? "Бейджі товарів та статусів" : "Product & Status Badges"}
@@ -363,6 +409,149 @@ export function UiKitClient() {
                     : v}
               </Badge>
             ))}
+          </div>
+        </section>
+
+        {/* 6. TYPOGRAPHY SCALE */}
+        <section className="sb-section-standard border-b border-line">
+          <p className="eyebrow text-accent">06 · Typography Scale (Futura PT · sb-*)</p>
+          <h2 className="mt-[var(--sb-heading-gap)] sb-subsection-title font-bold text-ink uppercase">
+            {lang === "uk" ? "Семантична шкала типографики" : "Semantic Typography Scale"}
+          </h2>
+
+          <div className="mt-6 divide-y divide-line border-y border-line">
+            {TYPOGRAPHY_SCALE.map((row) => (
+              <div
+                key={row.token}
+                className="flex flex-col gap-2 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+              >
+                <p className={`${row.cls} min-w-0 text-ink`}>
+                  {lang === "uk" ? row.sampleUk : row.sampleEn}
+                </p>
+                <span className="shrink-0 sb-meta text-muted tabular-nums">
+                  {row.token}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 7. COLOR TOKENS */}
+        <section className="sb-section-standard border-b border-line">
+          <p className="eyebrow text-accent">07 · Color Tokens (colors.css)</p>
+          <h2 className="mt-[var(--sb-heading-gap)] sb-subsection-title font-bold text-ink uppercase">
+            {lang === "uk" ? "Палітра поверхонь та акцентів" : "Surface & Accent Palette"}
+          </h2>
+
+          <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+            {COLOR_SWATCHES.map((swatch) => (
+              <div key={swatch.token} className="flex flex-col gap-2">
+                <div
+                  className={`h-16 w-full ${swatch.bgClass} ${
+                    swatch.border ? "border border-line" : ""
+                  }`}
+                />
+                <div>
+                  <p className="sb-label font-semibold text-ink">{swatch.name}</p>
+                  <p className="sb-meta text-muted">{swatch.token}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 8. RADII & SECTION RHYTHM */}
+        <section className="sb-section-standard border-b border-line">
+          <p className="eyebrow text-accent">08 · Corner Radii & Rhythm (spacing.css)</p>
+          <h2 className="mt-[var(--sb-heading-gap)] sb-subsection-title font-bold text-ink uppercase">
+            {lang === "uk" ? "Токени скруглень та вертикальний ритм" : "Corner Radius Tokens & Vertical Rhythm"}
+          </h2>
+
+          <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-5">
+            {RADIUS_TOKENS.map((r) => (
+              <div key={r.name} className="flex flex-col items-start gap-2">
+                <div
+                  className={`flex h-16 w-full items-center justify-center border border-ink bg-surface sb-label font-semibold text-ink ${r.cls}`}
+                >
+                  {r.name}
+                </div>
+                <span className="sb-meta text-muted">{r.token}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 9. FORM CONTROLS */}
+        <section className="sb-section-standard">
+          <p className="eyebrow text-accent">09 · Form Controls (FormField & PhoneCountryInput)</p>
+          <h2 className="mt-[var(--sb-heading-gap)] sb-subsection-title font-bold text-ink uppercase">
+            {lang === "uk" ? "Поля вводу та стани валідації" : "Form Fields & Validation States"}
+          </h2>
+
+          <div className="mt-6 grid gap-6 md:grid-cols-2">
+            <FormField
+              id="uikit-name"
+              label={lang === "uk" ? "Ім'я та прізвище" : "Full Name"}
+              hint={lang === "uk" ? "Як у документі для Нової Пошти" : "As shown on delivery ID"}
+              required
+            >
+              {(a11y) => (
+                <input
+                  {...a11y}
+                  type="text"
+                  defaultValue="Софія Білинська"
+                  className="min-h-[46px] w-full rounded-(--sb-radius-input) border border-[var(--sb-border-control)] bg-surface px-3.5 sb-body text-ink focus:border-ink focus:outline-none"
+                />
+              )}
+            </FormField>
+
+            <FormField
+              id="uikit-email-error"
+              label="Email"
+              error={lang === "uk" ? "Перевірте формат електронної пошти" : "Please enter a valid email"}
+              required
+            >
+              {(a11y) => (
+                <input
+                  {...a11y}
+                  type="email"
+                  defaultValue="invalid-email"
+                  className="min-h-[46px] w-full rounded-(--sb-radius-input) border border-danger bg-surface px-3.5 sb-body text-ink focus:border-ink focus:outline-none"
+                />
+              )}
+            </FormField>
+
+            <FormField
+              id="uikit-phone-boxed"
+              label={lang === "uk" ? "Телефон (boxed)" : "Phone (boxed)"}
+            >
+              {(a11y) => (
+                <PhoneCountryInput
+                  id={a11y.id}
+                  lang={lang}
+                  variant="box"
+                  value={demoPhoneBoxed}
+                  onChange={setDemoPhoneBoxed}
+                />
+              )}
+            </FormField>
+
+            <FormField
+              id="uikit-phone-underline"
+              label={lang === "uk" ? "Телефон (underline · error)" : "Phone (underline · error)"}
+              error={lang === "uk" ? "Введіть повний номер" : "Enter full phone number"}
+            >
+              {(a11y) => (
+                <PhoneCountryInput
+                  id={a11y.id}
+                  lang={lang}
+                  variant="underline"
+                  value={demoPhoneUnderline}
+                  onChange={setDemoPhoneUnderline}
+                  error="invalid"
+                />
+              )}
+            </FormField>
           </div>
         </section>
       </div>

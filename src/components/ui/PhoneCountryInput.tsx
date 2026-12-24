@@ -8,6 +8,7 @@ import {
 } from "libphonenumber-js";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { cn } from "@/lib/cn";
 import type { Lang } from "@/lib/format";
 
 const PINNED_COUNTRIES: CountryCode[] = ["UA", "PL", "DE", "CZ", "GB", "US"];
@@ -236,7 +237,7 @@ export function PhoneCountryInput({
   const isUnderline = variant === "underline";
 
   return (
-    <div ref={rootRef} className={`relative w-full ${className}`}>
+    <div ref={rootRef} className={cn("relative w-full", className)}>
       <div
         className={
           isUnderline
@@ -247,7 +248,7 @@ export function PhoneCountryInput({
                     ? "border-ink"
                     : "border-[var(--sb-border-control)] hover:border-ink"
               }`
-            : `flex min-h-[46px] w-full items-stretch border bg-surface transition-colors ${
+            : `flex min-h-[46px] w-full items-stretch rounded-(--sb-radius-input) border bg-surface transition-colors ${
                 error
                   ? "border-danger"
                   : focused || open
