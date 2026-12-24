@@ -531,7 +531,7 @@ export function RitualQuizWidget() {
           transition={{ duration: 0.65, ease: LUXURY_EASE }}
           className={`relative z-20 w-full shrink-0 bg-parchment ${
             widthTransitionReady
-              ? "xl:transition-[width] xl:duration-[900ms] xl:ease-[cubic-bezier(0.22,1,0.36,1)]"
+              ? "xl:transition-[width] xl:duration-[900ms] xl:ease-[var(--ease-out)]"
               : ""
           } ${
             complete
@@ -661,7 +661,7 @@ export function RitualQuizWidget() {
                           </span>
                         )}
                         <ChevronDown
-                          className={`h-5 w-5 text-ink/70 transition-transform duration-[var(--motion-medium)] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:text-ink ${
+                          className={`h-5 w-5 text-ink/70 transition-transform duration-[var(--motion-medium)] ease-[var(--ease-out)] group-hover:text-ink ${
                             isOpen ? "rotate-180 text-ink" : "rotate-0"
                           }`}
                           strokeWidth={1.9}
@@ -727,7 +727,7 @@ export function RitualQuizWidget() {
                                   {/* Left-to-right glacial aqua hover sweep (retracts right-to-left on leave) */}
                                   <span
                                     aria-hidden="true"
-                                    className="pointer-events-none absolute inset-0 z-0 origin-left scale-x-0 bg-aqua transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/opt:scale-x-100"
+                                    className="pointer-events-none absolute inset-0 z-0 origin-left scale-x-0 bg-aqua transition-transform duration-[380ms] ease-[var(--ease-out)] group-hover/opt:scale-x-100"
                                   />
                                   <span
                                     className={`relative z-10 font-display leading-snug font-semibold transition-colors duration-[var(--motion-medium)] ${
@@ -767,7 +767,7 @@ export function RitualQuizWidget() {
           {/* Desktop Carousel Controls — glides smoothly out from under step 04, right-aligned */}
           {complete && recommendation && totalStepsCount > 2 && (
             <div
-              className={`hidden lg:grid transition-[grid-template-rows,opacity] duration-[950ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              className={`hidden lg:grid transition-[grid-template-rows,opacity] duration-[950ms] ease-[var(--ease-out)] ${
                 carouselRevealed
                   ? "grid-rows-[1fr] opacity-100"
                   : "grid-rows-[0fr] opacity-0"
@@ -775,7 +775,7 @@ export function RitualQuizWidget() {
             >
               <div className="min-h-0 overflow-hidden">
                 <div
-                  className={`flex flex-col items-end pt-10 transition-transform duration-[950ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  className={`flex flex-col items-end pt-10 transition-transform duration-[950ms] ease-[var(--ease-out)] ${
                     carouselRevealed ? "translate-y-0" : "-translate-y-5"
                   }`}
                 >

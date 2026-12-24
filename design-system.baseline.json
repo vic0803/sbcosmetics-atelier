@@ -6,7 +6,7 @@
   "font-size-literal": {
     "src/components/CreamAlchemySection.tsx": 14,
     "src/components/Header.tsx": 7,
-    "src/components/HomeClient.tsx": 15,
+    "src/components/HomeClient.tsx": 12,
     "src/components/Price.tsx": 1
   },
   "color-literal": {

@@ -127,14 +127,14 @@ export function NovaPoshtaSelect<T>({
 
   const triggerClass =
     variant === "underline"
-      ? `flex min-h-[52px] w-full items-center justify-between gap-3 rounded-none border-0 border-b bg-transparent px-0 py-3 text-left text-[17px] transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-45 ${
+      ? `flex min-h-[52px] w-full items-center justify-between gap-3 rounded-none border-0 border-b bg-transparent px-0 py-3 text-left text-[17px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)] disabled:cursor-not-allowed disabled:opacity-45 ${
           error
             ? "border-danger"
             : open
               ? "border-[var(--sb-focus-ring)]"
               : "border-[var(--sb-border-control)] hover:border-ink"
         }`
-      : `flex min-h-[48px] w-full items-center justify-between gap-3 rounded-none border bg-surface px-4 py-3 text-left sb-body transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${
+      : `flex min-h-[48px] w-full items-center justify-between gap-3 rounded-none border bg-surface px-4 py-3 text-left sb-body transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)] disabled:cursor-not-allowed disabled:opacity-50 ${
           error
             ? "border-danger"
             : open
@@ -198,7 +198,7 @@ export function NovaPoshtaSelect<T>({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="w-full rounded-none border border-parchment-line bg-parchment py-2.5 pl-9 pr-8 sb-body text-ink placeholder:text-muted focus:border-ink focus:outline-none"
+                className="w-full rounded-none border border-parchment-line bg-parchment py-2.5 pl-9 pr-8 sb-body text-ink placeholder:text-muted focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)]"
               />
               {query && (
                 <button

@@ -1050,7 +1050,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
         <div className="pointer-events-auto mx-auto flex max-w-[440px] items-center justify-between gap-2">
           {/* LEFT BLOCK: Full Buy Bar -> glides to compact 2-line Add to Cart */}
           <div
-            className={`relative h-[60px] shrink-0 overflow-hidden rounded-none border shadow-(--sb-shadow-bar) backdrop-blur-xl transition-[width,background-color,border-color] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`relative h-[60px] shrink-0 overflow-hidden rounded-none border shadow-(--sb-shadow-bar) backdrop-blur-xl transition-[width,background-color,border-color] duration-[360ms] ease-[var(--ease-out)] ${
               mobileDockMode === "buy"
                 ? "w-[calc(100%-68px)] border-line-strong/80 bg-surface/95"
                 : "w-[88px] border-aqua bg-aqua"
@@ -1136,7 +1136,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
 
           {/* RIGHT BLOCK: 60px "Ще" Toggle -> glides open to Home + Catalog + Cart + Close */}
           <div
-            className={`relative h-[60px] shrink-0 overflow-hidden rounded-none border border-line-strong/80 bg-surface/95 shadow-(--sb-shadow-bar) backdrop-blur-xl transition-[width] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`relative h-[60px] shrink-0 overflow-hidden rounded-none border border-line-strong/80 bg-surface/95 shadow-(--sb-shadow-bar) backdrop-blur-xl transition-[width] duration-[360ms] ease-[var(--ease-out)] ${
               mobileDockMode === "buy" ? "w-[60px]" : "w-[calc(100%-96px)]"
             }`}
           >

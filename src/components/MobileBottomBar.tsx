@@ -89,7 +89,7 @@ export function MobileBottomBar() {
     }`;
 
   const surfaceCls =
-    "relative h-[60px] shrink-0 overflow-hidden rounded-none border border-line-strong/80 bg-surface/94 shadow-(--sb-shadow-bar) backdrop-blur-xl transition-[width] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)]";
+    "relative h-[60px] shrink-0 overflow-hidden rounded-none border border-line-strong/80 bg-surface/94 shadow-(--sb-shadow-bar) backdrop-blur-xl transition-[width] duration-[360ms] ease-[var(--ease-out)]";
 
   const activeIndicator = (
     <span className="absolute inset-x-2.5 top-0 h-[2px] rounded-none bg-accent" />
@@ -120,7 +120,7 @@ export function MobileBottomBar() {
         >
           <div
             aria-hidden={mode !== "shop"}
-            className={`grid h-full w-full min-w-[232px] grid-cols-4 transition-all duration-[var(--motion-medium)] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`grid h-full w-full min-w-[232px] grid-cols-4 transition-all duration-[var(--motion-medium)] ease-[var(--ease-out)] ${
               mode === "shop"
                 ? "translate-x-0 opacity-100"
                 : "pointer-events-none -translate-x-4 opacity-0"
@@ -209,7 +209,7 @@ export function MobileBottomBar() {
           {/* Collapsed 60x60 Home / Back button */}
           <div
             aria-hidden={mode !== "more"}
-            className={`absolute inset-0 transition-opacity duration-[var(--motion-fast)] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`absolute inset-0 transition-opacity duration-[var(--motion-fast)] ease-[var(--ease-out)] ${
               mode === "more"
                 ? "opacity-100"
                 : "pointer-events-none opacity-0"
@@ -274,7 +274,7 @@ export function MobileBottomBar() {
           {/* Collapsed 60x60 More trigger */}
           <div
             aria-hidden={mode !== "shop"}
-            className={`absolute inset-0 transition-opacity duration-[var(--motion-fast)] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`absolute inset-0 transition-opacity duration-[var(--motion-fast)] ease-[var(--ease-out)] ${
               mode === "shop"
                 ? "opacity-100"
                 : "pointer-events-none opacity-0"
@@ -304,7 +304,7 @@ export function MobileBottomBar() {
           {/* Expanded 4-tab brand menu */}
           <div
             aria-hidden={mode !== "more"}
-            className={`grid h-full w-full min-w-[232px] grid-cols-4 transition-all duration-[var(--motion-medium)] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`grid h-full w-full min-w-[232px] grid-cols-4 transition-all duration-[var(--motion-medium)] ease-[var(--ease-out)] ${
               mode === "more"
                 ? "translate-x-0 opacity-100"
                 : "pointer-events-none translate-x-4 opacity-0"

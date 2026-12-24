@@ -142,7 +142,7 @@ export function ProductCard({
 
         {/* TOP ZONE: High-contrast Dark Navy Editorial Badge (ХІТ / NEW) + Bare Heart aligned on one horizontal centerline */}
         <div
-          className={`pointer-events-none relative z-20 flex items-center justify-between gap-2 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:-translate-y-3 lg:opacity-0 lg:delay-[100ms] lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-has-[:focus-visible]:translate-y-0 lg:group-has-[:focus-visible]:opacity-100 ${
+          className={`pointer-events-none relative z-20 flex items-center justify-between gap-2 transition-all duration-400 ease-[var(--ease-out)] lg:-translate-y-3 lg:opacity-0 lg:delay-[100ms] lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-has-[:focus-visible]:translate-y-0 lg:group-has-[:focus-visible]:opacity-100 ${
             seamlessDark
               ? "p-4 sm:p-5 lg:px-6 lg:pt-3.5 lg:pb-6"
               : compact
@@ -200,7 +200,7 @@ export function ProductCard({
         >
           {/* Category / Step Eyebrow (omitted on seamlessDark since it lives cleanly in the top-left 3-line stack under the badge) */}
           {!seamlessDark && (
-            <div className="grid grid-rows-[1fr] transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:grid-rows-[0fr] lg:opacity-0 lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100 lg:group-has-[:focus-visible]:grid-rows-[1fr] lg:group-has-[:focus-visible]:opacity-100">
+            <div className="grid grid-rows-[1fr] transition-all duration-400 ease-[var(--ease-out)] lg:grid-rows-[0fr] lg:opacity-0 lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100 lg:group-has-[:focus-visible]:grid-rows-[1fr] lg:group-has-[:focus-visible]:opacity-100">
               <div className="overflow-hidden">
                 <p className="mb-1.5 truncate sb-label font-semibold tracking-[0.14em] text-accent uppercase">
                   {CATEGORY_RITUAL_LABEL[product.category][lang]}
@@ -257,7 +257,7 @@ export function ProductCard({
           <div
             className={`${
               seamlessDark ? "hidden lg:grid" : "grid"
-            } grid-rows-[1fr] transition-all duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] lg:grid-rows-[0fr] lg:opacity-0 lg:delay-[150ms] lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100 lg:group-has-[:focus-visible]:grid-rows-[1fr] lg:group-has-[:focus-visible]:opacity-100`}
+            } grid-rows-[1fr] transition-all duration-[360ms] ease-[var(--ease-out)] lg:grid-rows-[0fr] lg:opacity-0 lg:delay-[150ms] lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100 lg:group-has-[:focus-visible]:grid-rows-[1fr] lg:group-has-[:focus-visible]:opacity-100`}
           >
             <div className={`overflow-hidden ${seamlessDark ? "lg:text-center" : ""}`}>
               {hoverSubtitle && (
@@ -289,7 +289,7 @@ export function ProductCard({
             {seamlessDark && (
               <span
                 aria-hidden="true"
-                className="hidden lg:block lg:flex-1 lg:transition-[flex-grow] lg:duration-400 lg:ease-[cubic-bezier(0.22,1,0.36,1)] lg:group-hover:grow-0 lg:group-has-[:focus-visible]:grow-0"
+                className="hidden lg:block lg:flex-1 lg:transition-[flex-grow] lg:duration-400 lg:ease-[var(--ease-out)] lg:group-hover:grow-0 lg:group-has-[:focus-visible]:grow-0"
               />
             )}
             <span
@@ -304,7 +304,7 @@ export function ProductCard({
             )}
 
             <div
-              className={`pointer-events-auto flex items-center gap-2 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] lg:pointer-events-none lg:-my-3 lg:translate-y-2 lg:opacity-0 lg:delay-75 lg:group-hover:pointer-events-auto lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-focus-within:pointer-events-auto lg:group-has-[:focus-visible]:pointer-events-auto lg:group-has-[:focus-visible]:translate-y-0 lg:group-has-[:focus-visible]:opacity-100 ${
+              className={`pointer-events-auto flex items-center gap-2 transition-all duration-400 ease-[var(--ease-out)] lg:pointer-events-none lg:-my-3 lg:translate-y-2 lg:opacity-0 lg:delay-75 lg:group-hover:pointer-events-auto lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-focus-within:pointer-events-auto lg:group-has-[:focus-visible]:pointer-events-auto lg:group-has-[:focus-visible]:translate-y-0 lg:group-has-[:focus-visible]:opacity-100 ${
                 seamlessDark ? "lg:absolute lg:right-0" : ""
               }`}
             >
@@ -312,7 +312,7 @@ export function ProductCard({
                 type="button"
                 onClick={handleQuickAdd}
                 aria-label={t("common.addToCart")}
-                className={`flex h-[44px] w-[44px] shrink-0 cursor-pointer items-center justify-center sb-drop-shadow-icon transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-75 ${
+                className={`flex h-[44px] w-[44px] shrink-0 cursor-pointer items-center justify-center sb-drop-shadow-icon transition-all duration-200 ease-[var(--ease-out)] active:scale-75 ${
                   justAdded
                     ? "scale-115 text-accent"
                     : "text-accent hover:scale-105 hover:text-pearl"
@@ -362,7 +362,7 @@ export function ProductCard({
             alt={product.name[lang]}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
+            className="h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-[1.06]"
           />
         </Link>
 
@@ -410,7 +410,7 @@ export function ProductCard({
         />
 
         {/* Desktop Floating Quick-Add Bar on Hover */}
-        <div className="pointer-events-none absolute inset-x-3 bottom-3 hidden translate-y-3 opacity-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0 group-hover:opacity-100 lg:block">
+        <div className="pointer-events-none absolute inset-x-3 bottom-3 hidden translate-y-3 opacity-0 transition-all duration-300 ease-[var(--ease-out)] group-hover:translate-y-0 group-hover:opacity-100 lg:block">
           <button
             type="button"
             onClick={() => addProductToCart(product.id, 1, 0)}

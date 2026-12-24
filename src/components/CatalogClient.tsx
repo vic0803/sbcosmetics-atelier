@@ -213,14 +213,14 @@ function EditorialBundleCard({
         loading="lazy"
         decoding="async"
         draggable={false}
-        className="absolute inset-0 h-full w-full object-cover transition-transform duration-[var(--motion-cinematic)] ease-[cubic-bezier(0.22,1,0.36,1)] lg:group-hover:scale-[1.04]"
+        className="absolute inset-0 h-full w-full object-cover transition-transform duration-[var(--motion-cinematic)] ease-[var(--ease-out)] lg:group-hover:scale-[1.04]"
       />
 
       <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-ink/45 via-ink/15 to-transparent transition-opacity duration-[var(--motion-slow)] lg:opacity-0 lg:group-hover:opacity-100" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[36%] bg-gradient-to-t from-ink/90 via-ink/45 to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[64%] bg-gradient-to-t from-ink/96 via-ink/74 to-transparent transition-opacity duration-[var(--motion-showcase)] ease-[cubic-bezier(0.22,1,0.36,1)] lg:opacity-0 lg:group-hover:opacity-100" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[64%] bg-gradient-to-t from-ink/96 via-ink/74 to-transparent transition-opacity duration-[var(--motion-showcase)] ease-[var(--ease-out)] lg:opacity-0 lg:group-hover:opacity-100" />
 
-      <div className="relative z-10 flex items-center justify-between p-4 transition-all duration-[var(--motion-slow)] ease-[cubic-bezier(0.22,1,0.36,1)] sm:p-5 lg:-translate-y-3 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100">
+      <div className="relative z-10 flex items-center justify-between p-4 transition-all duration-[var(--motion-slow)] ease-[var(--ease-out)] sm:p-5 lg:-translate-y-3 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100">
         <Badge variant="hit">{bundle.badge[lang]}</Badge>
       </div>
 
@@ -229,7 +229,7 @@ function EditorialBundleCard({
           {bundle.name[lang]}
         </h2>
 
-        <div className="grid grid-rows-[1fr] transition-all duration-[var(--motion-slow)] ease-[cubic-bezier(0.22,1,0.36,1)] lg:grid-rows-[0fr] lg:opacity-0 lg:delay-75 lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100">
+        <div className="grid grid-rows-[1fr] transition-all duration-[var(--motion-slow)] ease-[var(--ease-out)] lg:grid-rows-[0fr] lg:opacity-0 lg:delay-75 lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100">
           <div className="overflow-hidden">
             <p className="mt-1.5 line-clamp-2 sb-body-secondary font-medium text-accent/95">
               {bundle.subtitle[lang]}
@@ -254,7 +254,7 @@ function EditorialBundleCard({
             type="button"
             onClick={onAdd}
             aria-label={addLabel}
-            className="btn-tactile flex h-11 w-11 shrink-0 items-center justify-center bg-surface text-ink transition-all duration-[var(--motion-slow)] ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-accent lg:absolute lg:right-5 lg:bottom-5 lg:translate-y-3 lg:opacity-0 lg:delay-75 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100"
+            className="btn-tactile flex h-11 w-11 shrink-0 items-center justify-center bg-surface text-ink transition-all duration-[var(--motion-slow)] ease-[var(--ease-out)] hover:bg-accent lg:absolute lg:right-5 lg:bottom-5 lg:translate-y-3 lg:opacity-0 lg:delay-75 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100"
           >
             <Plus className="h-[18px] w-[18px]" strokeWidth={1.9} />
           </button>
@@ -373,7 +373,7 @@ function ComingSoonTile({
         loading="lazy"
         decoding="async"
         draggable={false}
-        className="absolute inset-0 h-full w-full object-cover opacity-30 transition-transform duration-[var(--motion-cinematic)] ease-[cubic-bezier(0.22,1,0.36,1)] lg:group-hover:scale-[1.04]"
+        className="absolute inset-0 h-full w-full object-cover opacity-30 transition-transform duration-[var(--motion-cinematic)] ease-[var(--ease-out)] lg:group-hover:scale-[1.04]"
       />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-espresso via-ink/75 to-ink/55" />
 
@@ -878,7 +878,7 @@ export function CatalogClient({
                     {!active && (
                       <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] origin-left scale-x-0 bg-ink/25 transition-transform duration-[var(--motion-medium)] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/cat:scale-x-100"
+                        className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] origin-left scale-x-0 bg-ink/25 transition-transform duration-[var(--motion-medium)] ease-[var(--ease-out)] group-hover/cat:scale-x-100"
                       />
                     )}
 
@@ -896,7 +896,7 @@ export function CatalogClient({
             </nav>
           </aside>
 
-          {/* Right Product Grid (2-Col Tablet / 3-Col Desktop) */}
+          {/* Right Product Grid (3-Col Tablet / 4-Col Desktop) */}
           <motion.div
             key={`desktop-${activeFilter}`}
             {...desktopFilterTabs.panelProps}
@@ -906,7 +906,7 @@ export function CatalogClient({
             className="min-w-0"
           >
             {activeFilter === "sets" ? (
-              <div className="grid grid-cols-2 gap-[var(--sb-grid-gap)] xl:grid-cols-3">
+              <div className="grid grid-cols-2 gap-[var(--sb-grid-gap)] md:grid-cols-3 xl:grid-cols-4">
                 {BUNDLES.map((bundle) => (
                   <EditorialBundleCard
                     key={bundle.id}
@@ -938,7 +938,7 @@ export function CatalogClient({
                 </Button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-[var(--sb-grid-gap)] xl:grid-cols-3">
+              <div className="grid grid-cols-2 gap-[var(--sb-grid-gap)] md:grid-cols-3 xl:grid-cols-4">
                 {filteredProducts.map((product, idx) => (
                   <ProductCard
                     key={product.id}
@@ -947,12 +947,12 @@ export function CatalogClient({
                     density="compact"
                     showTypeAtRest
                     wholeCardLink
-                    heightClassName="aspect-[3/4] min-h-[380px] lg:min-h-[400px]"
+                    heightClassName="aspect-[3/4] min-h-[300px] lg:min-h-[320px]"
                     index={idx}
                   />
                 ))}
 
-                {/* Editorial Slot: Coming Soon tile completing the 3-col grid */}
+                {/* Editorial Slot: Coming Soon tile completing the 4-col grid */}
                 <ComingSoonTile
                   lang={lang}
                   variant={activeFilter}

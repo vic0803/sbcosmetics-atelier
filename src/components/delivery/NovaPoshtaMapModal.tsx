@@ -534,7 +534,7 @@ export function NovaPoshtaMapModal({
                   ? "Введіть вулицю або номер…"
                   : "Search street or number…"
               }
-              className="w-full rounded-none border border-parchment-line bg-parchment py-2.5 pl-9 pr-8 sb-body text-ink placeholder:text-muted focus:border-ink focus:outline-none"
+              className="w-full rounded-none border border-parchment-line bg-parchment py-2.5 pl-9 pr-8 sb-body text-ink placeholder:text-muted focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)]"
             />
             {query && (
               <button
@@ -598,7 +598,7 @@ export function NovaPoshtaMapModal({
                       ? "Введіть вулицю або номер…"
                       : "Search street or number…"
                   }
-                  className="w-full rounded-none border border-parchment-line bg-parchment py-2.5 pl-9 pr-8 sb-body text-ink placeholder:text-muted focus:border-ink focus:outline-none"
+                  className="w-full rounded-none border border-parchment-line bg-parchment py-2.5 pl-9 pr-8 sb-body text-ink placeholder:text-muted focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)]"
                 />
                 {query && (
                   <button

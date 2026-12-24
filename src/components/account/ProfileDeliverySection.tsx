@@ -551,7 +551,7 @@ export function ProfileDeliverySection({
                             setErrorMsg("");
                           }}
                           placeholder={lang === "uk" ? "Будинок *" : "Building *"}
-                          className="w-full rounded-none border border-line bg-surface px-3.5 py-2.5 sb-body text-ink focus:border-ink focus:outline-none"
+                          className="w-full rounded-none border border-line bg-surface px-3.5 py-2.5 sb-body text-ink focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)]"
                         />
                         <input
                           type="text"
@@ -561,7 +561,7 @@ export function ProfileDeliverySection({
                             setErrorMsg("");
                           }}
                           placeholder={lang === "uk" ? "Квартира" : "Apartment"}
-                          className="w-full rounded-none border border-line bg-surface px-3.5 py-2.5 sb-body text-ink focus:border-ink focus:outline-none"
+                          className="w-full rounded-none border border-line bg-surface px-3.5 py-2.5 sb-body text-ink focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)]"
                         />
                       </div>
                     </div>

@@ -301,8 +301,8 @@ export function PhoneCountryInput({
           placeholder={country === "UA" ? "63 123 45 67" : "000 000 000"}
           className={
             isUnderline
-              ? "min-w-0 flex-1 bg-transparent py-3 pl-3.5 pr-1 sb-body text-ink tabular-nums placeholder:text-[var(--sb-text-placeholder)] focus:outline-none"
-              : "min-w-0 flex-1 bg-transparent px-3.5 py-2.5 sb-body text-ink tabular-nums placeholder:text-[var(--sb-text-placeholder)] focus:outline-none"
+              ? "min-w-0 flex-1 bg-transparent py-3 pl-3.5 pr-1 sb-body text-ink tabular-nums placeholder:text-[var(--sb-text-placeholder)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)]"
+              : "min-w-0 flex-1 bg-transparent px-3.5 py-2.5 sb-body text-ink tabular-nums placeholder:text-[var(--sb-text-placeholder)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)]"
           }
         />
       </div>
@@ -332,7 +332,7 @@ export function PhoneCountryInput({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={lang === "uk" ? "Пошук країни або коду…" : "Search country or code…"}
-                className="w-full rounded-none border border-parchment-line bg-parchment py-2 pl-9 pr-8 sb-body text-ink placeholder:text-muted focus:border-ink focus:outline-none"
+                className="w-full rounded-none border border-parchment-line bg-parchment py-2 pl-9 pr-8 sb-body text-ink placeholder:text-muted focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)]"
               />
               {search && (
                 <button

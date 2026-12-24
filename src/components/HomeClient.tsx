@@ -1027,7 +1027,7 @@ export function HomeClient({
           className="pointer-events-none absolute inset-0 z-[5] bg-ink"
         />
 
-        <div className="pointer-events-none relative z-10 flex h-[100dvh] w-full flex-col transition-[height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:grid lg:h-full lg:grid-cols-12 lg:transition-none">
+        <div className="pointer-events-none relative z-10 flex h-[100dvh] w-full flex-col transition-[height] duration-500 ease-[var(--ease-out)] lg:grid lg:h-full lg:grid-cols-12 lg:transition-none">
           {/* Copy Column: Mobile = centered eyebrow + title + CTAs; Desktop = flush-aligned to the "S" of SOPHIE BILYNSKA (lg: 74px, xl: 82px) */}
           <div className="pointer-events-auto relative z-10 flex h-full min-h-0 flex-col justify-between px-5 pb-[calc(92px+env(safe-area-inset-bottom,0px))] pt-[calc(100px+env(safe-area-inset-top,0px))] text-ink sm:px-8 lg:col-span-6 lg:items-start lg:pb-6 lg:pl-[74px] lg:pr-4 lg:pt-[112px] xl:pl-[82px] 2xl:pb-10 2xl:pt-[136px]">
             {/* Mobile-only top masthead eyebrow centered cleanly beneath the header */}
@@ -1227,36 +1227,25 @@ export function HomeClient({
         className="relative overflow-hidden border-t border-accent/20 bg-ink pt-6 pb-8 text-pearl shadow-[0_-24px_48px_-12px_rgba(14,22,30,0.22)] sm:py-10 lg:pt-20 lg:pb-16 xl:pt-24 xl:pb-20"
       >
         <div className="relative mx-auto w-full lg:w-[min(calc(100%-2*var(--page-gutter)),var(--content-max))]">
-          {/* MOBILE HEADER: 2-line justified slogan + "ОБРАНО ВАМИ" flush over "ІКОНИ" + Edge-to-Edge Title */}
+          {/* MOBILE HEADER: Matches Desktop — "ОБРАНО ВАМИ" + "ІКОНИ КРАСИ" + "КАТАЛОГ" (removed legacy intro paragraph) */}
           <div className="sb-container shrink-0 lg:hidden">
-            <p className="w-full text-[clamp(0.95rem,4.13vw,2.04rem)] leading-[1.3] font-normal tracking-[-0.015em] text-pearl/80">
-              {lang === "uk" ? (
-                <>
-                  <span className="block w-full text-justify [text-align-last:justify]">
-                    Любов із першого дотику, що стає вашим улюбленим ритуалом
-                  </span>
-                  <span className="block w-full text-justify [text-align-last:justify]">
-                    догляду. Чисті активи, які дарують бездоганне сяйво.
-                  </span>
-                </>
-              ) : (
-                <>
-                  <span className="block w-full text-justify [text-align-last:justify]">
-                    Love at first touch, becoming your favorite self-care
-                  </span>
-                  <span className="block w-full text-justify [text-align-last:justify]">
-                    ritual. Pure actives that reveal a flawless glow.
-                  </span>
-                </>
-              )}
-            </p>
-
-            <p className="mt-4 w-fit whitespace-nowrap text-[clamp(1.05rem,4.7vw,1.45rem)] leading-none font-bold tracking-[0.12em] text-accent uppercase">
-              {lang === "uk" ? "Обрано вами" : "Chosen by You"}
-            </p>
-            <h2 className="mt-1 w-full whitespace-nowrap font-display text-[clamp(1.9rem,8.2vw,3.3rem)] leading-[0.96] font-bold tracking-[0.02em] uppercase text-pearl">
-              {t("home.bestsellersTitle")}
-            </h2>
+            <div className="flex items-end justify-between gap-4">
+              <div>
+                <p className="sb-eyebrow text-accent">
+                  {lang === "uk" ? "Обрано вами" : "Chosen by You"}
+                </p>
+                <h2 className="mt-1.5 font-display sb-section-title font-bold uppercase text-pearl">
+                  {t("home.bestsellersTitle")}
+                </h2>
+              </div>
+              <Link
+                href="/catalog"
+                className="group inline-flex shrink-0 items-center gap-1.5 pb-1 sb-label font-semibold tracking-[0.14em] text-pearl uppercase transition-colors hover:text-accent"
+              >
+                <span>{lang === "uk" ? "Каталог" : "Catalog"}</span>
+                <ArrowUpRight className="h-4 w-4 transition-transform duration-[var(--motion-normal)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
+            </div>
           </div>
 
           {/* DESKTOP HEADER (Variant V): Top Editorial Row — Stacked <1440px, Cap-Aligned Side-by-Side "ОБРАНО ВАМИ   ІКОНИ КРАСИ" >=1440px */}
@@ -1511,7 +1500,7 @@ export function HomeClient({
         />
 
         {/* MOBILE VERSION (< lg): 1. Header -> 2. Travertine Stone Composition (85-90% width, swipeable) -> 3. Tabs -> 4. Dynamic CTA -> 5. Full Catalog */}
-        <div className="sb-container relative z-10 pt-10 pb-14 lg:hidden">
+        <div className="sb-container sb-section-standard relative z-10 lg:hidden">
           <div className="mx-auto max-w-[460px]">
             {/* 1. Header */}
             <p className="eyebrow text-accent">
@@ -1551,7 +1540,7 @@ export function HomeClient({
                     loading="lazy"
                     decoding="async"
                     draggable={false}
-                    className={`pointer-events-none absolute inset-0 h-full w-full object-contain transition-opacity duration-[var(--motion-showcase)] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    className={`pointer-events-none absolute inset-0 h-full w-full object-contain transition-opacity duration-[var(--motion-showcase)] ease-[var(--ease-out)] ${
                       isActive ? "opacity-100" : "opacity-0"
                     }`}
                   />
@@ -1738,7 +1727,7 @@ export function HomeClient({
                     loading="lazy"
                     decoding="async"
                     draggable={false}
-                    className={`pointer-events-none absolute inset-0 h-full w-full object-contain object-center will-change-[opacity] transition-opacity duration-[var(--motion-showcase)] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    className={`pointer-events-none absolute inset-0 h-full w-full object-contain object-center will-change-[opacity] transition-opacity duration-[var(--motion-showcase)] ease-[var(--ease-out)] ${
                       isActive ? "opacity-100" : "opacity-0"
                     }`}
                   />
@@ -2035,7 +2024,7 @@ export function HomeClient({
                       loading="lazy"
                       decoding="async"
                       draggable={false}
-                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-[var(--motion-cinematic)] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-[var(--motion-cinematic)] ease-[var(--ease-out)] group-hover:scale-[1.04]"
                     />
                     <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-ink/50 via-ink/15 to-transparent" />
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[54%] bg-gradient-to-t from-ink/95 via-ink/68 to-transparent" />
@@ -2103,7 +2092,7 @@ export function HomeClient({
                       loading="lazy"
                       decoding="async"
                       draggable={false}
-                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-[var(--motion-cinematic)] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-[var(--motion-cinematic)] ease-[var(--ease-out)] group-hover:scale-[1.04]"
                     />
                     <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-ink/50 to-transparent" />
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[72%] bg-gradient-to-t from-ink/95 via-ink/72 to-transparent" />

@@ -350,7 +350,7 @@ export function CartDrawer() {
             </div>
             <div className="mt-2.5 h-[2px] w-full overflow-hidden rounded-none bg-parchment-line">
               <div
-                className={`h-full rounded-none transition-all duration-[var(--motion-showcase)] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`h-full rounded-none transition-all duration-[var(--motion-showcase)] ease-[var(--ease-out)] ${
                   remaining === 0 ? "bg-sage" : "bg-aqua-dark"
                 }`}
                 style={{ width: `${progress}%` }}

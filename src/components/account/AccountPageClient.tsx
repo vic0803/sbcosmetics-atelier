@@ -1256,7 +1256,7 @@ export function AccountPageClient({
                     ? "Введіть код (наприклад, ATELIER-1000)"
                     : "Enter code (e.g. ATELIER-1000)"
                 }
-                className="flex-1 rounded-none border border-line bg-surface px-4 py-3 sb-lead text-ink uppercase placeholder:normal-case placeholder:text-[var(--sb-text-placeholder)] focus:border-ink focus:outline-none"
+                className="flex-1 rounded-none border border-line bg-surface px-4 py-3 sb-lead text-ink uppercase placeholder:normal-case placeholder:text-[var(--sb-text-placeholder)] focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)]"
               />
               <button
                 type="submit"
@@ -1414,7 +1414,7 @@ export function AccountPageClient({
                       value={firstNameEdit}
                       onChange={(e) => setFirstNameEdit(e.target.value)}
                       placeholder={lang === "uk" ? "Олена" : "Olena"}
-                      className="w-full rounded-none border border-line bg-surface px-4 py-3 sb-lead text-ink focus:border-ink focus:outline-none"
+                      className="w-full rounded-none border border-line bg-surface px-4 py-3 sb-lead text-ink focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)]"
                     />
                   </div>
                   <div>
@@ -1430,7 +1430,7 @@ export function AccountPageClient({
                       value={lastNameEdit}
                       onChange={(e) => setLastNameEdit(e.target.value)}
                       placeholder={lang === "uk" ? "Коваленко" : "Kovalenko"}
-                      className="w-full rounded-none border border-line bg-surface px-4 py-3 sb-lead text-ink focus:border-ink focus:outline-none"
+                      className="w-full rounded-none border border-line bg-surface px-4 py-3 sb-lead text-ink focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)]"
                     />
                   </div>
                   <div>
@@ -1462,7 +1462,7 @@ export function AccountPageClient({
                       type="date"
                       value={birthdayEdit}
                       onChange={(e) => setBirthdayEdit(e.target.value)}
-                      className="w-full rounded-none border border-line bg-surface px-4 py-3 sb-lead text-ink focus:border-ink focus:outline-none"
+                      className="w-full rounded-none border border-line bg-surface px-4 py-3 sb-lead text-ink focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)]"
                     />
                   </div>
                   <div>
