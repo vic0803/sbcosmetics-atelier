@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { assertCheckoutFormLoaded, prepareSeededCheckout } from "./fixtures/checkout";
 
 const EXTENDED_VIEWPORTS = [
   { name: "320x700", width: 320, height: 700 },
@@ -155,28 +156,31 @@ test("Interactive: Checkout with cart item shows validation errors (mocked API, 
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  // Guard: block any accidental real order/Nova Poshta submission
-  await page.route("**/api/orders**", (route) =>
-    route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ error: "mocked" }) })
-  );
-  await page.route("**/api/nova-poshta**", (route) =>
-    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ data: [] }) })
-  );
-
-  await page.goto("/product/serum-gel", { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: /Додати у кошик/i }).first().click();
+  await prepareSeededCheckout(page);
   await page.goto("/checkout", { waitUntil: "networkidle" });
+  await assertCheckoutFormLoaded(page);
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
 
-  // Trigger validation by submitting empty checkout form
-  const submitBtn = page.locator('button[type="submit"]').first();
-  if (await submitBtn.isVisible()) {
-    await submitBtn.click();
-    const alerts = page.locator('[role="alert"]');
-    await expect(alerts.first()).toBeVisible();
-  }
+  // Strict assertion: submit button MUST exist & be enabled (zero silent skips)
+  const submitBtn = page.locator('main form button[type="submit"]').first();
+  await expect(submitBtn).toBeVisible();
+  await expect(submitBtn).toBeEnabled();
+  await submitBtn.click();
+
+  const alerts = page.locator('[role="alert"]');
+  await expect(alerts.first()).toBeVisible();
+});
+
+test("Interactive: Empty cart redirects /checkout -> /catalog", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript(() => {
+    window.localStorage.clear();
+    window.localStorage.setItem("sb_cookie_consent_v1", "essential");
+  });
+  await page.goto("/checkout", { waitUntil: "networkidle" });
+  await expect(page).toHaveURL(/\/catalog(\?|$)/);
 });
 
 test("Interactive: UA -> EN language switch renders cleanly without overflow", async ({ page }) => {

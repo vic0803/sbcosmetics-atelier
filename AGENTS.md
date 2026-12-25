@@ -37,7 +37,7 @@ Don't:
 - Don't "fix" the exceptions listed in `docs/DESIGN_SYSTEM.md` §7.
 
 ## Verification & Definition of Done (DoR / DoD)
-Full workflow, viewport matrix, and mandatory report template: [`docs/DEFINITION_OF_DONE.md`](docs/DEFINITION_OF_DONE.md) and [`docs/TESTING.md`](docs/TESTING.md).
+Full workflow, engineering standards, tech debt register, and mandatory report template: [`docs/DEFINITION_OF_DONE.md`](docs/DEFINITION_OF_DONE.md), [`docs/TESTING.md`](docs/TESTING.md), [`docs/ENGINEERING_STANDARDS.md`](docs/ENGINEERING_STANDARDS.md), and [`docs/TECH_DEBT.md`](docs/TECH_DEBT.md).
 
 ```bash
 npm run verify:impact # inspects git diff -> prints required level (L1–L4) & affected routes

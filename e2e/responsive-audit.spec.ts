@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { assertCheckoutFormLoaded, prepareSeededCheckout } from "./fixtures/checkout";
 
 const PAGES = [
   { name: "home", path: "/" },
@@ -31,8 +32,20 @@ for (const vp of VIEWPORTS) {
         const pageErrors: string[] = [];
         page.on("pageerror", (err) => pageErrors.push(err.message));
 
-        await page.addInitScript(() => window.localStorage.clear());
+        if (p.path === "/checkout") {
+          await prepareSeededCheckout(page);
+        } else {
+          await page.addInitScript(() => {
+            window.localStorage.clear();
+            window.localStorage.setItem("sb_cookie_consent_v1", "essential");
+          });
+        }
         await page.goto(p.path, { waitUntil: "networkidle" });
+        if (p.path === "/checkout") {
+          await assertCheckoutFormLoaded(page);
+        } else {
+          await expect(page).toHaveURL(new RegExp(`${p.path === "/" ? "/$" : p.path}`));
+        }
         await page.evaluate(() => document.fonts.ready);
 
         const metrics = await page.evaluate(() => {

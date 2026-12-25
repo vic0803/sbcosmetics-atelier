@@ -36,6 +36,7 @@ import {
   formatCourierAddress,
   splitCourierAddress,
 } from "@/lib/courier-address";
+import { getScrollBehavior } from "@/lib/motion";
 import { formatPrice } from "@/lib/format";
 import { Price } from "./Price";
 import { normalizeUaPhoneE164 } from "@/lib/phone";
@@ -479,7 +480,7 @@ export function CheckoutClient() {
       const firstMatch = firstIdMap.find(([key]) => Boolean(nextErrors[key]));
       if (firstMatch) {
         const el = document.getElementById(firstMatch[1]);
-        el?.scrollIntoView({ behavior: "smooth", block: "center" });
+        el?.scrollIntoView({ behavior: getScrollBehavior(), block: "center" });
         if (el instanceof HTMLInputElement || el instanceof HTMLButtonElement) {
           el.focus({ preventScroll: true });
         }
@@ -1800,7 +1801,7 @@ export function CheckoutClient() {
                         setPromoError(false);
                       }}
                       aria-expanded={promoOpen}
-                      className="flex w-full items-center justify-between py-0.5 text-left sb-label font-medium tracking-[0.12em] text-ink-soft uppercase transition-colors hover:text-ink"
+                      className="flex min-h-[24px] w-full items-center justify-between py-1 text-left sb-label font-medium tracking-[0.12em] text-ink-soft uppercase transition-colors hover:text-ink"
                     >
                       <span>{t("cart.promoToggle")}</span>
                       {promoOpen ? (

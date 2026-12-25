@@ -88,43 +88,86 @@ for (const lang of ["uk", "en"] as const) {
   }
 }
 
-test("catalog hover & focus keep row height stable and report column counts", async ({ page }) => {
+test("catalog exact column counts, hover/focus stability (products, sets, Coming Soon) & touch contexts", async ({
+  browser,
+  page,
+}) => {
   await page.addInitScript(() => {
     window.localStorage.setItem("sb_cookie_consent_v1", "essential");
   });
   await page.goto("/catalog?category=all", { waitUntil: "networkidle" });
+  await expect(page).toHaveURL(/\/catalog/);
   await page.evaluate(() => document.fonts.ready);
 
-  // Check column counts across laptop/desktop/4K widths
-  for (const width of [1280, 1366, 1440, 1512, 1920, 2560]) {
+  // 1. Exact expected column counts per container-query breakpoints
+  const expectedCols: Array<[number, number]> = [
+    [1280, 3],
+    [1366, 3],
+    [1440, 3],
+    [1512, 3],
+    [1920, 4],
+    [2560, 4],
+  ];
+  for (const [width, cols] of expectedCols) {
     await page.setViewportSize({ width, height: 900 });
-    const info = await page.locator("main article:visible").evaluateAll((nodes) => {
-      if (!nodes.length) return { cols: 0, cardWidth: 0 };
-      const firstTop = Math.round(nodes[0].getBoundingClientRect().top);
-      const firstRow = nodes.filter(
-        (n) => Math.abs(Math.round(n.getBoundingClientRect().top) - firstTop) <= 4
-      );
-      return {
-        cols: firstRow.length,
-        cardWidth: Math.round(nodes[0].getBoundingClientRect().width),
-      };
-    });
-    expect(info.cols, `columns at ${width}px`).toBeGreaterThanOrEqual(3);
-    expect(info.cardWidth, `card width at ${width}px`).toBeGreaterThanOrEqual(240);
+    await expect
+      .poll(async () =>
+        page.locator("main article:visible").evaluateAll((nodes) => {
+          if (!nodes.length) return 0;
+          const firstTop = Math.round(nodes[0].getBoundingClientRect().top);
+          return nodes.filter(
+            (n) => Math.abs(Math.round(n.getBoundingClientRect().top) - firstTop) <= 4
+          ).length;
+        })
+      )
+      .toBe(cols);
   }
 
-  // Hover and keyboard focus must not shift row height
-  await page.setViewportSize({ width: 1440, height: 900 });
-  const firstCard = page.locator("main article:visible").first();
-  const hBefore = Math.round((await firstCard.boundingBox())?.height ?? 0);
-  await firstCard.hover();
-  await page.waitForTimeout(200);
-  const hAfterHover = Math.round((await firstCard.boundingBox())?.height ?? 0);
-  expect(Math.abs(hAfterHover - hBefore)).toBeLessThanOrEqual(1);
+  // 2. Hover stability across 1280, 1440, 1920 on regular product + Coming Soon (last card)
+  for (const width of [1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    const cards = page.locator("main article:visible");
+    for (const target of [cards.first(), cards.last()]) {
+      const hBefore = Math.round((await target.boundingBox())?.height ?? 0);
+      await target.hover();
+      await expect
+        .poll(async () => Math.abs(Math.round((await target.boundingBox())?.height ?? 0) - hBefore))
+        .toBeLessThanOrEqual(1);
+    }
+  }
 
-  const firstLink = firstCard.locator("a").first();
-  await firstLink.focus();
-  await page.waitForTimeout(100);
-  const hAfterFocus = Math.round((await firstCard.boundingBox())?.height ?? 0);
-  expect(Math.abs(hAfterFocus - hBefore)).toBeLessThanOrEqual(1);
+  // 3. Keyboard focus tested independently of hover (move pointer to corner first)
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.mouse.move(0, 0);
+  const firstCard = page.locator("main article:visible").first();
+  const hBeforeFocus = Math.round((await firstCard.boundingBox())?.height ?? 0);
+  await firstCard.locator("a").first().focus();
+  await expect
+    .poll(async () => Math.abs(Math.round((await firstCard.boundingBox())?.height ?? 0) - hBeforeFocus))
+    .toBeLessThanOrEqual(1);
+
+  // 4. Bundle cards (/catalog?category=sets) hover stability
+  await page.goto("/catalog?category=sets", { waitUntil: "networkidle" });
+  const bundleCard = page.locator("main article:visible").first();
+  await expect(bundleCard).toBeVisible();
+  const bundleH = Math.round((await bundleCard.boundingBox())?.height ?? 0);
+  await bundleCard.hover();
+  await expect
+    .poll(async () => Math.abs(Math.round((await bundleCard.boundingBox())?.height ?? 0) - bundleH))
+    .toBeLessThanOrEqual(1);
+
+  // 5. Real touch-enabled mobile & tablet contexts (hasTouch: true)
+  for (const touchCfg of [
+    { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
+    { viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: false },
+  ]) {
+    const ctx = await browser.newContext(touchCfg);
+    const tp = await ctx.newPage();
+    await tp.addInitScript(() => window.localStorage.setItem("sb_cookie_consent_v1", "essential"));
+    await tp.goto("/catalog?category=sets", { waitUntil: "networkidle" });
+    await expect(tp.locator("main article:visible button").first()).toBeVisible();
+    const overflow = await tp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+    await ctx.close();
+  }
 });

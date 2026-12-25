@@ -22,6 +22,7 @@ import {
 } from "motion/react";
 import { DESKTOP_QUERY, useMediaQuery } from "@/hooks/useMediaQuery";
 import { useSafeReducedMotion } from "@/hooks/useSafeReducedMotion";
+import { getScrollBehavior } from "@/lib/motion";
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
@@ -272,12 +273,12 @@ function MobileSwipeDeck<T>({
     setActiveIdx(idx);
     const target = slideRefs.current[idx];
     if (target) {
-      target.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      target.scrollIntoView({ behavior: getScrollBehavior(), inline: "center", block: "nearest" });
       return;
     }
     const el = scrollerRef.current;
     if (el) {
-      el.scrollTo({ left: idx * el.clientWidth, behavior: "smooth" });
+      el.scrollTo({ left: idx * el.clientWidth, behavior: getScrollBehavior() });
     }
   };
 

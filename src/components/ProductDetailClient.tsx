@@ -34,6 +34,7 @@ import {
   LUXURY_EASE,
   MastheadRule,
 } from "@/components/MotionPrimitives";
+import { getScrollBehavior } from "@/lib/motion";
 import { imageSrcSet } from "@/lib/responsive-image";
 
 const SKIN_TYPE_KEYS: Record<SkinType, TranslationKey> = {
@@ -192,7 +193,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
     if (mobileTrackRef.current) {
       mobileTrackRef.current.scrollTo({
         left: wrapped * mobileTrackRef.current.clientWidth,
-        behavior: "smooth",
+        behavior: getScrollBehavior(),
       });
     }
   };

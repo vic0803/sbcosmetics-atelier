@@ -29,3 +29,14 @@ export const MOTION_EASE = {
   out: [0.22, 1, 0.36, 1] as const,
   in: [0.4, 0, 1, 1] as const,
 };
+
+/** Returns "instant" when the user prefers reduced motion, otherwise "smooth". */
+export function getScrollBehavior(): ScrollBehavior {
+  if (
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    return "instant";
+  }
+  return "smooth";
+}

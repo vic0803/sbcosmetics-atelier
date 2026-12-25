@@ -13,6 +13,7 @@ import { BoutiqueBagIcon } from "@/components/icons/BoutiqueBagIcon";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DESKTOP_QUERY, useMediaQuery } from "@/hooks/useMediaQuery";
+import { getScrollBehavior } from "@/lib/motion";
 import { useStore } from "@/context/StoreContext";
 import {
   buildRitualRecommendation,
@@ -367,7 +368,7 @@ export function RitualQuizWidget() {
     const el = carouselRef.current;
     const slide = slideRefs.current[idx];
     if (!el || !slide) return;
-    el.scrollTo({ left: slide.offsetLeft, behavior: "smooth" });
+    el.scrollTo({ left: slide.offsetLeft, behavior: getScrollBehavior() });
     setActiveSlide(idx);
   };
 
@@ -376,7 +377,7 @@ export function RitualQuizWidget() {
     if (!el) return;
     const firstSlide = slideRefs.current[0];
     const stepPx = firstSlide ? firstSlide.offsetWidth + 16 : el.clientWidth / 2;
-    el.scrollBy({ left: dir * stepPx, behavior: "smooth" });
+    el.scrollBy({ left: dir * stepPx, behavior: getScrollBehavior() });
   };
 
   const canDragCarousel = isDesktop ? totalStepsCount > 2 : totalStepsCount > 1;
@@ -475,14 +476,14 @@ export function RitualQuizWidget() {
     if (!isDesktop && complete) {
       setMobileResetting(true);
       if (typeof window !== "undefined" && window.scrollY > 4) {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        window.scrollTo({ top: 0, behavior: getScrollBehavior() });
       }
       window.setTimeout(commitReset, 380);
       return;
     }
 
     if (typeof window !== "undefined" && window.scrollY > 40) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: getScrollBehavior() });
     }
     commitReset();
   };
@@ -500,7 +501,7 @@ export function RitualQuizWidget() {
             const dockClearance = 81;
             const overflow = rect.bottom - (window.innerHeight - dockClearance);
             if (overflow > 4) {
-              window.scrollBy({ top: overflow, behavior: "smooth" });
+              window.scrollBy({ top: overflow, behavior: getScrollBehavior() });
             }
           }, 80);
         }

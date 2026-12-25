@@ -333,6 +333,7 @@ export function PhoneCountryInput({
               <input
                 ref={searchInputRef}
                 type="text"
+                aria-label={lang === "uk" ? "Пошук країни або коду" : "Search country or code"}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={lang === "uk" ? "Пошук країни або коду…" : "Search country or code…"}
@@ -354,7 +355,12 @@ export function PhoneCountryInput({
             </div>
           </div>
 
-          <div role="listbox" className="max-h-64 overflow-y-auto overscroll-contain">
+          <div
+            role="listbox"
+            tabIndex={0}
+            aria-label={lang === "uk" ? "Список країн" : "Country list"}
+            className="max-h-64 overflow-y-auto overscroll-contain"
+          >
             {filteredCountries.length > 0 ? (
               filteredCountries.map((opt) => {
                 const isSelected = opt.iso === country;
