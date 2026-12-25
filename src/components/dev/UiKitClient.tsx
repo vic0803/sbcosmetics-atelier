@@ -5,6 +5,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Heart,
+  Play,
   Plus,
   Send,
   Sparkles,
@@ -119,10 +120,38 @@ const RADIUS_TOKENS: Array<{ name: string; token: string; cls: string }> = [
   { name: "Pill", token: "--sb-radius-pill (9999px)", cls: "rounded-(--sb-radius-pill)" },
 ];
 
+const SHADOW_TOKENS: Array<{ name: string; token: string; cls: string }> = [
+  { name: "Card", token: "--sb-shadow-card", cls: "shadow-(--sb-shadow-card)" },
+  { name: "Card Hover", token: "--sb-shadow-card-hover", cls: "shadow-(--sb-shadow-card-hover)" },
+  { name: "Sticky Bar", token: "--sb-shadow-bar", cls: "shadow-(--sb-shadow-bar)" },
+  { name: "Slide Sheet", token: "--sb-shadow-sheet", cls: "shadow-(--sb-shadow-sheet)" },
+  { name: "Popover", token: "--sb-shadow-popover", cls: "shadow-(--sb-shadow-popover)" },
+];
+
+const Z_INDEX_TOKENS: Array<{ name: string; token: string; val: string }> = [
+  { name: "Header", token: "--sb-z-header", val: "50" },
+  { name: "Sticky Bar", token: "--sb-z-bar", val: "60" },
+  { name: "Drawer", token: "--sb-z-drawer", val: "70" },
+  { name: "Modal", token: "--sb-z-modal", val: "80" },
+  { name: "Popover", token: "--sb-z-popover", val: "90" },
+  { name: "Toast", token: "--sb-z-toast", val: "100" },
+];
+
+const MOTION_TOKENS: Array<{ name: string; token: string; ms: string }> = [
+  { name: "Instant", token: "--motion-instant", ms: "100ms" },
+  { name: "Fast", token: "--motion-fast", ms: "160ms" },
+  { name: "Normal", token: "--motion-normal", ms: "240ms" },
+  { name: "Medium", token: "--motion-medium", ms: "320ms" },
+  { name: "Slow", token: "--motion-slow", ms: "450ms" },
+  { name: "Showcase", token: "--motion-showcase", ms: "520ms" },
+  { name: "Cinematic", token: "--motion-cinematic", ms: "800ms" },
+];
+
 export function UiKitClient() {
   const { lang, setLang } = useStore();
   const [demoLoading, setDemoLoading] = useState(false);
   const [clickCount, setClickCount] = useState(0);
+  const [motionMoved, setMotionMoved] = useState(false);
   const [demoPhoneBoxed, setDemoPhoneBoxed] = useState("+380631790642");
   const [demoPhoneUnderline, setDemoPhoneUnderline] = useState("+380");
 
@@ -483,7 +512,7 @@ export function UiKitClient() {
         </section>
 
         {/* 9. FORM CONTROLS */}
-        <section className="sb-section-standard">
+        <section className="sb-section-standard border-b border-line">
           <p className="eyebrow text-accent">09 · Form Controls (FormField & PhoneCountryInput)</p>
           <h2 className="mt-[var(--sb-heading-gap)] sb-subsection-title font-bold text-ink uppercase">
             {lang === "uk" ? "Поля вводу та стани валідації" : "Form Fields & Validation States"}
@@ -558,6 +587,71 @@ export function UiKitClient() {
                 />
               )}
             </FormField>
+          </div>
+        </section>
+
+        {/* 10. ELEVATION SHADOWS */}
+        <section className="sb-section-standard border-b border-line">
+          <p className="eyebrow text-accent">10 · Elevation Shadows (colors.css)</p>
+          <h2 className="mt-[var(--sb-heading-gap)] sb-subsection-title font-bold text-ink uppercase">
+            {lang === "uk" ? "Рівні тіней та глибини" : "Elevation Shadow Levels"}
+          </h2>
+
+          <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
+            {SHADOW_TOKENS.map((sh) => (
+              <div key={sh.token} className={`border border-line bg-surface p-5 ${sh.cls}`}>
+                <p className="sb-label font-semibold text-ink">{sh.name}</p>
+                <p className="mt-1 sb-meta text-muted">{sh.token}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 11. Z-INDEX & MOTION TOKENS */}
+        <section className="sb-section-standard">
+          <p className="eyebrow text-accent">11 · Z-Index Layers & Motion Tokens</p>
+          <h2 className="mt-[var(--sb-heading-gap)] sb-subsection-title font-bold text-ink uppercase">
+            {lang === "uk" ? "Шари Z-Index та шкала анімацій" : "Z-Index Scale & Motion Tokens"}
+          </h2>
+
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {Z_INDEX_TOKENS.map((z) => (
+              <div key={z.token} className="border border-line bg-surface p-4">
+                <p className="sb-card-title font-bold text-accent tabular-nums">z-{z.val}</p>
+                <p className="mt-1 sb-label font-semibold text-ink">{z.name}</p>
+                <p className="sb-meta text-muted">{z.token}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-8 border border-line bg-surface p-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <p className="sb-label font-bold uppercase text-ink">
+                {lang === "uk" ? "Інтерактивний тест тривалостей (--ease-out)" : "Interactive Duration Test (--ease-out)"}
+              </p>
+              <Button variant="secondary" size="sm" iconLeft={Play} onClick={() => setMotionMoved((v) => !v)}>
+                {lang === "uk" ? "Запустити анімацію" : "Toggle Motion"}
+              </Button>
+            </div>
+            <div className="mt-5 space-y-3">
+              {MOTION_TOKENS.map((m) => (
+                <div key={m.token} className="grid grid-cols-[150px_1fr] items-center gap-4">
+                  <span className="sb-meta text-muted tabular-nums">
+                    {m.name} ({m.ms})
+                  </span>
+                  <div className="h-3 overflow-hidden bg-paper">
+                    <div
+                      style={{
+                        transitionDuration: `var(${m.token})`,
+                        transitionTimingFunction: "var(--ease-out)",
+                        width: motionMoved ? "100%" : "18%",
+                      }}
+                      className="h-full bg-ink transition-[width]"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
       </div>

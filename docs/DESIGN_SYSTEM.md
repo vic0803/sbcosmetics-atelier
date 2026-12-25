@@ -22,6 +22,8 @@ still uses its own legacy palette and is excluded from the checks.
 | Token / class | Value | Use for |
 |---|---|---|
 | `.sb-container` | `width: min(100% − 2 × gutter, 1680px)`, centred | Every page section's content column |
+| `.sb-container-reading` | `width: min(100% − 2 × gutter, 780px)`, centred | Long-form legal & editorial reading columns (`/offer`, `/privacy`) |
+| `--sb-z-*` | `header 50 · bar 60 · drawer 70 · modal 80 · popover 90 · toast 100` | Standardized stacking layers (`src/styles/spacing.css`) |
 | `--content-max` | `1680px` | Max content width (reached at ≥1920 px viewports) |
 | `--page-gutter` | `clamp(16px, 7vw − 8px, 120px)` | Side gutters (18 px @375, 93 px @1440, 120 px @1920+) |
 | `.sb-page-top` | header height + `clamp(24px, …, 48px)` | First section of inner pages |

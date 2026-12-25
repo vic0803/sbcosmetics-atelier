@@ -21,6 +21,17 @@
   --sb-radius-badge: 0px;
   --sb-radius-pill: 9999px;
 
+  /* Z-Index Layers (single source of truth across Header, sticky bars, sheets, modals, toasts) */
+  --sb-z-header: 50;
+  --sb-z-bar: 60;
+  --sb-z-drawer: 70;
+  --sb-z-modal: 80;
+  --sb-z-popover: 90;
+  --sb-z-toast: 100;
+
+  /* Reading Column Max Width (for /offer, /privacy, long-form articles) */
+  --content-reading: 780px;
+
   /* Internal Component Rhythm */
   --sb-heading-gap: clamp(12px, 1vw, 20px);
   --sb-description-gap: clamp(16px, 1.4vw, 24px);
@@ -68,5 +79,10 @@
   .sb-section-divider {
     margin-top: var(--sb-section-divider-gap);
     padding-top: var(--sb-section-divider-gap);
+  }
+
+  .sb-container-reading {
+    width: min(calc(100% - 2 * var(--page-gutter)), var(--content-reading));
+    margin-inline: auto;
   }
 }
