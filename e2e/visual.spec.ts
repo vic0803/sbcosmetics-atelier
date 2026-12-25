@@ -49,8 +49,9 @@ for (const vp of VIEWPORTS) {
     for (const p of PAGES) {
       test(`${p.name} ${vp.name}`, async ({ page }) => {
         await page.addInitScript(() => {
-          // Deterministic UI: no persisted cart / consent / overlays between runs.
+          // Deterministic UI: no persisted cart / overlays; dismiss cookie banner for baseline captures.
           window.localStorage.clear();
+          window.localStorage.setItem("sb_cookie_consent_v1", "essential");
         });
         await page.goto(p.path, { waitUntil: "networkidle" });
         await settle(page);

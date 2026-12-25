@@ -8,6 +8,7 @@ import { ContactModal } from "@/components/ContactModal";
 import { ButtonLink } from "@/components/ui";
 import { useStore } from "@/context/StoreContext";
 import { assetPath } from "@/lib/assets";
+import { openCookieSettings } from "@/lib/cookie-consent";
 import { imageSrcSet } from "@/lib/responsive-image";
 
 export function Footer() {
@@ -162,6 +163,25 @@ export function Footer() {
                 <Link href="/contacts" className="hover:text-pearl">
                   {lang === "uk" ? "Доставка та оплата" : "Shipping & Payment"}
                 </Link>
+              </li>
+              <li>
+                <Link href="/offer" className="hover:text-pearl">
+                  {lang === "uk" ? "Публічна оферта" : "Public Offer"}
+                </Link>
+              </li>
+              <li>
+                <Link href="/privacy" className="hover:text-pearl">
+                  {lang === "uk" ? "Політика конфіденційності" : "Privacy Policy"}
+                </Link>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={openCookieSettings}
+                  className="inline-flex min-h-[24px] items-center hover:text-pearl"
+                >
+                  {lang === "uk" ? "Налаштування cookies" : "Cookie Settings"}
+                </button>
               </li>
             </ul>
           </div>

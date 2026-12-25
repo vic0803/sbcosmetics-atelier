@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 import { useStore } from "@/context/StoreContext";
 import type { AnnouncementBarConfig } from "@/lib/seo-shared";
+import { CookieConsentBanner } from "./CookieConsentBanner";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { MobileBottomBar } from "./MobileBottomBar";
@@ -100,6 +101,7 @@ export function AppShell({
         </div>
       </div>
       <MobileBottomBar />
+      <CookieConsentBanner />
       <LazyDrawers />
       <Toast />
     </MotionConfig>

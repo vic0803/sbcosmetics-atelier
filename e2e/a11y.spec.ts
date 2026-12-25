@@ -8,6 +8,8 @@ const A11Y_ROUTES = [
   { name: "checkout", path: "/checkout" },
   { name: "account", path: "/account" },
   { name: "contacts", path: "/contacts" },
+  { name: "offer", path: "/offer" },
+  { name: "privacy", path: "/privacy" },
   { name: "ui-kit", path: "/dev/ui-kit" },
 ] as const;
 

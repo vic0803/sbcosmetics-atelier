@@ -205,3 +205,30 @@ test("Interactive: Normal motion mode (no-preference) loads cleanly on Home & Ca
   expect(errors).toEqual([]);
   await ctx.close();
 });
+
+test("Legal pages & Cookie Consent Banner: /offer, /privacy, accept/essential & footer reopen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript(() => window.localStorage.clear());
+
+  await page.goto("/offer", { waitUntil: "networkidle" });
+  await expect(page.locator("h1").first()).toContainText(/Публічна оферта/i);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+
+  const banner = page.getByRole("region", { name: /Налаштування файлів cookie/i });
+  await expect(banner).toBeVisible();
+  await banner.getByRole("button", { name: /Лише необхідні/i }).click();
+  await expect(banner).toBeHidden();
+
+  // Navigate to /privacy and reopen cookie preferences from the page button
+  await page.goto("/privacy", { waitUntil: "networkidle" });
+  await expect(page.locator("h1").first()).toContainText(/Політика конфіденційності/i);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+
+  await page.getByRole("button", { name: /Налаштування cookies/i }).first().click();
+  await expect(banner).toBeVisible();
+  await banner.getByRole("button", { name: /Прийняти/i }).click();
+  await expect(banner).toBeHidden();
+  expect(await page.evaluate(() => window.localStorage.getItem("sb_cookie_consent_v1"))).toBe("all");
+});
