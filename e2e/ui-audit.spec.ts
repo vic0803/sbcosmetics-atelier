@@ -4,12 +4,15 @@ const EXTENDED_VIEWPORTS = [
   { name: "320x700", width: 320, height: 700 },
   { name: "390x844", width: 390, height: 844 },
   { name: "430x932", width: 430, height: 932 },
+  { name: "1023x768", width: 1023, height: 768 },
+  { name: "1025x768", width: 1025, height: 768 },
   { name: "1280x800", width: 1280, height: 800 },
   { name: "1366x768", width: 1366, height: 768 },
   { name: "1512x982", width: 1512, height: 982 },
   { name: "2560x1440", width: 2560, height: 1440 },
   { name: "3072x1728", width: 3072, height: 1728 },
   { name: "3440x1440", width: 3440, height: 1440 },
+  { name: "3840x2160", width: 3840, height: 2160 },
 ] as const;
 
 const CORE_ROUTES = [

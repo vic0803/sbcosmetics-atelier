@@ -36,15 +36,19 @@ Don't:
 - Don't touch Header, the home Hero, `CreamAlchemySection` or the «Культові формули» carousel layout without an explicit request.
 - Don't "fix" the exceptions listed in `docs/DESIGN_SYSTEM.md` §7.
 
-## Verification
+## Verification & Definition of Done (DoR / DoD)
+Full workflow, viewport matrix, and mandatory report template: [`docs/DEFINITION_OF_DONE.md`](docs/DEFINITION_OF_DONE.md) and [`docs/TESTING.md`](docs/TESTING.md).
+
 ```bash
-npm run verify        # typecheck + lint + check:design-system + all unit tests
-npm run verify:ui     # Playwright responsive + UI audit (overflow, price/title clip, focus, UA/EN)
-npm run test:visual   # Playwright visual regression against local baselines
-npm run build         # Next 16: dev writes to .next/dev, so build can run while dev is up
+npm run verify:impact # inspects git diff -> prints required level (L1–L4) & affected routes
+npm run verify:l1     # L1 Quick: typecheck + lint + check:design-system + unit tests (~10s)
+npm run verify:l2     # L2 Component: L1 + responsive Playwright check
+npm run verify:l3     # L3 Page: L1 + verify:ui (17 viewports, UA/EN, flows) + verify:a11y (axe-core)
+npm run verify:l4     # L4 Full Regression: L3 + test:visual (50 baselines) + npm run build
 ```
-`check:design-system` blocks any new violation versus `design-system.baseline.json`. The baseline may only go down
-(`npm run check:design-system -- --update` after removing violations).
+- **Risk-based rule:** run the level reported by `verify:impact` (never run L4 for a typo; always run L4 for `src/styles/*`, `globals.css`, `src/components/ui/*`, `Header`/`Footer`/`AppShell`).
+- **Honest reporting:** end non-trivial tasks with the DoD status table (`PASS` / `FAIL` / `REVIEW REQUIRED` / `NOT RUN` / `N/A` / `BLOCKED`). Never claim a check passed without running it.
+- `check:design-system` blocks any new violation versus `design-system.baseline.json`. The baseline may only go down (`npm run check:design-system -- --update` after removing violations).
 
 <!-- BEGIN:nextjs-agent-rules -->
 
