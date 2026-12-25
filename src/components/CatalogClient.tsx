@@ -14,7 +14,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { CurtainReveal, LUXURY_EASE } from "@/components/MotionPrimitives";
+import { MOTION_DURATION_SEC, MOTION_EASE } from "@/lib/motion";
+import { CurtainReveal } from "@/components/MotionPrimitives";
 import { ProductCard } from "@/components/ProductCard";
 import { useStore } from "@/context/StoreContext";
 import { BUNDLES, type RitualBundle } from "@/data/bundles";
@@ -31,6 +32,10 @@ import { ReleaseNewsletterSheet } from "./ReleaseNewsletterSheet";
 import { Badge, Button } from "./ui";
 import { useRovingTabs } from "@/hooks/useRovingTabs";
 import { imageSrcSet } from "@/lib/responsive-image";
+
+// The sidebar reduces the panel at lg. Reserve room for both prices and the action.
+const catalogGrid = "grid auto-rows-fr grid-cols-2 gap-[var(--sb-grid-gap)] @[780px]:grid-cols-3 @[1060px]:grid-cols-4";
+const catalogTile = "min-h-[380px] aspect-[4/5] md:aspect-auto md:min-h-[max(400px,60cqw)] @[780px]:min-h-[max(400px,40cqw)] @[1060px]:min-h-[max(400px,30cqw)] md:self-stretch";
 
 type FilterKind = "all" | Category | "sets";
 type CatalogSlide<T> = T | { id: string; kind: "coming-soon"; variant: FilterKind };
@@ -55,6 +60,7 @@ function MobileCatalogCarousel<T>({
   hideHeader?: boolean;
 }) {
   const { lang } = useStore();
+  const reducedMotion = useSafeReducedMotion();
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [activeIdx, setActiveIdx] = useState(0);
@@ -102,7 +108,7 @@ function MobileCatalogCarousel<T>({
     const target = slideRefs.current[idx];
     if (target) {
       target.scrollIntoView({
-        behavior: "smooth",
+        behavior: reducedMotion ? "instant" : "smooth",
         inline: "start",
         block: "nearest",
       });
@@ -134,7 +140,7 @@ function MobileCatalogCarousel<T>({
 
       <div
         ref={scrollerRef}
-        className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 scroll-pl-4 scroll-smooth sm:-mx-8 sm:px-8 sm:scroll-pl-8"
+        className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 scroll-pl-4 motion-safe:scroll-smooth sm:-mx-8 sm:px-8 sm:scroll-pl-8"
       >
         {items.map((item, idx) => (
           <div
@@ -143,7 +149,7 @@ function MobileCatalogCarousel<T>({
               slideRefs.current[idx] = node;
             }}
             data-slide-idx={idx}
-            className="w-[84%] shrink-0 snap-start sm:w-[68%]"
+            className="flex w-[84%] shrink-0 snap-start sm:w-[68%]"
           >
             {renderItem(item, idx)}
           </div>
@@ -172,7 +178,7 @@ function MobileCatalogCarousel<T>({
                       : `Slide ${idx + 1} of ${realCount}`
                   }
                   aria-current={isActive ? "true" : undefined}
-                  className="flex h-6 min-w-6 items-center justify-center"
+                  className="flex h-11 min-w-6 items-center justify-center"
                 >
                   <span
                     className={`block h-[2.5px] rounded-none transition-all duration-[var(--motion-medium)] ${
@@ -204,7 +210,7 @@ function EditorialBundleCard({
   onAdd: () => void;
 }) {
   return (
-    <article className="group relative flex aspect-[4/5] min-h-[380px] w-full flex-col justify-between overflow-hidden rounded-none border-0 bg-espresso md:aspect-[3/4] md:min-h-[400px]">
+    <article className={`group relative flex w-full flex-col justify-between overflow-hidden rounded-none border-0 bg-espresso ${catalogTile}`}>
       <img
         src={bundle.image}
         srcSet={imageSrcSet(bundle.image)}
@@ -229,7 +235,7 @@ function EditorialBundleCard({
           {bundle.name[lang]}
         </h2>
 
-        <div className="grid grid-rows-[1fr] transition-all duration-[var(--motion-slow)] ease-[var(--ease-out)] lg:grid-rows-[0fr] lg:opacity-0 lg:delay-75 lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100">
+        <div className="grid grid-rows-[1fr] transition-all duration-[var(--motion-slow)] ease-[var(--ease-out)] lg:grid-rows-[0fr] lg:opacity-0 lg:delay-75 lg:group-hover:grid-rows-[1fr] lg:group-hover:opacity-100 lg:group-focus-within:grid-rows-[1fr] lg:group-focus-within:opacity-100">
           <div className="overflow-hidden">
             <p className="mt-1.5 line-clamp-2 sb-body-secondary font-medium text-accent/95">
               {bundle.subtitle[lang]}
@@ -240,8 +246,8 @@ function EditorialBundleCard({
           </div>
         </div>
 
-        <div className="mt-1.5 flex items-end justify-between gap-3">
-          <div className="flex items-baseline gap-2 leading-none">
+        <div className="mt-1.5 flex items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-wrap items-baseline gap-2 leading-none">
             <span className="sb-product-price font-semibold tracking-wide text-accent transition-colors duration-[var(--motion-medium)] lg:group-hover:text-pearl">
               <Price value={bundle.bundlePrice} lang={lang} />
             </span>
@@ -254,7 +260,7 @@ function EditorialBundleCard({
             type="button"
             onClick={onAdd}
             aria-label={addLabel}
-            className="btn-tactile flex h-11 w-11 shrink-0 items-center justify-center bg-surface text-ink transition-all duration-[var(--motion-slow)] ease-[var(--ease-out)] hover:bg-accent lg:absolute lg:right-5 lg:bottom-5 lg:translate-y-3 lg:opacity-0 lg:delay-75 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100"
+            className="btn-tactile flex h-11 w-11 shrink-0 items-center justify-center bg-surface text-ink transition-all duration-[var(--motion-slow)] ease-[var(--ease-out)] hover:bg-accent"
           >
             <Plus className="h-[18px] w-[18px]" strokeWidth={1.9} />
           </button>
@@ -360,7 +366,7 @@ function ComingSoonTile({
   const opensNewsletter = variant !== "sets" && Boolean(onFollowRelease);
 
   return (
-    <article className="group relative flex aspect-[4/5] min-h-[380px] w-full flex-col justify-between overflow-hidden rounded-none border-0 bg-espresso md:aspect-[3/4] md:min-h-[400px]">
+    <article className={`group relative flex w-full flex-col justify-between overflow-hidden rounded-none border-0 bg-espresso ${catalogTile}`}>
       <img
         src={assetPath("/assets/editorial/campaign-atelier.jpg")}
         srcSet={imageSrcSet(assetPath("/assets/editorial/campaign-atelier.jpg"))}
@@ -613,7 +619,7 @@ export function CatalogClient({
         density="compact"
         showTypeAtRest
         wholeCardLink
-        heightClassName="aspect-[4/5]"
+        heightClassName={catalogTile}
         index={idx}
       />
     );
@@ -657,7 +663,7 @@ export function CatalogClient({
                   : { clipPath: "inset(0 100% 0 0)", opacity: 0.2 }
               }
               animate={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
-              transition={{ duration: 0.9, delay: 0.16, ease: LUXURY_EASE }}
+              transition={{ duration: prefersReducedMotion ? 0 : MOTION_DURATION_SEC.cinematic, delay: 0.16, ease: MOTION_EASE.out }}
               className="mt-2 hidden text-(length:--sb-font-body) leading-relaxed text-ink-soft/80 md:block lg:text-(length:--sb-font-lead)"
             >
               {t("catalog.subtitle")}
@@ -671,7 +677,7 @@ export function CatalogClient({
                 : { clipPath: "inset(0 100% 0 0)", opacity: 0.2 }
             }
             animate={{ clipPath: "inset(0 0% 0 0)", opacity: 1 }}
-            transition={{ duration: 0.9, delay: 0.18, ease: LUXURY_EASE }}
+            transition={{ duration: prefersReducedMotion ? 0 : MOTION_DURATION_SEC.cinematic, delay: 0.18, ease: MOTION_EASE.out }}
             className="shrink-0 md:ml-auto md:pb-0.5"
           >
             <Link
@@ -691,7 +697,7 @@ export function CatalogClient({
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.06, ease: LUXURY_EASE }}
+          transition={{ duration: prefersReducedMotion ? 0 : MOTION_DURATION_SEC.showcase, delay: 0.06, ease: MOTION_EASE.out }}
           className="mt-1 lg:hidden"
         >
           <div
@@ -739,7 +745,7 @@ export function CatalogClient({
           {...mobileFilterTabs.panelProps}
           initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.52, delay: 0.1, ease: LUXURY_EASE }}
+          transition={{ duration: prefersReducedMotion ? 0 : MOTION_DURATION_SEC.showcase, delay: 0.1, ease: MOTION_EASE.out }}
           className={`md:hidden ${activeFilter === "all" ? "mt-5 space-y-8" : "mt-4"}`}
         >
           {activeFilter === "all" && (
@@ -896,17 +902,17 @@ export function CatalogClient({
             </nav>
           </aside>
 
-          {/* Right Product Grid (3-Col Tablet / 4-Col Desktop) */}
+          {/* Grid responds to the panel remaining after the sidebar */}
           <motion.div
             key={`desktop-${activeFilter}`}
             {...desktopFilterTabs.panelProps}
             initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.08, ease: LUXURY_EASE }}
-            className="min-w-0"
+            transition={{ duration: prefersReducedMotion ? 0 : MOTION_DURATION_SEC.showcase, delay: 0.08, ease: MOTION_EASE.out }}
+            className="@container min-w-0"
           >
             {activeFilter === "sets" ? (
-              <div className="grid grid-cols-2 gap-[var(--sb-grid-gap)] md:grid-cols-3 xl:grid-cols-4">
+              <div className={catalogGrid}>
                 {BUNDLES.map((bundle) => (
                   <EditorialBundleCard
                     key={bundle.id}
@@ -938,7 +944,7 @@ export function CatalogClient({
                 </Button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-[var(--sb-grid-gap)] md:grid-cols-3 xl:grid-cols-4">
+              <div className={catalogGrid}>
                 {filteredProducts.map((product, idx) => (
                   <ProductCard
                     key={product.id}
@@ -947,7 +953,7 @@ export function CatalogClient({
                     density="compact"
                     showTypeAtRest
                     wholeCardLink
-                    heightClassName="aspect-[3/4] min-h-[300px] lg:min-h-[320px]"
+                    heightClassName={catalogTile}
                     index={idx}
                   />
                 ))}

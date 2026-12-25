@@ -265,7 +265,11 @@ export function PhoneCountryInput({
           onClick={() => setOpen((prev) => !prev)}
           aria-expanded={open}
           aria-haspopup="listbox"
-          aria-label={lang === "uk" ? "Код країни" : "Country code"}
+          aria-label={
+            lang === "uk"
+              ? `Код країни ${currentCountry.dial}`
+              : `Country code ${currentCountry.dial}`
+          }
           className={
             isUnderline
               ? "flex shrink-0 items-center gap-2 border-r border-line-strong/60 py-3 pr-3.5 sb-body font-medium text-ink transition-colors hover:text-accent"

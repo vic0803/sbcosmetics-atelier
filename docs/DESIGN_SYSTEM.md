@@ -188,6 +188,9 @@ Shared rules:
 | Google logo colours in `AuthPanel` | Brand guidelines of Google |
 | Admin back office | Own legacy palette (`#12100E`, `#B58E58`, …); migrate separately |
 
+### Tracked Deferred Technical Debt (do not silently mass-rewrite)
+- **F05 — Legacy Tailwind scale & responsive `html` root font-size (`src/app/globals.css`):** `--text-xs / --text-sm / --text-base` overrides and `html` `16.5px → 17.5px → 18px` scaling (~9.1% rem delta across breakpoints) are intentionally deferred to a dedicated migration PR with full visual review so rem-based spacing does not shift unexpectedly. New storefront code must only use `sb-*` tokens.
+
 Everything that already deviates is frozen in `design-system.baseline.json`. The baseline should only go **down**.
 
 ## 8. Automatic control

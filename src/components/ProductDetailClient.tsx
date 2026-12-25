@@ -324,6 +324,8 @@ export function ProductDetailClient({ product }: { product: Product }) {
               <div className="relative lg:hidden">
                 <div
                   ref={mobileTrackRef}
+                  tabIndex={0}
+                  aria-label={lang === "uk" ? "Галерея фото товару" : "Product photo gallery"}
                   onScroll={handleMobileGalleryScroll}
                   className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto bg-surface-soft"
                 >
