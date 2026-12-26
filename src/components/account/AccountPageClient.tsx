@@ -38,6 +38,7 @@ import {
   normalizeUaPhoneE164,
 } from "@/lib/phone";
 import { PhoneCountryInput } from "@/components/ui/PhoneCountryInput";
+import { TextInput } from "@/components/ui/TextControl";
 import { AuthPanel } from "./AuthPanel";
 import { ProfileDeliverySection } from "./ProfileDeliverySection";
 import { imageSrcSet } from "@/lib/responsive-image";
@@ -1246,7 +1247,7 @@ export function AccountPageClient({
               {lang === "uk" ? "Активувати сертифікат" : "Redeem Certificate Code"}
             </label>
             <div className="mt-3 flex flex-col gap-3 sm:flex-row">
-              <input
+              <TextInput
                 id="cert-code"
                 type="text"
                 value={certInput}
@@ -1256,7 +1257,7 @@ export function AccountPageClient({
                     ? "Введіть код (наприклад, ATELIER-1000)"
                     : "Enter code (e.g. ATELIER-1000)"
                 }
-                className="flex-1 rounded-none border border-line bg-surface px-4 py-3 sb-lead text-ink uppercase placeholder:normal-case placeholder:text-[var(--sb-text-placeholder)] focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)]"
+                className="flex-1 px-4 py-3 sb-lead uppercase placeholder:normal-case"
               />
               <button
                 type="submit"
@@ -1392,13 +1393,13 @@ export function AccountPageClient({
                         — {lang === "uk" ? "ключ входу, не змінюється" : "sign-in key, read-only"}
                       </span>
                     </label>
-                    <input
+                    <TextInput
                       id="prof-email"
                       type="email"
                       value={user.email}
                       readOnly
                       disabled
-                      className="w-full cursor-not-allowed rounded-none border border-line bg-parchment px-4 py-3 sb-lead text-muted"
+                      className="px-4 py-3 sb-lead text-muted disabled:bg-parchment"
                     />
                   </div>
                   <div>
@@ -1408,13 +1409,13 @@ export function AccountPageClient({
                     >
                       {lang === "uk" ? "Ім'я" : "First Name"}
                     </label>
-                    <input
+                    <TextInput
                       id="prof-first-name"
                       type="text"
                       value={firstNameEdit}
                       onChange={(e) => setFirstNameEdit(e.target.value)}
                       placeholder={lang === "uk" ? "Олена" : "Olena"}
-                      className="w-full rounded-none border border-line bg-surface px-4 py-3 sb-lead text-ink focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)]"
+                      className="px-4 py-3 sb-lead"
                     />
                   </div>
                   <div>
@@ -1424,13 +1425,13 @@ export function AccountPageClient({
                     >
                       {lang === "uk" ? "Прізвище" : "Last Name"}
                     </label>
-                    <input
+                    <TextInput
                       id="prof-last-name"
                       type="text"
                       value={lastNameEdit}
                       onChange={(e) => setLastNameEdit(e.target.value)}
                       placeholder={lang === "uk" ? "Коваленко" : "Kovalenko"}
-                      className="w-full rounded-none border border-line bg-surface px-4 py-3 sb-lead text-ink focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)]"
+                      className="px-4 py-3 sb-lead"
                     />
                   </div>
                   <div>
@@ -1457,12 +1458,12 @@ export function AccountPageClient({
                         — {lang === "uk" ? "необов'язково" : "optional"}
                       </span>
                     </label>
-                    <input
+                    <TextInput
                       id="prof-birthday"
                       type="date"
                       value={birthdayEdit}
                       onChange={(e) => setBirthdayEdit(e.target.value)}
-                      className="w-full rounded-none border border-line bg-surface px-4 py-3 sb-lead text-ink focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)]"
+                      className="px-4 py-3 sb-lead"
                     />
                   </div>
                   <div>

@@ -12,6 +12,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { TextInput } from "@/components/ui/TextControl";
 import { useStore } from "@/context/StoreContext";
 import { authClient } from "@/lib/auth-client";
 
@@ -333,7 +334,7 @@ export function AuthPanel({ onSuccess, compact = false }: AuthPanelProps) {
             {Array.from({ length: 6 }, (_, index) => {
               const digit = otpInput[index] ?? "";
               return (
-                <input
+                <TextInput
                   key={index}
                   ref={(el) => {
                     otpRefs.current[index] = el;
@@ -354,7 +355,7 @@ export function AuthPanel({ onSuccess, compact = false }: AuthPanelProps) {
                   onKeyDown={(e) => handleOtpKeyDown(index, e)}
                   onFocus={(e) => e.currentTarget.select()}
                   placeholder="·"
-                  className={`h-12 w-full rounded-none border bg-surface text-center font-display text-(length:--sb-font-card-title) font-medium tabular-nums text-ink placeholder:text-[var(--sb-text-placeholder)] transition-colors focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)] ${
+                  className={`h-12 px-0 text-center font-display text-(length:--sb-font-card-title) font-medium tabular-nums ${
                     digit ? "border-ink/45" : "border-line"
                   }`}
                 />
@@ -425,7 +426,7 @@ export function AuthPanel({ onSuccess, compact = false }: AuthPanelProps) {
           </label>
           <div className="relative">
             <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-            <input
+            <TextInput
               id="auth-email-input"
               type="email"
               inputMode="email"
@@ -437,9 +438,7 @@ export function AuthPanel({ onSuccess, compact = false }: AuthPanelProps) {
                 if (errorMsg) setErrorMsg("");
               }}
               placeholder="name@example.com"
-              className={`w-full rounded-none border bg-surface py-3.5 pl-10 pr-4 sb-body text-ink placeholder:text-[var(--sb-text-placeholder)] transition-colors focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)] ${
-                errorMsg ? "border-accent" : "border-line"
-              }`}
+              className={`py-3.5 pl-10 pr-4 ${errorMsg ? "border-accent" : "border-line"}`}
             />
           </div>
           {errorMsg && (

@@ -1820,7 +1820,7 @@ export function CheckoutClient() {
                     {promoOpen && (
                       <div className="mt-3">
                         <div className="flex items-stretch gap-2">
-                          <input
+                          <TextInput
                             type="text"
                             value={promoInput}
                             onChange={(e) => {
@@ -1835,7 +1835,7 @@ export function CheckoutClient() {
                             }}
                             aria-label={t("cart.promoPlaceholder")}
                             placeholder={t("cart.promoPlaceholder")}
-                            className="min-w-0 flex-1 rounded-none border border-[var(--sb-border-control)] bg-transparent px-3.5 py-2.5 sb-body text-ink placeholder:text-[var(--sb-text-placeholder)] focus:border-[var(--sb-focus-ring)]"
+                            className="flex-1 bg-transparent"
                           />
                           <button
                             type="button"

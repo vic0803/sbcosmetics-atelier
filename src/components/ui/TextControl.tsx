@@ -16,7 +16,7 @@ function controlClasses(appearance: Appearance, className?: string) {
 }
 
 type TextInputProps = Omit<ComponentPropsWithRef<"input">, "type"> & {
-  type?: "text" | "email" | "tel" | "search" | "url" | "password";
+  type?: "text" | "email" | "tel" | "search" | "url" | "password" | "date";
   appearance?: Appearance;
 };
 

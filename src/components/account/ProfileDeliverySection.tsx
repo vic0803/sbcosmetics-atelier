@@ -11,6 +11,7 @@ import {
   NovaPoshtaSelect,
   type NovaPoshtaSelectOption,
 } from "@/components/delivery/NovaPoshtaSelect";
+import { TextInput } from "@/components/ui/TextControl";
 import type {
   DeliveryType,
   SaveDeliveryAddressInput,
@@ -543,7 +544,7 @@ export function ProfileDeliverySection({
                       </div>
 
                       <div className="grid grid-cols-2 gap-3">
-                        <input
+                        <TextInput
                           type="text"
                           value={buildingNumber}
                           onChange={(e) => {
@@ -551,9 +552,8 @@ export function ProfileDeliverySection({
                             setErrorMsg("");
                           }}
                           placeholder={lang === "uk" ? "Будинок *" : "Building *"}
-                          className="w-full rounded-none border border-line bg-surface px-3.5 py-2.5 sb-body text-ink focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)]"
                         />
-                        <input
+                        <TextInput
                           type="text"
                           value={flat}
                           onChange={(e) => {
@@ -561,7 +561,6 @@ export function ProfileDeliverySection({
                             setErrorMsg("");
                           }}
                           placeholder={lang === "uk" ? "Квартира" : "Apartment"}
-                          className="w-full rounded-none border border-line bg-surface px-3.5 py-2.5 sb-body text-ink focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)]"
                         />
                       </div>
                     </div>
