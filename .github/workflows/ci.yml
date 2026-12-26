@@ -91,9 +91,9 @@ jobs:
           PLAYWRIGHT_BASE_URL: "http://localhost:3001"
           PLAYWRIGHT_PRODUCTION: "1"
         run: |
-          npm run start &
+          npx next start -p 3001 &
           SERVER_PID=$!
-          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+          trap "kill $SERVER_PID 2>/dev/null || true; wait $SERVER_PID 2>/dev/null || true" EXIT
           for i in $(seq 1 30); do
             if curl -sf http://localhost:3001/ > /dev/null; then break; fi
             sleep 1
@@ -103,13 +103,13 @@ jobs:
 
       - name: Run development UI Kit Playwright suite
         env:
-          PLAYWRIGHT_BASE_URL: "http://localhost:3001"
+          PLAYWRIGHT_BASE_URL: "http://localhost:3002"
         run: |
-          npm run dev &
+          npx next dev -p 3002 &
           SERVER_PID=$!
-          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
-          for i in $(seq 1 40); do
-            if curl -sf http://localhost:3001/dev/ui-kit > /dev/null; then break; fi
+          trap "kill $SERVER_PID 2>/dev/null || true; wait $SERVER_PID 2>/dev/null || true" EXIT
+          for i in $(seq 1 45); do
+            if curl -sf http://localhost:3002/dev/ui-kit > /dev/null; then break; fi
             sleep 1
           done
           npm run verify:ui-kit
