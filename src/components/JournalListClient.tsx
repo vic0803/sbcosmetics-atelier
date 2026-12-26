@@ -281,7 +281,7 @@ export function JournalListClient({
           {/* Empty state when search finds nothing */}
           {filtered.length === 0 && (
             <div className="border-b border-line py-16 text-center">
-              <p className="font-display text-xl font-bold text-ink uppercase">
+              <p className="font-display text-(length:--sb-font-card-title) font-bold text-ink uppercase">
                 {lang === "uk"
                   ? "За цим запитом матеріалів не знайдено"
                   : "No essays match your search"}
@@ -391,7 +391,7 @@ export function JournalListClient({
                     <span className="text-muted tabular-nums">{article.readTime[lang]}</span>
                   </div>
 
-                  <h3 className="mt-3.5 font-display text-xl leading-[1.15] font-bold tracking-[-0.015em] text-ink uppercase transition-colors duration-[var(--motion-medium)] group-hover:text-accent sm:text-2xl">
+                  <h3 className="mt-3.5 font-display text-(length:--sb-font-card-title) leading-[1.15] font-bold tracking-[-0.015em] text-ink uppercase transition-colors duration-[var(--motion-medium)] group-hover:text-accent sm:text-(length:--sb-font-subsection-title)">
                     {article.title[lang]}
                   </h3>
 
@@ -437,7 +437,7 @@ export function JournalListClient({
                   >
                     {/* Index + Category */}
                     <div className="flex items-baseline justify-between gap-3 sm:col-span-3 lg:col-span-2 lg:flex-col lg:items-start lg:gap-1.5">
-                      <span aria-hidden="true" className="font-display text-2xl leading-none font-bold tracking-[-0.03em] text-ink/20 tabular-nums transition-colors duration-[var(--motion-medium)] group-hover:text-accent lg:text-3xl">
+                      <span aria-hidden="true" className="font-display text-(length:--sb-font-subsection-title) leading-none font-bold tracking-[-0.03em] text-ink/20 tabular-nums transition-colors duration-[var(--motion-medium)] group-hover:text-accent lg:text-(length:--sb-font-section-title-compact)">
                         {formatIndex(archiveStartOffset + idx)}
                       </span>
                       <span className="sb-meta font-semibold tracking-[0.14em] text-accent uppercase">
@@ -600,10 +600,10 @@ export function JournalListClient({
                   <p className="eyebrow border-l-2 border-aqua pl-3 text-aqua">
                     {activeNote.num} · {activeNote.topic[lang]}
                   </p>
-                  <h3 className="mt-5 font-display text-2xl leading-[1.15] font-bold tracking-[-0.015em] text-pearl uppercase sm:text-3xl">
+                  <h3 className="mt-5 font-display text-(length:--sb-font-subsection-title) leading-[1.15] font-bold tracking-[-0.015em] text-pearl uppercase">
                     {activeNote.title[lang]}
                   </h3>
-                  <p className="mt-5 text-(length:--sb-font-lead) leading-[1.8] text-pearl/78 sm:text-lg">
+                  <p className="mt-5 text-(length:--sb-font-lead) leading-[1.8] text-pearl/78">
                     {activeNote.body[lang]}
                   </p>
                 </motion.div>

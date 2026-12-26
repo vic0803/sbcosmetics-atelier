@@ -190,7 +190,7 @@ function OrderTrackingInner() {
 
         {status === "not_found" && (
           <div className="mt-10 border-t border-parchment-line pt-8">
-            <h1 className="font-display text-3xl font-bold text-ink">
+            <h1 className="font-display text-(length:--sb-font-section-title-compact) font-bold text-ink">
               {lang === "uk" ? "Замовлення не знайдено" : "Order not found"}
             </h1>
             <p className="mt-3 sb-body text-muted">
@@ -209,7 +209,7 @@ function OrderTrackingInner() {
                 {lang === "uk" ? "Захищений доступ" : "Protected access"}
               </span>
             </div>
-            <h1 className="font-display text-3xl font-bold text-ink">
+            <h1 className="font-display text-(length:--sb-font-section-title-compact) font-bold text-ink">
               {lang === "uk"
                 ? "Увійдіть, щоб переглянути це замовлення"
                 : "Sign in to view this order"}
@@ -267,7 +267,7 @@ function OrderTrackingInner() {
                 </button>
               </div>
 
-              <h1 className="mt-5 font-display text-3xl leading-[1.06] font-bold tracking-[-0.015em] text-ink sm:text-5xl">
+              <h1 className="mt-5 font-display text-(length:--sb-font-section-title-compact) leading-[1.06] font-bold tracking-[-0.015em] text-ink">
                 {lang === "uk" ? "Статус замовлення" : "Order Status"}
               </h1>
 
@@ -382,7 +382,7 @@ function OrderTrackingInner() {
                   <span className="sb-label font-semibold tracking-[0.14em] text-ink uppercase">
                     {lang === "uk" ? "Разом до сплати" : "Total"}
                   </span>
-                  <span className="font-display text-2xl font-bold tracking-[-0.015em] text-ink tabular-nums sm:text-3xl">
+                  <span className="font-display text-(length:--sb-font-subsection-title) font-bold tracking-[-0.015em] text-ink tabular-nums">
                     <Price value={order.totalPayableUah} lang={lang} />
                   </span>
                 </div>

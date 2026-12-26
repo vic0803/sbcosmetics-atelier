@@ -44,7 +44,7 @@ export function JournalArticleClient({ article }: { article: JournalArticle }) {
           <h1 className="sb-page-title font-bold text-ink uppercase">
             {article.title[lang]}
           </h1>
-          <p className="mt-5 max-w-[66ch] text-(length:--sb-font-lead) leading-relaxed text-muted sm:text-lg">
+          <p className="mt-5 max-w-[66ch] text-(length:--sb-font-lead) leading-relaxed text-muted">
             {article.excerpt[lang]}
           </p>
         </header>
@@ -67,7 +67,7 @@ export function JournalArticleClient({ article }: { article: JournalArticle }) {
               <p className="eyebrow text-accent tabular-nums">
                 {String(idx + 1).padStart(2, "0")}
               </p>
-              <h2 className="mt-2 font-display text-xl leading-[1.15] font-bold tracking-[-0.015em] text-ink uppercase sm:text-2xl">
+              <h2 className="mt-2 font-display text-(length:--sb-font-card-title) leading-[1.15] font-bold tracking-[-0.015em] text-ink uppercase sm:text-(length:--sb-font-subsection-title)">
                 {sec.heading[lang]}
               </h2>
               <p className="mt-4 text-(length:--sb-font-lead) leading-[1.8] text-ink/82">
@@ -107,7 +107,7 @@ export function JournalArticleClient({ article }: { article: JournalArticle }) {
                   <div className="min-w-0 flex-1">
                     <Link
                       href={`/product/${p.id}`}
-                      className="block font-display text-lg leading-tight font-bold tracking-[-0.01em] text-ink uppercase transition-colors hover:text-accent"
+                      className="block font-display text-(length:--sb-font-lead) leading-tight font-bold tracking-[-0.01em] text-ink uppercase transition-colors hover:text-accent"
                     >
                       {p.line ? p.line[lang] : p.name[lang]}
                     </Link>

@@ -304,7 +304,7 @@ export function AuthPanel({ onSuccess, compact = false }: AuthPanelProps) {
         </div>
 
         <div>
-          <h3 className="font-display text-2xl font-semibold tracking-[-0.02em] text-ink">
+          <h3 className="font-display text-(length:--sb-font-subsection-title) font-semibold tracking-[-0.02em] text-ink">
             {lang === "uk" ? "Введіть 6-значний код" : "Enter 6-digit code"}
           </h3>
           <p className="mt-1.5 text-(length:--sb-font-body) leading-relaxed text-muted">
@@ -354,7 +354,7 @@ export function AuthPanel({ onSuccess, compact = false }: AuthPanelProps) {
                   onKeyDown={(e) => handleOtpKeyDown(index, e)}
                   onFocus={(e) => e.currentTarget.select()}
                   placeholder="·"
-                  className={`h-12 w-full rounded-none border bg-surface text-center font-display text-xl font-medium tabular-nums text-ink placeholder:text-[var(--sb-text-placeholder)] transition-colors focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)] ${
+                  className={`h-12 w-full rounded-none border bg-surface text-center font-display text-(length:--sb-font-card-title) font-medium tabular-nums text-ink placeholder:text-[var(--sb-text-placeholder)] transition-colors focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-focus-ring)] ${
                     digit ? "border-ink/45" : "border-line"
                   }`}
                 />
@@ -403,7 +403,7 @@ export function AuthPanel({ onSuccess, compact = false }: AuthPanelProps) {
       <div className="border-b border-line pb-5">
         <p className="eyebrow text-accent">Sophie Bilynska · Atelier Club</p>
         {!compact && (
-          <h1 className="mt-2 font-display text-3xl font-semibold tracking-[-0.02em] text-ink">
+          <h1 className="mt-2 font-display text-(length:--sb-font-section-title-compact) font-semibold tracking-[-0.02em] text-ink">
             {t("auth.title")}
           </h1>
         )}

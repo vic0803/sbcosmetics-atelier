@@ -639,7 +639,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
             </div>
 
             {/* 2. Purpose Subtitle */}
-            <p className="mt-2 text-(length:--sb-font-lead) font-medium leading-snug text-ink-soft sm:text-lg">
+            <p className="mt-2 text-(length:--sb-font-lead) font-medium leading-snug text-ink-soft">
               {product.productType[lang]}
             </p>
 
@@ -982,7 +982,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                     {String(idx + 1).padStart(2, "0")}
                   </span>
                 </div>
-                <h3 className="mt-2 font-display text-lg leading-snug font-bold text-pearl sm:text-xl">
+                <h3 className="mt-2 font-display text-(length:--sb-font-lead) leading-snug font-bold text-pearl sm:text-(length:--sb-font-card-title)">
                   {act.name[lang]}
                 </h3>
                 <p className="mt-2 text-(length:--sb-font-body) leading-relaxed text-pearl/75">
@@ -1101,7 +1101,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                     {variant.label[lang]}
                   </p>
                 )}
-                <p className="font-display text-lg leading-none font-bold text-ink tabular-nums whitespace-nowrap">
+                <p className="font-display text-(length:--sb-font-product-price) leading-none font-bold text-ink tabular-nums whitespace-nowrap">
                   <Price value={lineTotal} lang={lang} />
                 </p>
               </div>

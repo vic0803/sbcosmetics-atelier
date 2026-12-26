@@ -391,7 +391,7 @@ export function AtelierClient() {
             <div className="grid grid-cols-3 gap-4">
               {heroFacts.map((fact) => (
                 <div key={fact.value} className="border-l border-line pl-3.5 first:border-l-0 first:pl-0">
-                  <p className="font-display text-lg font-bold tracking-[0.04em] text-ink uppercase tabular-nums sm:text-xl">
+                  <p className="font-display text-(length:--sb-font-lead) font-bold tracking-[0.04em] text-ink uppercase tabular-nums sm:text-(length:--sb-font-card-title)">
                     {fact.value}
                   </p>
                   <p className="mt-1 sb-meta text-muted">
@@ -401,7 +401,7 @@ export function AtelierClient() {
               ))}
             </div>
 
-            <p className="text-(length:--sb-font-lead) leading-relaxed text-ink/82 sm:text-lg">
+            <p className="text-(length:--sb-font-lead) leading-relaxed text-ink/82">
               {t("home.atelierBody")}
             </p>
           </motion.div>
@@ -457,7 +457,7 @@ export function AtelierClient() {
                   key={fact.value}
                   className="border-l border-pearl/35 pl-4 first:border-l-0 first:pl-0"
                 >
-                  <p className="font-display text-xl font-bold tracking-[0.04em] text-pearl uppercase tabular-nums">
+                  <p className="font-display text-(length:--sb-font-card-title) font-bold tracking-[0.04em] text-pearl uppercase tabular-nums">
                     {fact.value}
                   </p>
                   <p className="mt-1 text-(length:--sb-font-label) leading-snug text-pearl/88">
@@ -853,7 +853,7 @@ export function AtelierClient() {
                       </div>
 
                       <h3
-                        className={`mt-4 font-display text-2xl leading-[1.12] font-bold tracking-[-0.015em] uppercase transition-colors xl:text-[1.75rem] ${
+                        className={`mt-4 font-display text-(length:--sb-font-subsection-title) leading-[1.12] font-bold tracking-[-0.015em] uppercase transition-colors ${
                           isActive ? "text-ink" : "text-ink-soft hover:text-ink"
                         }`}
                       >
@@ -903,7 +903,7 @@ export function AtelierClient() {
                         <span className="h-px w-4 bg-line-strong" aria-hidden="true" />
                         <p.icon className="h-4 w-4 text-accent" strokeWidth={1.6} />
                       </div>
-                      <h3 className="mt-3 font-display text-xl leading-[1.15] font-bold tracking-[-0.015em] text-ink uppercase">
+                      <h3 className="mt-3 font-display text-(length:--sb-font-card-title) leading-[1.15] font-bold tracking-[-0.015em] text-ink uppercase">
                         {p.title[lang]}
                       </h3>
                       <p className="mt-2.5 text-(length:--sb-font-body) leading-relaxed text-muted">
@@ -1018,7 +1018,7 @@ export function AtelierClient() {
               >
                 {/* Col 1–2: Architectural Numeral + Status */}
                 <div className="flex items-baseline justify-between gap-4 lg:col-span-2 lg:flex-col lg:items-start lg:justify-start lg:gap-3">
-                  <span className="font-display text-4xl leading-none font-bold tracking-[-0.03em] text-ink/18 tabular-nums transition-colors duration-[var(--motion-medium)] group-hover:text-accent lg:text-5xl">
+                  <span className="font-display text-(length:--sb-font-section-title-compact) leading-none font-bold tracking-[-0.03em] text-ink/18 tabular-nums transition-colors duration-[var(--motion-medium)] group-hover:text-accent lg:text-(length:--sb-font-section-title)">
                     {item.step}
                   </span>
                   <span
@@ -1032,7 +1032,7 @@ export function AtelierClient() {
 
                 {/* Col 3–7: Title, Description, Editorial Story & Inline Specs */}
                 <div className="lg:col-span-6 lg:pr-4">
-                  <h3 className="font-display text-2xl leading-[1.12] font-bold tracking-[-0.015em] text-ink uppercase sm:text-3xl">
+                  <h3 className="font-display text-(length:--sb-font-subsection-title) leading-[1.12] font-bold tracking-[-0.015em] text-ink uppercase">
                     {item.title[lang]}
                   </h3>
                   <p className="mt-3.5 text-(length:--sb-font-body) leading-relaxed text-ink/82">

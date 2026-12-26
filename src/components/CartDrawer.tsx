@@ -186,7 +186,7 @@ export function CartDrawer() {
                         right: 0,
                       }}
                       transition={{ duration: 0.42, ease: LUXURY_EASE }}
-                      className="block font-display text-2xl leading-none font-bold tracking-[-0.015em] text-ink tabular-nums"
+                      className="block font-display text-(length:--sb-font-card-title) leading-none font-bold tracking-[-0.015em] text-ink tabular-nums"
                     >
                       <Price value={cartTotal} lang={lang} />
                     </motion.span>
@@ -222,7 +222,7 @@ export function CartDrawer() {
           className="flex flex-col py-4"
         >
           <div className="py-4">
-            <h3 className="font-display text-2xl leading-tight font-bold tracking-[-0.015em] text-ink">
+            <h3 className="font-display text-(length:--sb-font-card-title) leading-tight font-bold tracking-[-0.015em] text-ink">
               {t("cart.emptyTitle")}
             </h3>
             <p className="mt-2 text-(length:--sb-font-body) leading-relaxed text-muted">

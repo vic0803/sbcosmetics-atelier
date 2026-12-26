@@ -317,7 +317,7 @@ export function PhoneCountryInput({
               : "flex shrink-0 items-center gap-1.5 border-r border-parchment-line px-3 py-2.5 sb-body font-medium text-ink transition-colors hover:bg-parchment"
           }
         >
-          <span className={isUnderline ? "text-lg leading-none" : "text-(length:--sb-font-lead) leading-none"} aria-hidden="true">
+          <span className="text-(length:--sb-font-lead) leading-none" aria-hidden="true">
             {currentCountry.flag}
           </span>
           <span className="tabular-nums">{currentCountry.dial}</span>

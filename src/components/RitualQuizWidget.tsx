@@ -1147,7 +1147,7 @@ export function RitualQuizWidget() {
                             transition={{ duration: 0.58, ease: SILK_ROLL_EASE }}
                           >
                             <div className="flex items-center gap-3">
-                              <span className="font-display text-2xl leading-none font-bold tabular-nums text-pearl sm:text-3xl">
+                              <span className="font-display text-(length:--sb-font-subsection-title) leading-none font-bold tabular-nums text-pearl">
                                 <Price
                                   value={recommendation.bundlePrice}
                                   lang={lang}

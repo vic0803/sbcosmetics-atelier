@@ -64,7 +64,7 @@ export function ContactsClient() {
               </div>
             </div>
 
-            <h2 className="mt-2.5 font-display text-2xl font-bold tracking-[-0.01em] text-ink uppercase">
+            <h2 className="mt-2.5 font-display text-(length:--sb-font-card-title) font-bold tracking-[-0.01em] text-ink uppercase">
               {lang === "uk" ? "Нова Пошта · 1–2 дні" : "Nova Poshta · 1–2 Days"}
             </h2>
 
@@ -134,7 +134,7 @@ export function ContactsClient() {
               </span>
             </div>
 
-            <h2 className="mt-2.5 font-display text-2xl font-bold tracking-[-0.01em] text-ink uppercase">
+            <h2 className="mt-2.5 font-display text-(length:--sb-font-card-title) font-bold tracking-[-0.01em] text-ink uppercase">
               {lang === "uk" ? "Онлайн або при отриманні" : "Online or on Delivery"}
             </h2>
 
@@ -204,7 +204,7 @@ export function ContactsClient() {
               </span>
             </div>
 
-            <h2 className="mt-2.5 font-display text-2xl font-bold tracking-[-0.01em] text-ink uppercase">
+            <h2 className="mt-2.5 font-display text-(length:--sb-font-card-title) font-bold tracking-[-0.01em] text-ink uppercase">
               {lang === "uk"
                 ? "Відповідно до законодавства України"
                 : "Per Ukrainian Consumer Law"}
@@ -274,7 +274,7 @@ export function ContactsClient() {
               </span>
             </div>
 
-            <h2 className="mt-2.5 font-display text-2xl font-bold tracking-[-0.01em] text-ink uppercase">
+            <h2 className="mt-2.5 font-display text-(length:--sb-font-card-title) font-bold tracking-[-0.01em] text-ink uppercase">
               {lang === "uk"
                 ? "Малі партії зі львівської лабораторії"
                 : "Small Batches from Our Lviv Lab"}

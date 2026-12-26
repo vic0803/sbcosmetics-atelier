@@ -233,7 +233,7 @@ export function ReleaseNewsletterSheet({
                 <p className="text-(length:--sb-font-micro) font-bold tracking-[0.16em] text-accent uppercase">
                   {lang === "uk" ? "Підписка активна" : "Subscription Active"}
                 </p>
-                <h3 className="mt-1 font-display text-xl leading-snug font-bold text-ink">
+                <h3 className="mt-1 font-display text-(length:--sb-font-card-title) leading-snug font-bold text-ink">
                   {lang === "uk"
                     ? "Ви вже підписані на розсилку"
                     : "You're already subscribed"}

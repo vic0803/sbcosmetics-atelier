@@ -294,7 +294,7 @@ export function ProductCard({
             )}
             <span
               className={`leading-none font-semibold tracking-wide text-accent transition-colors duration-300 lg:group-hover:text-pearl ${
-                compact ? "sb-product-price" : "text-xl lg:text-xl"
+                compact ? "sb-product-price" : "sb-product-price"
               }`}
             >
               <Price value={product.price} lang={lang} />
@@ -435,7 +435,7 @@ export function ProductCard({
 
         <Link
           href={`/product/${product.id}`}
-          className={`mt-1 text-(length:--sb-font-lead) leading-snug font-bold tracking-[-0.01em] transition-colors sm:text-lg ${
+          className={`mt-1 text-(length:--sb-font-lead) leading-snug font-bold tracking-[-0.01em] transition-colors ${
             dark
               ? "text-pearl hover:text-accent"
               : "text-ink hover:text-accent"

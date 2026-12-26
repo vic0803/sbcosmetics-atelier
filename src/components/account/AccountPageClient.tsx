@@ -671,7 +671,7 @@ export function AccountPageClient({
 
           {orders.length === 0 ? (
             <div className="border-t border-parchment-line pt-8">
-              <p className="font-display text-xl font-semibold text-ink">
+              <p className="font-display text-(length:--sb-font-card-title) font-semibold text-ink">
                 {lang === "uk"
                   ? "Ви ще не робили замовлень"
                   : "You haven't placed any orders yet"}
@@ -1051,7 +1051,7 @@ export function AccountPageClient({
 
           {wishlistedProducts.length === 0 ? (
             <div className="border-t border-parchment-line pt-8">
-              <p className="font-display text-xl font-semibold text-ink">
+              <p className="font-display text-(length:--sb-font-card-title) font-semibold text-ink">
                 {lang === "uk" ? "Список обраного порожній" : "Your wishlist is empty"}
               </p>
               <p className="mt-2.5 max-w-md sb-body-secondary text-muted">
@@ -1146,7 +1146,7 @@ export function AccountPageClient({
                 <p className="eyebrow text-accent">
                   {lang === "uk" ? "Персональний протокол" : "Personal Protocol"}
                 </p>
-                <h2 className="mt-1.5 font-display text-xl font-semibold text-ink">
+                <h2 className="mt-1.5 font-display text-(length:--sb-font-card-title) font-semibold text-ink">
                   {savedRecommendation.title[lang]}
                 </h2>
                 <p className="mt-1.5 sb-body-secondary text-ink-soft">
@@ -1210,7 +1210,7 @@ export function AccountPageClient({
             </div>
           ) : (
             <div className="border-t border-parchment-line pt-8">
-              <p className="max-w-md font-display text-xl font-semibold leading-snug text-ink">
+              <p className="max-w-md font-display text-(length:--sb-font-card-title) font-semibold leading-snug text-ink">
                 {lang === "uk"
                   ? "Підберіть догляд для своєї шкіри за 30 секунд"
                   : "Find your tailored skincare routine in 30 seconds"}
@@ -1283,7 +1283,7 @@ export function AccountPageClient({
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <p className="eyebrow text-accent">Sophie Bilynska Atelier</p>
-                      <p className="mt-1.5 font-display text-xl font-semibold text-pearl">
+                      <p className="mt-1.5 font-display text-(length:--sb-font-card-title) font-semibold text-pearl">
                         {lang === "uk" ? cert.titleUk : cert.titleEn}
                       </p>
                     </div>
@@ -1302,7 +1302,7 @@ export function AccountPageClient({
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="text-2xl font-semibold text-accent tabular-nums">
+                      <p className="text-(length:--sb-font-subsection-title) font-semibold text-accent tabular-nums">
                         <Price value={cert.amount} lang={lang} />
                       </p>
                       <p className="sb-label text-pearl/65 tabular-nums">

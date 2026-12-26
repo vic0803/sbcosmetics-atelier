@@ -73,13 +73,13 @@ const bare = (t) => t.replace(/^(?:[a-z0-9-]+:|\[[^\]]+\]:)+/, "").replace(/^!/,
  */
 const RULES = {
   "tailwind-text-scale": {
-    title: "Legacy Tailwind text-xs / text-sm / text-base (use sb-label / sb-body / sb-lead or text-(length:--sb-font-*))",
+    title: "Legacy Tailwind text-xs..9xl scale (use sb-* classes or text-(length:--sb-font-*))",
     check(line) {
       if (isCommentLine(line)) return [];
       const hits = [];
       for (const s of classStrings(line)) {
         for (const t of tokensOf(s)) {
-          if (/^text-(xs|sm|base)$/.test(bare(t))) hits.push(t);
+          if (/^text-(xs|sm|base|lg|[2-9]?xl)$/.test(bare(t))) hits.push(t);
         }
       }
       return hits;

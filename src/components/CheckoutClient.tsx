@@ -719,7 +719,7 @@ export function CheckoutClient() {
               </button>
             </div>
 
-            <h1 className="mt-5 font-display text-3xl leading-[1.06] font-bold tracking-[-0.015em] text-ink sm:text-5xl">
+            <h1 className="mt-5 font-display text-(length:--sb-font-section-title-compact) leading-[1.06] font-bold tracking-[-0.015em] text-ink">
               {t("checkout.successTitle")}
             </h1>
 
@@ -844,7 +844,7 @@ export function CheckoutClient() {
                 <span className="sb-label font-semibold tracking-[0.14em] text-ink uppercase">
                   {t("cart.total")}
                 </span>
-                <span className="font-display text-2xl font-bold tracking-[-0.015em] text-ink tabular-nums sm:text-3xl">
+                <span className="font-display text-(length:--sb-font-subsection-title) font-bold tracking-[-0.015em] text-ink tabular-nums">
                   <Price value={placedOrder.total} lang={lang} />
                 </span>
               </div>
@@ -1007,14 +1007,14 @@ export function CheckoutClient() {
             <span className="h-[1.5px] w-6 bg-accent" />
             <span>{t("checkout.eyebrow")}</span>
           </p>
-          <h1 className="mt-2.5 font-display text-3xl leading-[1.06] font-bold tracking-[-0.015em] text-ink sm:text-4xl lg:text-5xl">
+          <h1 className="mt-2.5 font-display text-(length:--sb-font-section-title-compact) leading-[1.06] font-bold tracking-[-0.015em] text-ink">
             {t("checkout.title")}
           </h1>
         </div>
 
         {cartItems.length === 0 ? (
           <div className="max-w-md py-16">
-            <p className="font-display text-2xl font-bold tracking-[-0.015em] text-ink">
+            <p className="font-display text-(length:--sb-font-card-title) font-bold tracking-[-0.015em] text-ink">
               {t("cart.emptyTitle")}
             </p>
             <p className="mt-2 text-(length:--sb-font-body) leading-relaxed text-muted">
@@ -1911,7 +1911,7 @@ export function CheckoutClient() {
                   <span className="sb-label font-semibold tracking-[0.14em] text-ink uppercase">
                     {t("cart.total")}
                   </span>
-                  <span className="font-display text-2xl leading-none font-bold tracking-[-0.015em] text-ink tabular-nums">
+                  <span className="font-display text-(length:--sb-font-card-title) leading-none font-bold tracking-[-0.015em] text-ink tabular-nums">
                     <Price value={cartTotal} lang={lang} />
                   </span>
                 </div>

@@ -494,7 +494,7 @@ export function NovaPoshtaMapModal({
         {/* Header */}
         <div className="flex shrink-0 items-center justify-between gap-4 border-b border-parchment-line px-4 py-3.5 lg:px-6">
           <div className="min-w-0">
-            <h3 className="font-display text-lg font-bold text-ink lg:text-xl">
+            <h3 className="font-display text-(length:--sb-font-lead) font-bold text-ink lg:text-(length:--sb-font-card-title)">
               {deliveryType === "locker"
                 ? lang === "uk"
                   ? "Поштомати Нової Пошти"

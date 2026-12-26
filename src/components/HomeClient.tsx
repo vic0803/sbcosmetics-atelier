@@ -396,7 +396,7 @@ function LabParallaxStage({
       <div className="sb-container relative z-10 grid items-center gap-8 lg:grid-cols-12 lg:gap-14">
         {/* Left: Editorial Manifesto Quote */}
         <div className="lg:col-span-7">
-          <p className="border-l-2 border-accent pl-3 text-xs font-bold tracking-[0.2em] text-accent uppercase">
+          <p className="border-l-2 border-accent pl-3 text-(length:--sb-font-label) font-bold tracking-[0.2em] text-accent uppercase">
             {lang === "uk" ? "За лаштунками лабораторії · Львів" : "Behind the Lviv Lab"}
           </p>
           <blockquote className="mt-4 sb-section-title-compact font-semibold text-pearl lg:mt-5">
@@ -404,7 +404,7 @@ function LabParallaxStage({
               ? "«Справжній догляд не маскує шкіру — він повертає їй спокій, природний бар'єр і власне сяйво.»"
               : "“True skincare never masks skin — it restores calm, strengthens the barrier, and reveals your own glow.”"}
           </blockquote>
-          <p className="mt-4 max-w-xl text-xs leading-relaxed text-pearl/78 sm:text-sm lg:mt-6 lg:text-base">
+          <p className="mt-4 max-w-xl text-(length:--sb-font-label) leading-relaxed text-pearl/78 sm:text-(length:--sb-font-body) lg:mt-6 lg:text-(length:--sb-font-lead)">
             {lang === "uk"
               ? "Софія Білинська — сертифікований технолог. Кожну формулу ми створюємо й тестуємо вручну малими партіями зі 100% еко-складників."
               : "Sophie Bilynska, certified cosmetic technologist. Every formula is compounded and checked by hand in small batches with 100% eco ingredients."}
@@ -412,7 +412,7 @@ function LabParallaxStage({
           <div className="mt-5 lg:mt-8">
             <Link
               href="/atelier"
-              className="group inline-flex items-center gap-2.5 text-xs font-bold tracking-[0.18em] text-pearl uppercase transition-colors hover:text-accent"
+              className="group inline-flex items-center gap-2.5 text-(length:--sb-font-label) font-bold tracking-[0.18em] text-pearl uppercase transition-colors hover:text-accent"
             >
               <span className="border-b border-pearl/45 pb-0.5 group-hover:border-accent">
                 {atelierCta}
@@ -1195,7 +1195,7 @@ export function HomeClient({
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ duration: 0.65, delay: 0.48 }}
-                    className="hidden flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line-strong/60 pt-4 text-xs font-semibold tracking-[0.12em] text-ink-soft/75 uppercase lg:flex 2xl:pt-5"
+                    className="hidden flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line-strong/60 pt-4 text-(length:--sb-font-label) font-semibold tracking-[0.12em] text-ink-soft/75 uppercase lg:flex 2xl:pt-5"
                   >
                     <span>100% {lang === "uk" ? "еко-активи" : "eco actives"}</span>
                     <span className="text-accent">·</span>
@@ -1263,7 +1263,7 @@ export function HomeClient({
             <div className="flex items-center gap-5 xl:gap-7">
               <Link
                 href="/catalog"
-                className="group inline-flex items-center gap-2.5 text-sm font-semibold tracking-[0.16em] text-pearl uppercase transition-colors hover:text-accent xl:text-base"
+                className="group inline-flex items-center gap-2.5 text-(length:--sb-font-body) font-semibold tracking-[0.16em] text-pearl uppercase transition-colors hover:text-accent xl:text-(length:--sb-font-lead)"
               >
                 <span>{lang === "uk" ? "Каталог" : "Catalog"}</span>
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 xl:h-5 xl:w-5" />
@@ -1423,7 +1423,7 @@ export function HomeClient({
           <div className="mt-1.5 flex shrink-0 justify-center px-4 sm:px-8 lg:hidden">
             <Link
               href="/catalog"
-              className="group inline-flex items-center gap-2 text-sm font-bold tracking-[0.14em] text-pearl/90 uppercase hover:text-accent"
+              className="group inline-flex items-center gap-2 text-(length:--sb-font-body) font-bold tracking-[0.14em] text-pearl/90 uppercase hover:text-accent"
             >
               <span>{lang === "uk" ? "Каталог" : "Catalog"}</span>
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -2276,7 +2276,7 @@ export function HomeClient({
                             <span className="sb-label font-bold tracking-[0.16em] text-accent uppercase">
                               {activeItem.role[lang]}
                             </span>
-                            <span aria-hidden="true" className="font-display text-3xl leading-none font-light text-ink/20 tabular-nums lg:text-4xl">
+                            <span aria-hidden="true" className="font-display text-(length:--sb-font-subsection-title) leading-none font-light text-ink/20 tabular-nums lg:text-(length:--sb-font-section-title-compact)">
                               {activeItem.num}
                             </span>
                           </div>

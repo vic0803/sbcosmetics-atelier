@@ -130,7 +130,7 @@ function MobileCatalogCarousel<T>({
     <div>
       {!hideHeader && (
         <div className="mb-3 flex items-baseline justify-between gap-3">
-          <h2 className="inline-flex items-center gap-2 font-display text-lg font-bold tracking-[-0.01em] text-ink uppercase">
+          <h2 className="inline-flex items-center gap-2 font-display text-(length:--sb-font-lead) font-bold tracking-[-0.01em] text-ink uppercase">
             <span className="h-[1.5px] w-4 bg-accent" />
             <span>{title}</span>
           </h2>
@@ -931,7 +931,7 @@ export function CatalogClient({
               </div>
             ) : filteredProducts.length === 0 ? (
               <div className="rounded-none border border-line bg-surface p-10 text-center sm:p-14">
-                <p className="font-display text-2xl font-bold text-ink">
+                <p className="font-display text-(length:--sb-font-card-title) font-bold text-ink">
                   {t("catalog.empty")}
                 </p>
                 <Button
