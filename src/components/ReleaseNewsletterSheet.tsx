@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Mail, Sparkles } from "lucide-react";
+import { Check, Loader2, Mail, Sparkles } from "lucide-react";
 import { SlideSheet } from "./SlideSheet";
 import { useStore } from "@/context/StoreContext";
 import { TextInput } from "@/components/ui/TextControl";
@@ -83,6 +83,8 @@ export function ReleaseNewsletterSheet({
   const [fieldErrors, setFieldErrors] = useState<
     Partial<Record<"email" | "name" | "consent", ValidationErrorCode>>
   >({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   // Sync persisted state & prefill the profile each time the sheet opens (or the user changes
   // while it is open). Adjusted during render: the sheet only opens after hydration, so
@@ -95,6 +97,7 @@ export function ReleaseNewsletterSheet({
       const loaded = readStoredState();
       setStore(loaded);
       setFieldErrors({});
+      setSubmitError(null);
 
       if (user?.email) {
         setEmail(user.email);
@@ -122,9 +125,11 @@ export function ReleaseNewsletterSheet({
       ) ?? null
     : null;
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (submitting) return;
     setFieldErrors({});
+    setSubmitError(null);
 
     const parsed = newsletterFormSchema.safeParse({
       email,
@@ -138,72 +143,132 @@ export function ReleaseNewsletterSheet({
       return;
     }
     const trimmedEmail = parsed.data.email;
-
     const norm = normalizeEmail(trimmedEmail);
-    const alreadyExists = store.entries.some(
-      (item) => normalizeEmail(item.email) === norm
-    );
 
-    if (alreadyExists) {
-      const updated: StoredNewsletterState = {
-        entries: store.entries,
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: trimmedEmail,
+          name: parsed.data.name,
+          consent: true,
+          lang,
+          source: contextLabel ?? null,
+        }),
+      });
+
+      if (!res.ok) {
+        const data = (await res.json().catch(() => null)) as {
+          fields?: Partial<Record<"email" | "name" | "consent", ValidationErrorCode>>;
+        } | null;
+        if (data?.fields) setFieldErrors(data.fields);
+        setSubmitError(
+          res.status === 429
+            ? lang === "uk"
+              ? "Забагато запитів. Спробуйте через кілька хвилин."
+              : "Too many requests. Please try again in a few minutes."
+            : lang === "uk"
+              ? "Не вдалося оформити підписку. Спробуйте ще раз."
+              : "Could not complete subscription. Please try again."
+        );
+        return;
+      }
+
+      const data = (await res.json().catch(() => ({}))) as { alreadySubscribed?: boolean };
+      const alreadyInCache = store.entries.some(
+        (item) => normalizeEmail(item.email) === norm
+      );
+      const nextEntries = alreadyInCache
+        ? store.entries
+        : [
+            ...store.entries,
+            {
+              email: trimmedEmail,
+              name: name.trim() || undefined,
+              subscribedAt: new Date().toISOString(),
+            },
+          ];
+      const nextState: StoredNewsletterState = {
+        entries: nextEntries,
         lastEmail: trimmedEmail,
       };
-      writeStoredState(updated);
-      setStore(updated);
+      writeStoredState(nextState);
+      setStore(nextState);
+      setConsent(false);
       showToast(
-        lang === "uk"
-          ? "Ви вже підписані на розсилку"
-          : "You are already subscribed"
+        data.alreadySubscribed
+          ? lang === "uk"
+            ? "Ви вже підписані на розсилку"
+            : "You are already subscribed"
+          : lang === "uk"
+            ? "Підписку на анонси оформлено"
+            : "Subscribed to release updates"
       );
-      return;
+    } catch {
+      setSubmitError(
+        lang === "uk"
+          ? "Помилка з’єднання. Перевірте інтернет і спробуйте ще раз."
+          : "Connection error. Check your internet and try again."
+      );
+    } finally {
+      setSubmitting(false);
     }
-
-    const nextEntry: NewsletterRecord = {
-      email: trimmedEmail,
-      name: name.trim() || undefined,
-      subscribedAt: new Date().toISOString(),
-    };
-    const nextState: StoredNewsletterState = {
-      entries: [...store.entries, nextEntry],
-      lastEmail: trimmedEmail,
-    };
-    writeStoredState(nextState);
-    setStore(nextState);
-    setConsent(false);
-    showToast(
-      lang === "uk"
-        ? "Підписку на анонси оформлено"
-        : "Subscribed to release updates"
-    );
   };
 
-  const handleUnsubscribe = () => {
-    if (!activeSubscription) return;
-    const norm = normalizeEmail(activeSubscription.email);
-    const nextEntries = store.entries.filter(
-      (item) => normalizeEmail(item.email) !== norm
-    );
-    const nextState: StoredNewsletterState = {
-      entries: nextEntries,
-      lastEmail:
-        store.lastEmail && normalizeEmail(store.lastEmail) === norm
-          ? null
-          : store.lastEmail,
-    };
-    writeStoredState(nextState);
-    setStore(nextState);
-    setConsent(false);
-    setFieldErrors({});
-    if (!user?.email) {
-      setEmail("");
-      setName("");
+  const handleUnsubscribe = async () => {
+    if (!activeSubscription || submitting) return;
+    setSubmitError(null);
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/newsletter", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: activeSubscription.email }),
+      });
+      if (!res.ok) {
+        setSubmitError(
+          lang === "uk"
+            ? "Не вдалося скасувати підписку. Спробуйте ще раз."
+            : "Could not unsubscribe. Please try again."
+        );
+        return;
+      }
+
+      const norm = normalizeEmail(activeSubscription.email);
+      const nextEntries = store.entries.filter(
+        (item) => normalizeEmail(item.email) !== norm
+      );
+      const nextState: StoredNewsletterState = {
+        entries: nextEntries,
+        lastEmail:
+          store.lastEmail && normalizeEmail(store.lastEmail) === norm
+            ? null
+            : store.lastEmail,
+      };
+      writeStoredState(nextState);
+      setStore(nextState);
+      setConsent(false);
+      setFieldErrors({});
+      if (!user?.email) {
+        setEmail("");
+        setName("");
+      }
+      showToast(
+        lang === "uk"
+          ? "Ви відписалися від розсилки"
+          : "You have unsubscribed from releases"
+      );
+    } catch {
+      setSubmitError(
+        lang === "uk"
+          ? "Помилка з’єднання. Спробуйте ще раз."
+          : "Connection error. Please try again."
+      );
+    } finally {
+      setSubmitting(false);
     }
-    showToast(
-      lang === "uk"
-        ? "Ви відписалися від розсилки"
-        : "You have unsubscribed from releases"
-    );
   };
 
   return (
@@ -257,14 +322,26 @@ export function ReleaseNewsletterSheet({
                 ? "Більше не хочете отримувати листи про нові релізи? Ви можете скасувати підписку в один клік."
                 : "No longer want to receive release updates? You can unsubscribe in one click."}
             </p>
+            {submitError && (
+              <p
+                role="alert"
+                className="mt-3 border-l-2 border-danger bg-danger-bg px-3.5 py-2 sb-label font-medium text-danger-hover"
+              >
+                {submitError}
+              </p>
+            )}
             <button
               type="button"
+              disabled={submitting}
               onClick={handleUnsubscribe}
-              className="btn-tactile mt-3.5 flex min-h-[46px] w-full items-center justify-center border border-ink/30 bg-transparent px-5 py-3 sb-label font-bold tracking-[0.14em] text-ink uppercase transition-colors hover:border-ink hover:bg-ink hover:text-pearl"
+              className="btn-tactile mt-3.5 flex min-h-[46px] w-full items-center justify-center gap-2 border border-ink/30 bg-transparent px-5 py-3 sb-label font-bold tracking-[0.14em] text-ink uppercase transition-colors hover:border-ink hover:bg-ink hover:text-pearl disabled:opacity-60"
             >
-              {lang === "uk"
-                ? "Відписатися від розсилки"
-                : "Unsubscribe from Newsletter"}
+              {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+              <span>
+                {lang === "uk"
+                  ? "Відписатися від розсилки"
+                  : "Unsubscribe from Newsletter"}
+              </span>
             </button>
           </div>
         </div>
@@ -358,14 +435,29 @@ export function ReleaseNewsletterSheet({
             )}
           </div>
 
+          {submitError && (
+            <p
+              role="alert"
+              className="border-l-2 border-danger bg-danger-bg px-3.5 py-2.5 sb-label font-medium text-danger-hover"
+            >
+              {submitError}
+            </p>
+          )}
+
           <button
             type="submit"
-            className="btn-tactile flex min-h-[50px] w-full items-center justify-center gap-2.5 bg-aqua px-6 py-3.5 sb-label font-bold tracking-[0.14em] text-ink uppercase hover:bg-ink hover:text-pearl"
+            disabled={submitting}
+            className="btn-tactile flex min-h-[50px] w-full items-center justify-center gap-2.5 bg-aqua px-6 py-3.5 sb-label font-bold tracking-[0.14em] text-ink uppercase hover:bg-ink hover:text-pearl disabled:opacity-60"
           >
+            {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
             <span>
-              {lang === "uk"
-                ? "Підписатися на розсилку"
-                : "Subscribe to Releases"}
+              {submitting
+                ? lang === "uk"
+                  ? "Зберігаємо…"
+                  : "Saving…"
+                : lang === "uk"
+                  ? "Підписатися на розсилку"
+                  : "Subscribe to Releases"}
             </span>
           </button>
         </form>

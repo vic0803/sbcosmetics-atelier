@@ -1015,3 +1015,31 @@ model JournalArticle {
   @@index([isPublished, publishedAt(sort: Desc)])
   @@map("journal_articles")
 }
+
+model ContactInquiry {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  email     String
+  phone     String?
+  message   String
+  lang      String   @default("uk")
+  status    String   @default("new")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([status, createdAt(sort: Desc)])
+  @@map("contact_inquiries")
+}
+
+model NewsletterSubscriber {
+  id             String    @id @default(uuid()) @db.Uuid
+  email          String    @unique
+  name           String?
+  lang           String    @default("uk")
+  source         String?
+  unsubscribedAt DateTime? @map("unsubscribed_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  @@index([unsubscribedAt, createdAt(sort: Desc)])
+  @@map("newsletter_subscribers")
+}
