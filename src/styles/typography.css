@@ -1,8 +1,8 @@
 /* ============================================================================
  * Sophie Bilynska Cosmetics — Centralized Storefront Typography System
  *
- * Calibrated directly in px + vw so fluid sizes stay immune to responsive
- * html font-size steps (16.5px / 17.5px / 18px) and never trigger Tailwind v4
+ * Calibrated directly in px + vw with html { font-size: 100% } so fluid sizes
+ * stay decoupled from rem-based spacing and never trigger Tailwind v4
  * xl:/min-[...] cascade conflicts or viewport-height font-size jumps.
  * ============================================================================ */
 
