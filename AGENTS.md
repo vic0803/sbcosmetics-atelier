@@ -37,7 +37,11 @@ Don't:
 - Don't "fix" the exceptions listed in `docs/DESIGN_SYSTEM.md` §7.
 
 ## Verification & Definition of Done (DoR / DoD)
-Full workflow, engineering standards, tech debt register, and mandatory report template: [`docs/DEFINITION_OF_DONE.md`](docs/DEFINITION_OF_DONE.md), [`docs/TESTING.md`](docs/TESTING.md), [`docs/ENGINEERING_STANDARDS.md`](docs/ENGINEERING_STANDARDS.md), and [`docs/TECH_DEBT.md`](docs/TECH_DEBT.md).
+Full workflow, engineering standards, security checklist, AI collaboration protocol, and tech debt register: [`docs/DEFINITION_OF_DONE.md`](docs/DEFINITION_OF_DONE.md), [`docs/TESTING.md`](docs/TESTING.md), [`docs/ENGINEERING_STANDARDS.md`](docs/ENGINEERING_STANDARDS.md), [`docs/SECURITY_AND_RELEASE.md`](docs/SECURITY_AND_RELEASE.md), [`docs/AI_WORKFLOW.md`](docs/AI_WORKFLOW.md), and [`docs/TECH_DEBT.md`](docs/TECH_DEBT.md).
+
+## Commit & Branch Hygiene
+- Use Conventional Commits (`feat`, `fix`, `refactor`, `test`, `ci`, `docs`) and keep `1 logical concern = 1 atomic commit` (do not mix UI refactors, DB migrations, and CI changes in one commit).
+- Always run `git diff --check` before committing and never push without explicit user authorization when requested.
 
 ```bash
 npm run verify:impact # inspects git diff -> prints required level (L1–L4) & affected routes

@@ -45,4 +45,4 @@ Covered across `e2e/responsive-audit.spec.ts` (`45` tests) and `e2e/ui-audit.spe
 | `npm run test:visual:update` | Update local baselines ONLY after manual review of intentional UI changes |
 | `npm run build` | Full Next.js 16 production build (run `rm -rf .next/cache` first if sandboxed build failed earlier) |
 
-> **Note:** Playwright tests expect the local dev server on `http://localhost:3001` (`npm run dev`), or set `PLAYWRIGHT_BASE_URL`. Visual baselines (`e2e/__screenshots__/`) are tracked in Git so clean clones can run `npm run test:visual` without regenerating snapshots.
+> **Note:** Playwright tests expect the local dev server on `http://localhost:3001` (`npm run dev`), or set `PLAYWRIGHT_BASE_URL`. Visual baselines (`e2e/__screenshots__/`) are tracked in Git so clean clones can run `npm run test:visual` without regenerating snapshots. Always run `npm run db:seed` (and wait for ISR cache revalidation if dev server was running) before capturing approved visual baselines so local snapshots match a clean CI seed. `e2e/visual.spec.ts` hides `nextjs-portal` so dev-mode compile badges never pollute diffs.

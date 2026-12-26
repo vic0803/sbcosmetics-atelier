@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 const read = (filePath: string) => readFileSync(filePath, "utf8");
@@ -20,4 +20,16 @@ test("CI runs visual regression without ever rewriting baselines", () => {
   assert.match(ci, /npm run test:visual/);
   assert.doesNotMatch(ci, /test:visual:update|--update-snapshots/);
   assert.match(pkg.scripts["test:visual"], /--update-snapshots=none/);
+});
+
+test("Documentation baseline count and root typography contract stay in sync with code", () => {
+  const pngCount = readdirSync("e2e/__screenshots__").filter((f) => f.endsWith(".png")).length;
+  const countPattern = new RegExp(`\\b${pngCount}\\s+baselines\\b`);
+  assert.match(read("AGENTS.md"), countPattern, `AGENTS.md must document ${pngCount} baselines`);
+  assert.match(read("docs/TESTING.md"), countPattern, `docs/TESTING.md must document ${pngCount} baselines`);
+  assert.match(read("docs/DESIGN_SYSTEM.md"), countPattern, `docs/DESIGN_SYSTEM.md must document ${pngCount} baselines`);
+
+  const globalsCss = read("src/app/globals.css");
+  assert.match(globalsCss, /html\s*\{[^}]*font-size:\s*100%/s, "html must stay at font-size: 100%");
+  assert.doesNotMatch(globalsCss, /--text-(xs|sm|base):/, "Legacy --text-xs/sm/base overrides must not return");
 });
