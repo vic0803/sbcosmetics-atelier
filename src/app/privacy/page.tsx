@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 const PRIVACY_UK: LegalLocaleDoc = {
   eyebrow: "Юридична інформація · Захист даних",
-  title: "Політика конфіденційності та файлів Cookies",
+  title: "Політика конфіденцій\u00adності та файлів Cookies",
   meta: "Останнє оновлення: [ЗАПОВНИТИ: дата публікації] · Sophie Bilynska Cosmetics (Львів, Україна)",
   sections: [
     {

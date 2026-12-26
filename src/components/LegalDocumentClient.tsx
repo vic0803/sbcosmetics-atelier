@@ -54,7 +54,7 @@ export function LegalDocumentClient({
 
         <header className="mt-6 border-b border-line pb-8">
           <p className="sb-eyebrow text-accent">{doc.eyebrow}</p>
-          <h1 className="mt-[var(--sb-heading-gap)] sb-page-title font-bold text-ink uppercase">
+          <h1 lang={lang} className="mt-[var(--sb-heading-gap)] sb-page-title font-bold text-ink uppercase wrap-anywhere hyphens-auto">
             {doc.title}
           </h1>
           <p className="mt-4 sb-meta text-muted">{doc.meta}</p>

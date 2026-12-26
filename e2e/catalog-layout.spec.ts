@@ -1,4 +1,16 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
+
+async function settledHeight(card: Locator) {
+  return card.evaluate(async (el) => {
+    // Flush style changes before enumerating finite transitions.
+    el.getBoundingClientRect();
+    const transitions = el.getAnimations({ subtree: true }).filter(
+      (a) => a instanceof CSSTransition && a.playState === "running"
+    );
+    await Promise.allSettled(transitions.map((a) => a.finished));
+    return Math.round(el.getBoundingClientRect().height);
+  });
+}
 
 const WIDTHS = [
   320, 375, 390, 430, 767, 768, 820, 1023, 1024, 1025, 1280, 1366, 1440, 1512, 1920, 2560, 3072,
@@ -130,9 +142,7 @@ test("catalog exact column counts, hover/focus stability (products, sets, Coming
     for (const target of [cards.first(), cards.last()]) {
       const hBefore = Math.round((await target.boundingBox())?.height ?? 0);
       await target.hover();
-      await expect
-        .poll(async () => Math.abs(Math.round((await target.boundingBox())?.height ?? 0) - hBefore))
-        .toBeLessThanOrEqual(1);
+      expect(Math.abs((await settledHeight(target)) - hBefore)).toBeLessThanOrEqual(1);
     }
   }
 
@@ -142,9 +152,7 @@ test("catalog exact column counts, hover/focus stability (products, sets, Coming
   const firstCard = page.locator("main article:visible").first();
   const hBeforeFocus = Math.round((await firstCard.boundingBox())?.height ?? 0);
   await firstCard.locator("a").first().focus();
-  await expect
-    .poll(async () => Math.abs(Math.round((await firstCard.boundingBox())?.height ?? 0) - hBeforeFocus))
-    .toBeLessThanOrEqual(1);
+  expect(Math.abs((await settledHeight(firstCard)) - hBeforeFocus)).toBeLessThanOrEqual(1);
 
   // 4. Bundle cards (/catalog?category=sets) hover stability
   await page.goto("/catalog?category=sets", { waitUntil: "networkidle" });
@@ -152,22 +160,28 @@ test("catalog exact column counts, hover/focus stability (products, sets, Coming
   await expect(bundleCard).toBeVisible();
   const bundleH = Math.round((await bundleCard.boundingBox())?.height ?? 0);
   await bundleCard.hover();
-  await expect
-    .poll(async () => Math.abs(Math.round((await bundleCard.boundingBox())?.height ?? 0) - bundleH))
-    .toBeLessThanOrEqual(1);
+  expect(Math.abs((await settledHeight(bundleCard)) - bundleH)).toBeLessThanOrEqual(1);
 
   // 5. Real touch-enabled mobile & tablet contexts (hasTouch: true)
   for (const touchCfg of [
     { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
     { viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: false },
   ]) {
-    const ctx = await browser.newContext(touchCfg);
-    const tp = await ctx.newPage();
-    await tp.addInitScript(() => window.localStorage.setItem("sb_cookie_consent_v1", "essential"));
-    await tp.goto("/catalog?category=sets", { waitUntil: "networkidle" });
-    await expect(tp.locator("main article:visible button").first()).toBeVisible();
-    const overflow = await tp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    expect(overflow).toBeLessThanOrEqual(1);
-    await ctx.close();
+    const ctx = await browser.newContext({ ...touchCfg, baseURL: new URL(page.url()).origin });
+    try {
+      const tp = await ctx.newPage();
+      await tp.route("**/api/cart**", (route) => route.fulfill({ json: { items: [] } }));
+      await tp.addInitScript(() => window.localStorage.setItem("sb_cookie_consent_v1", "essential"));
+      await tp.goto("/catalog?category=sets", { waitUntil: "networkidle" });
+      await expect(tp).toHaveURL(/catalog[?]category=sets$/);
+      await expect(tp.getByRole("tab", { name: /Набори/ })).toHaveAttribute("aria-selected", "true");
+      const add = tp.locator("main article:visible").first().getByRole("button", { name: "У кошик" });
+      await expect(add).toBeVisible();
+      expect(await tp.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+      await add.tap();
+      await expect(tp.getByRole("dialog")).toBeVisible();
+    } finally {
+      await ctx.close();
+    }
   }
 });

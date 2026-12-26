@@ -49,8 +49,11 @@ export async function prepareSeededCheckout(page: Page, lang: "uk" | "en" = "uk"
  */
 export async function assertCheckoutFormLoaded(page: Page) {
   await expect(page).toHaveURL(/\/checkout(\?|$)/);
-  const form = page.locator("main form").first();
+  const form = page.locator("main form").filter({ has: page.locator("#chk-first-name") });
   await expect(form).toBeVisible();
+  for (const id of ["chk-first-name", "chk-last-name", "chk-phone", "chk-email"]) {
+    await expect(form.locator(`#${id}`)).toBeVisible();
+  }
   const submitBtn = form.locator('button[type="submit"]').first();
   await expect(submitBtn).toBeVisible();
 }

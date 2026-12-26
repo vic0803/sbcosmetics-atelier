@@ -10,6 +10,9 @@ const PAGES = [
   { name: "contacts", path: "/contacts" },
   { name: "atelier", path: "/atelier" },
   { name: "journal", path: "/journal" },
+  { name: "quiz", path: "/quiz" },
+  { name: "offer", path: "/offer" },
+  { name: "privacy", path: "/privacy" },
   { name: "ui-kit", path: "/dev/ui-kit" },
 ] as const;
 

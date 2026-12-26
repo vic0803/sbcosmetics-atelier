@@ -137,7 +137,21 @@ test("a11y & keyboard interactive: PhoneCountryInput open dropdown, search, Esca
   );
   expect(severeOpen, "Open PhoneCountryInput listbox WCAG violations").toEqual([]);
 
-  // Close with Escape and verify dropdown closes cleanly
+  const search = page.getByRole("textbox", { name: "Пошук країни або коду" });
+  await expect(search).toBeFocused();
+  await search.press("ArrowDown");
+  await expect(options.first()).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(search).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(listbox).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await trigger.press("Enter");
+  await search.fill("+48");
+  await expect(options).toHaveCount(1);
+  await search.press("ArrowDown");
+  await expect(options.first()).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(listbox).toBeHidden();
+  await expect(page.getByRole("button", { name: "Код країни +48", exact: true })).toBeFocused();
 });

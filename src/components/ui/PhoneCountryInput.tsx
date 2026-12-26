@@ -7,7 +7,7 @@ import {
   type CountryCode,
 } from "libphonenumber-js";
 import { Check, ChevronDown, Search, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import type { Lang } from "@/lib/format";
 
@@ -89,6 +89,8 @@ export function PhoneCountryInput({
   const [focused, setFocused] = useState(false);
 
   const rootRef = useRef<HTMLDivElement>(null);
+  const listId = useId();
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   // Last value this input reported (or received). Lets it tell its own echo apart from external resets.
   const [syncedValue, setSyncedValue] = useState(value);
@@ -132,7 +134,7 @@ export function PhoneCountryInput({
     setLocalDigits(parsed.digits);
   }
 
-  // Close dropdown on click outside / Escape
+  // Close on outside clicks without moving focus back to the trigger.
   useEffect(() => {
     if (!open) return;
     const onMouseDown = (e: MouseEvent) => {
@@ -140,14 +142,9 @@ export function PhoneCountryInput({
         setOpen(false);
       }
     };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
     document.addEventListener("mousedown", onMouseDown);
-    document.addEventListener("keydown", onKeyDown);
     return () => {
       document.removeEventListener("mousedown", onMouseDown);
-      document.removeEventListener("keydown", onKeyDown);
     };
   }, [open]);
 
@@ -158,7 +155,9 @@ export function PhoneCountryInput({
     if (open) setSearch("");
   }
   useEffect(() => {
-    if (open) requestAnimationFrame(() => searchInputRef.current?.focus());
+    if (!open) return;
+    const frame = requestAnimationFrame(() => searchInputRef.current?.focus());
+    return () => cancelAnimationFrame(frame);
   }, [open]);
 
   const filteredCountries = useMemo(() => {
@@ -171,6 +170,8 @@ export function PhoneCountryInput({
         c.iso.toLowerCase().includes(q)
     );
   }, [countries, search]);
+
+  const tabStop = filteredCountries.find((opt) => opt.iso === country) ?? filteredCountries[0];
 
   const emitValue = (nextCountry: CountryCode, nextLocal: string) => {
     const clean = nextLocal.replace(/\D/g, "");
@@ -227,6 +228,7 @@ export function PhoneCountryInput({
   };
 
   const handleSelectCountry = (opt: CountryOption) => {
+    triggerRef.current?.focus();
     setCountry(opt.iso);
     setOpen(false);
     const trimmedLocal = opt.iso === "UA" ? localDigits.slice(0, 9) : localDigits;
@@ -239,7 +241,44 @@ export function PhoneCountryInput({
   const isUnderline = variant === "underline";
 
   return (
-    <div ref={rootRef} className={cn("relative w-full", className)}>
+    <div
+      ref={rootRef}
+      className={cn("relative w-full", className)}
+      onBlur={(event) => {
+        if (open && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+          setOpen(false);
+        }
+      }}
+      onKeyDown={(event) => {
+        if (!open || event.nativeEvent.isComposing) return;
+        if (event.key === "Escape") {
+          // Keep a parent SlideSheet open when dismissing its nested picker.
+          event.preventDefault();
+          event.stopPropagation();
+          triggerRef.current?.focus();
+          setOpen(false);
+          return;
+        }
+        const searching = event.target === searchInputRef.current;
+        if (searching && event.key === "Enter") {
+          event.preventDefault();
+          if (filteredCountries.length === 1) handleSelectCountry(filteredCountries[0]);
+          return;
+        }
+        const options = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="option"]'));
+        const index = options.indexOf(event.target as HTMLButtonElement);
+        if (!searching && index < 0) return;
+        const last = options.length - 1;
+        let next: number;
+        if (event.key === "ArrowDown") next = Math.min(index + 1, last);
+        else if (event.key === "ArrowUp") next = searching ? last : index - 1;
+        else if (!searching && event.key === "Home") next = 0;
+        else if (!searching && event.key === "End") next = last;
+        else return;
+        event.preventDefault();
+        (options[next] ?? searchInputRef.current)?.focus();
+      }}
+    >
       <div
         className={
           isUnderline
@@ -263,6 +302,8 @@ export function PhoneCountryInput({
         <button
           type="button"
           onClick={() => setOpen((prev) => !prev)}
+          ref={triggerRef}
+          aria-controls={open ? listId : undefined}
           aria-expanded={open}
           aria-haspopup="listbox"
           aria-label={
@@ -356,8 +397,8 @@ export function PhoneCountryInput({
           </div>
 
           <div
-            role="listbox"
-            tabIndex={0}
+            id={listId}
+            role={filteredCountries.length ? "listbox" : "status"}
             aria-label={lang === "uk" ? "Список країн" : "Country list"}
             className="max-h-64 overflow-y-auto overscroll-contain"
           >
@@ -369,6 +410,7 @@ export function PhoneCountryInput({
                     key={opt.iso}
                     type="button"
                     role="option"
+                    tabIndex={opt === tabStop ? 0 : -1}
                     aria-selected={isSelected}
                     onClick={() => handleSelectCountry(opt)}
                     className={`flex w-full items-center justify-between gap-3 border-b border-parchment-line/60 px-3.5 py-2.5 text-left sb-body transition-colors last:border-b-0 ${

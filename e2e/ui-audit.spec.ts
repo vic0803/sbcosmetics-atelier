@@ -169,8 +169,8 @@ test("Interactive: Checkout with cart item shows validation errors (mocked API, 
   await expect(submitBtn).toBeEnabled();
   await submitBtn.click();
 
-  const alerts = page.locator('[role="alert"]');
-  await expect(alerts.first()).toBeVisible();
+  await expect(page.locator("#chk-first-name")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator('#chk-first-name-error[role="alert"]')).toBeVisible();
 });
 
 test("Interactive: Empty cart redirects /checkout -> /catalog", async ({ page }) => {
@@ -227,7 +227,7 @@ test("Legal pages & Cookie Consent Banner: /offer, /privacy, accept/essential & 
 
   // Navigate to /privacy and reopen cookie preferences from the page button
   await page.goto("/privacy", { waitUntil: "networkidle" });
-  await expect(page.locator("h1").first()).toContainText(/Політика конфіденційності/i);
+  await expect(page.locator("h1").first()).toContainText(/Політика конфіденцій\u00ad?ності/i);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
 
   await page.getByRole("button", { name: /Налаштування cookies/i }).first().click();
@@ -236,3 +236,35 @@ test("Legal pages & Cookie Consent Banner: /offer, /privacy, accept/essential & 
   await expect(banner).toBeHidden();
   expect(await page.evaluate(() => window.localStorage.getItem("sb_cookie_consent_v1"))).toBe("all");
 });
+
+for (const locale of ["uk", "en"] as const) {
+  test(`Legal headings fit small screens · ${locale}`, async ({ page }) => {
+    await page.addInitScript((lang) => {
+      localStorage.setItem("sb_atelier_lang", lang);
+      localStorage.setItem("sb_cookie_consent_v1", "essential");
+    }, locale);
+    for (const [path, uk, en] of [
+      ["/privacy", "Політика", "Privacy"],
+      ["/offer", "Публічна", "Public Offer"],
+    ] as const) {
+      await page.goto(path, { waitUntil: "networkidle" });
+      await expect(page).toHaveURL(new RegExp(`${path}$`));
+      const title = page.locator("main h1");
+      await expect(title).toContainText(locale === "uk" ? uk : en);
+      await page.evaluate(() => document.fonts.ready);
+      for (const width of [320, 360, 375, 390, 430]) {
+        await page.setViewportSize({ width, height: 800 });
+        await expect
+          .poll(() =>
+            title.evaluate((h) =>
+              Math.max(
+                h.scrollWidth - h.clientWidth,
+                document.documentElement.scrollWidth - innerWidth
+              )
+            )
+          )
+          .toBeLessThanOrEqual(1);
+      }
+    }
+  });
+}
