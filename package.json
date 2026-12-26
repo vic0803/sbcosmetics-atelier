@@ -29,7 +29,7 @@
     "test:visual": "npm run check:baselines && playwright test e2e/visual.spec.ts --update-snapshots=none",
     "test:visual:update": "playwright test e2e/visual.spec.ts --update-snapshots",
     "test:responsive": "playwright test e2e/responsive-audit.spec.ts",
-    "verify:ui": "playwright test e2e/responsive-audit.spec.ts e2e/ui-audit.spec.ts e2e/catalog-layout.spec.ts",
+    "verify:ui": "playwright test e2e/responsive-audit.spec.ts e2e/ui-audit.spec.ts e2e/catalog-layout.spec.ts e2e/typography-breakpoints.spec.ts",
     "verify:impact": "node scripts/verify-impact.mjs",
     "verify:a11y": "playwright test e2e/a11y.spec.ts",
     "verify:l1": "npm run verify",

@@ -536,7 +536,7 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
               <div className="pointer-events-none absolute inset-x-0 top-[2%] z-20 flex flex-col items-center px-5 text-center lg:top-[22%] lg:px-6 2xl:px-10">
                 <p
                   ref={introLine1Ref}
-                  className="font-display text-[2.1rem] leading-[1.05] font-bold tracking-[0.06em] text-ink uppercase will-change-transform sm:text-(length:--sb-font-section-title) lg:text-[clamp(2.1rem,3.6svh,4rem)] lg:leading-[1.04]"
+                  className="font-display text-[2.1rem] leading-[1.05] font-bold tracking-[0.06em] text-ink uppercase will-change-transform sm:text-(length:--sb-font-section-title) lg:text-[clamp(2.65rem,3.6svh,4rem)] lg:leading-[1.04]"
                 >
                   {lang === "uk" ? (
                     <>
@@ -556,7 +556,7 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
                 </p>
                 <p
                   ref={introLine2Ref}
-                  className="mt-3 font-display text-[1.45rem] leading-[1.12] font-semibold tracking-[0.14em] text-accent uppercase will-change-transform sm:text-(length:--sb-font-subsection-title) lg:mt-2.5 lg:text-[clamp(1.4rem,2.3svh,2.5rem)] lg:leading-[1.12]"
+                  className="mt-3 font-display text-[1.45rem] leading-[1.12] font-semibold tracking-[0.14em] text-accent uppercase will-change-transform sm:text-(length:--sb-font-subsection-title) lg:mt-2.5 lg:text-[clamp(1.75rem,2.3svh,2.5rem)] lg:leading-[1.12]"
                 >
                   {lang === "uk" ? (
                     <>
@@ -576,7 +576,7 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
                 </p>
                 <p
                   ref={introLine3Ref}
-                  className="mt-3.5 text-[1.05rem] font-semibold tracking-[0.22em] text-ink-soft uppercase will-change-transform sm:text-(length:--sb-font-lead) lg:mt-3 lg:text-[clamp(0.92rem,1.35svh,1.4rem)] lg:tracking-[0.24em]"
+                  className="mt-3.5 text-[1.05rem] font-semibold tracking-[0.22em] text-ink-soft uppercase will-change-transform sm:text-(length:--sb-font-lead) lg:mt-3 lg:text-[clamp(1.22rem,1.5svh,1.4rem)] lg:tracking-[0.24em]"
                 >
                   {lang === "uk" ? "Ручна робота" : "Handcrafted"}
                 </p>
@@ -591,7 +591,7 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
                   style={{ opacity: prefersReducedMotion ? 1 : 0 }}
                   className="pointer-events-none flex flex-col items-center px-5 text-center will-change-[opacity,transform] lg:sticky lg:top-[22svh] lg:px-6 2xl:px-10"
                 >
-                  <span className="text-(length:--sb-font-label) font-bold tracking-[0.22em] text-accent uppercase lg:text-[clamp(0.8rem,1.1svh,1.12rem)]">
+                  <span className="text-(length:--sb-font-label) font-bold tracking-[0.22em] text-accent uppercase lg:text-[clamp(0.92rem,1.2svh,1.12rem)]">
                     {lang === "uk" ? "Формула готова" : "Signature Formula"}
                   </span>
                   <p className="mt-3 font-display text-[1.45rem] leading-[1.3] font-bold tracking-[0.03em] text-ink uppercase sm:text-[1.75rem] lg:mt-2.5 lg:text-[clamp(1.85rem,2.7svh,2.85rem)] lg:leading-[1.06]">
@@ -609,7 +609,7 @@ export function CreamAlchemySection({ product }: { product?: Product }) {
                       </>
                     )}
                   </p>
-                  <p className="mt-2.5 text-(length:--sb-font-label) font-semibold tracking-[0.16em] text-ink-soft uppercase sm:text-(length:--sb-font-body) lg:mt-2.5 lg:text-[clamp(0.85rem,1.2svh,1.25rem)]">
+                  <p className="mt-2.5 text-(length:--sb-font-label) font-semibold tracking-[0.16em] text-ink-soft uppercase sm:text-(length:--sb-font-body) lg:mt-2.5 lg:text-[clamp(1.08rem,1.35svh,1.25rem)]">
                     {lang === "uk" ? "Оксамитовий фініш" : "Velvet Satin Finish"}
                   </p>
 

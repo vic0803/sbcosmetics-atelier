@@ -34,8 +34,8 @@ Rules:
 
 - Use `sb-container` alone. Do **not** add `max-w-*`, `mx-*`, `px-*` or `w-*` on the same element — nest a `<div>` if a narrower column is needed.
 - Narrow reading columns go **inside** `sb-container`: e.g. `<div class="sb-container"><div class="max-w-3xl">…`.
-- Breakpoints: Tailwind defaults `sm 640 · md 768 · lg 1024 · xl 1280 · 2xl 1536`, plus `min-[1440px]` (matches the root font-size step in `globals.css`). Do not invent new pixel breakpoints.
-- Root font size steps: 16.5 px → 17.5 px (≥1024) → 18 px (≥1440). `rem` utilities scale with it; `sb-*` tokens are in px + vw and do not.
+- Breakpoints: Tailwind defaults `sm 640 · md 768 · lg 1024 · xl 1280 · 2xl 1536`, plus `min-[1440px]` (legacy desktop editorial alignment). Do not invent new pixel breakpoints.
+- Root font size: `html { font-size: 100%; }` (16 px default, respecting user browser preferences). `sb-*` typography tokens are calibrated in `px + vw` so text stays decoupled from `rem` spacing utilities.
 
 ## 2. Typography
 
@@ -67,8 +67,8 @@ overrides them. Use a token **or** a utility for a property, never both on one e
   `--sb-font-card-title`, `--sb-font-product-price`, `--sb-font-lead`, `--sb-font-body`, `--sb-font-secondary`,
   `--sb-font-eyebrow`, `--sb-font-label`, `--sb-font-button`, `--sb-font-meta`, `--sb-font-micro`.
 - No new `text-[NNpx]`, `text-[N.Nrem]` or `text-[clamp(…)]`.
-- No new legacy Tailwind `text-xs`, `text-sm`, or `text-base` in storefront components (use `sb-label`, `sb-body`, `sb-lead`, or `text-(length:--sb-font-*)`).
-- Font size must never get smaller at a larger breakpoint (`text-base sm:text-[15px]` is a bug: `text-base` is 1.125rem here).
+- No legacy Tailwind text scale (`text-xs`..`text-9xl`) in storefront components (`tailwind-text-scale: 0/0` enforced by `check:design-system`; use `sb-*` classes or `text-(length:--sb-font-*)`).
+- Font size must never get smaller at a larger breakpoint (enforced statically by `tests/design-system.test.ts` and dynamically via computed styles in `e2e/typography-breakpoints.spec.ts`).
 - Nothing below 11 px (`sb-micro`). Only exception: numeric counter bubbles over icons (`h-4 min-w-4`).
 
 ## 3. Spacing and vertical rhythm
@@ -153,7 +153,8 @@ Easings: `--ease-standard` `(0.4,0,0.2,1)`, `--ease-out` `(0.22,1,0.36,1)` (bran
 | `ButtonLink` | same as `Button` | same | `next/link` with button styling |
 | `IconButton` | `ghost`, `subtle`, `outline`, `solid`, `accent`, `inverse` | `sm`, `md`, `lg`, `featured` | Always pass `aria-label` |
 | `Badge` | `hit`, `new`, `accent`, `comingSoon`, `preorder`, `unavailable`, `dark`, `subtle`, `outline`, `success`, `danger` | `sm`, `md` | Product and status badges |
-| `PhoneCountryInput` | — | — | UA-first international phone field |
+| `PhoneCountryInput` | — | — | UA-first international phone field with full keyboard navigation & focus restore |
+| `TextInput` / `TextArea` (`src/components/ui/TextControl`) | `boxed`, `underline` | — | Shared storefront form text/email/tel/date/textarea primitives |
 | `FormField` (`src/components/forms`) | — | — | Wires label, `aria-invalid`, `aria-describedby` for error/hint |
 
 Shared rules:
@@ -186,12 +187,18 @@ Shared rules:
 | Decorative ordinals «01–09» at `text-ink/20` (home trust bar, journal list) | Decorative, `aria-hidden`. Lighthouse flags contrast (97 instead of 100) — accepted design choice |
 | Counter bubbles `h-4 min-w-4 text-[10px]` (cart / wishlist badges) | Numeric indicator over an icon |
 | Google logo colours in `AuthPanel` | Brand guidelines of Google |
+| `src/components/Price.tsx` (`text-[max(0.82em,12px)]`) | Proportional currency glyph (`₴`) relative to parent price font size with 12 px floor (1 `font-size-literal`) |
+| `src/app/layout.tsx` (`#0f1922`) | HTML `<meta name="theme-color">` cannot use CSS variables (1 `color-literal`) |
 | Admin back office | Own legacy palette (`#12100E`, `#B58E58`, …); migrate separately |
 
-### Tracked Deferred Technical Debt (do not silently mass-rewrite)
-- **F05 — Legacy Tailwind scale & responsive `html` root font-size (`src/app/globals.css`):** `--text-xs / --text-sm / --text-base` overrides and `html` `16.5px → 17.5px → 18px` scaling (~9.1% rem delta across breakpoints) are intentionally deferred to a dedicated migration PR with full visual review so rem-based spacing does not shift unexpectedly. New storefront code must only use `sb-*` tokens.
+### Baseline Exception Inventory (44 total in `design-system.baseline.json`)
+- **`tailwind-text-scale: 0`** — zero legacy Tailwind `text-xs..9xl` usages in storefront.
+- **`container-override: 0`** — zero `.sb-container` overrides.
+- **`font-size-literal: 34`** — `CreamAlchemySection.tsx` (13, locked scroll-video), `Header.tsx` (6, locked), `HomeClient.tsx` (14, locked Hero & «Культові формули»), `Price.tsx` (1, `max(0.82em,12px)`).
+- **`color-literal: 9`** — `layout.tsx` (1, `<meta theme-color>`), `HomeClient.tsx` (5, locked Hero/dark band `rgba()` gradients), `NovaPoshtaMapModal.tsx` (3, MapLibre DOM markers).
+- **`token-conflict: 1`** — `HomeClient.tsx:1044` (`eyebrow ... text-[12px]` in locked Hero).
 
-Everything that already deviates is frozen in `design-system.baseline.json`. The baseline should only go **down**.
+Everything that deviates is frozen in `design-system.baseline.json`. The baseline should only go **down**.
 
 ## 8. Automatic control
 
@@ -216,7 +223,7 @@ Rules checked per storefront `.tsx` file (counts compared with the baseline):
 
 | Rule id | Catches |
 |---|---|
-| `tailwind-text-scale` | legacy Tailwind `text-xs`, `text-sm`, `text-base` (use `sb-label`/`sb-body`/`sb-lead` or `text-(length:--sb-font-*)`) |
+| `tailwind-text-scale` | legacy Tailwind `text-xs`..`text-9xl` (use `sb-*` classes or `text-(length:--sb-font-*)`) |
 | `font-size-literal` | `text-[NNpx]`, `text-[N.Nrem]`, `text-[clamp(…)]` … (tokens via `text-(length:--sb-font-*)` are fine) |
 | `color-literal` | `#hex`, `rgb()/rgba()/hsl()/oklch()` outside the allow-list above |
 | `container-override` | `sb-container` together with `max-w-*`, `mx-*`, `px-*`, `w-*` (single- and multi-line templates) |

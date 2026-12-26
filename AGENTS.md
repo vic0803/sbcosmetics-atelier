@@ -29,7 +29,7 @@ Do:
 - Touch targets ≥ 24 px (≥ 44 px for primary mobile controls); keep the global `:focus-visible` ring.
 
 Don't:
-- No new parallel typography scales (`text-xs`, `text-sm`, `text-base`), no new `text-[NNpx]` / `text-[clamp(…)]`, no raw `#hex` / `rgba()` without documented justification, no `max-w-* / mx-* / px-*` next to `sb-container`.
+- No new parallel typography scales (`text-xs`..`text-9xl`), no new `text-[NNpx]` / `text-[clamp(…)]`, no raw `#hex` / `rgba()` without documented justification, no `max-w-* / mx-* / px-*` next to `sb-container`.
 - No `sb-*` token together with a utility that sets the same property (e.g. `sb-body leading-relaxed`).
 - No font size that shrinks at a larger breakpoint; nothing below 11 px.
 - Never increase `design-system.baseline.json` counts without explicit approval, and never overwrite Playwright visual baselines (`test:visual:update`) automatically to silence a diff.

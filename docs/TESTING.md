@@ -38,10 +38,10 @@ Covered across `e2e/responsive-audit.spec.ts` (`45` tests) and `e2e/ui-audit.spe
 |---|---|
 | `npm run verify` / `npm run verify:l1` | TypeScript + ESLint + Design System guard + 35 unit tests |
 | `npm run verify:impact` | Determines required level (L1–L4) and affected routes from `git diff` |
-| `npm run verify:ui` | Responsive + extended viewport + F04 + interactive (Cart, mocked Checkout, UA/EN, normal motion) |
+| `npm run verify:ui` | Responsive + extended viewport + F04 + computed typography breakpoints + interactive (Cart, mocked Checkout, UA/EN, normal motion) |
 | `npm run verify:a11y` | Real browser WCAG 2.2 AA scan via `@axe-core/playwright` on key routes |
 | `npm run test:visual` | Pixel-by-pixel visual regression (`maxDiffPixels: 20`) against local `e2e/__screenshots__/` |
 | `npm run test:visual:update` | Update local baselines ONLY after manual review of intentional UI changes |
 | `npm run build` | Full Next.js 16 production build (run `rm -rf .next/cache` first if sandboxed build failed earlier) |
 
-> **Note:** Playwright tests expect the local dev server on `http://localhost:3001` (`npm run dev`), or set `PLAYWRIGHT_BASE_URL`. Visual baselines (`e2e/__screenshots__/`) are gitignored and stored locally.
+> **Note:** Playwright tests expect the local dev server on `http://localhost:3001` (`npm run dev`), or set `PLAYWRIGHT_BASE_URL`. Visual baselines (`e2e/__screenshots__/`) are tracked in Git so clean clones can run `npm run test:visual` without regenerating snapshots.

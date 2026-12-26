@@ -33,8 +33,6 @@ next-env.d.ts
 # Responsive WebP variants (npm run images)
 /public/_img/
 
-# Playwright
+# Playwright (approved e2e/__screenshots__/ baselines are tracked in Git)
 /playwright-report/
 /test-results/
-# Visual baselines are machine-specific (fonts/GPU); kept local until CI storage (LFS / artifact) is decided
-/e2e/__screenshots__/

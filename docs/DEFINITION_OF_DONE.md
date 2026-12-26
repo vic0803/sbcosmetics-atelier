@@ -25,7 +25,7 @@ Before editing any file:
 - [ ] No unused imports, dead code, or unjustified new dependencies.
 
 ### 2.2 Design System
-- [ ] Uses semantic tokens only (`src/styles/{colors,typography,spacing,motion}.css`); no raw `#hex`/`rgba()` or `text-[NNpx]`/`text-xs/sm/base` in unlocked storefront files.
+- [ ] Uses semantic tokens only (`src/styles/{colors,typography,spacing,motion}.css`); no raw `#hex`/`rgba()` or `text-[NNpx]`/`text-xs..9xl` in unlocked storefront files.
 - [ ] UI primitives merge `className` via `cn()` (`src/lib/cn.ts`).
 - [ ] New or changed standard primitives are reflected in `/dev/ui-kit`.
 - [ ] `design-system.baseline.json` is never increased without explicit owner approval.

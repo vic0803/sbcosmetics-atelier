@@ -82,3 +82,36 @@ for (const vp of VIEWPORTS) {
     });
   });
 }
+
+/**
+ * Extended visual regression matrix:
+ * - EN locale on key landing, commerce & legal routes
+ * - Narrow mobile (320px), laptop (1280px, 1366px), and ultrawide (2560px)
+ */
+const EXTENDED_CASES = [
+  { name: "home-en-1440", path: "/", width: 1440, height: 900, lang: "en" as const },
+  { name: "catalog-en-1280", path: "/catalog", width: 1280, height: 800, lang: "en" as const },
+  { name: "privacy-uk-320", path: "/privacy", width: 320, height: 700, lang: "uk" as const },
+  { name: "catalog-uk-1366", path: "/catalog", width: 1366, height: 768, lang: "uk" as const },
+  { name: "catalog-uk-2560", path: "/catalog", width: 2560, height: 1440, lang: "uk" as const },
+] as const;
+
+test.describe("extended visual coverage (EN, 320, 1280, 1366, 2560)", () => {
+  for (const c of EXTENDED_CASES) {
+    test(c.name, async ({ page }) => {
+      await page.setViewportSize({ width: c.width, height: c.height });
+      await page.addInitScript((locale) => {
+        window.localStorage.clear();
+        window.localStorage.setItem("sb_cookie_consent_v1", "essential");
+        window.localStorage.setItem("sb_atelier_lang", locale);
+      }, c.lang);
+      await page.goto(c.path, { waitUntil: "networkidle" });
+      await expect(page).toHaveURL(new RegExp(`${c.path === "/" ? "/$" : c.path}`));
+      await settle(page);
+      await expect(page).toHaveScreenshot(`${c.name}.png`, {
+        fullPage: true,
+        mask: [page.locator(".maplibregl-canvas, video")],
+      });
+    });
+  }
+});
