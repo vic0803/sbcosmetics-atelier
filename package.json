@@ -30,11 +30,12 @@
     "test:visual:update": "playwright test e2e/visual.spec.ts --update-snapshots",
     "test:responsive": "playwright test e2e/responsive-audit.spec.ts",
     "verify:ui": "playwright test e2e/responsive-audit.spec.ts e2e/ui-audit.spec.ts e2e/catalog-layout.spec.ts e2e/typography-breakpoints.spec.ts",
+    "verify:ui-kit": "playwright test e2e/dev-ui-kit.spec.ts",
     "verify:impact": "node scripts/verify-impact.mjs",
     "verify:a11y": "playwright test e2e/a11y.spec.ts",
     "verify:l1": "npm run verify",
     "verify:l2": "npm run verify && npm run test:responsive",
-    "verify:l3": "npm run verify && npm run verify:ui && npm run verify:a11y",
+    "verify:l3": "npm run verify && npm run verify:ui && npm run verify:ui-kit && npm run verify:a11y",
     "verify:l4": "npm run verify:l3 && npm run test:visual && npm run build"
   },
   "dependencies": {

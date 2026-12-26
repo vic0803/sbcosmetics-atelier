@@ -44,11 +44,26 @@ npm run verify:impact # inspects git diff -> prints required level (L1–L4) & a
 npm run verify:l1     # L1 Quick: typecheck + lint + check:design-system + unit tests (~10s)
 npm run verify:l2     # L2 Component: L1 + responsive Playwright check
 npm run verify:l3     # L3 Page: L1 + verify:ui (17 viewports, UA/EN, flows) + verify:a11y (axe-core)
-npm run verify:l4     # L4 Full Regression: L3 + test:visual (50 baselines) + npm run build
+npm run verify:l4     # L4 Full Regression: L3 + test:visual (55 baselines) + npm run build
 ```
 - **Risk-based rule:** run the level reported by `verify:impact` (never run L4 for a typo; always run L4 for `src/styles/*`, `globals.css`, `src/components/ui/*`, `Header`/`Footer`/`AppShell`).
 - **Honest reporting:** end non-trivial tasks with the DoD status table (`PASS` / `FAIL` / `REVIEW REQUIRED` / `NOT RUN` / `N/A` / `BLOCKED`). Never claim a check passed without running it.
 - `check:design-system` blocks any new violation versus `design-system.baseline.json`. The baseline may only go down (`npm run check:design-system -- --update` after removing violations).
+
+## Remote Verification Rule
+
+A successful local verification does not establish successful remote verification.
+
+After every authorized push:
+1. Identify the exact pushed commit SHA.
+2. Inspect all GitHub Actions runs for that SHA.
+3. Wait until all required workflows complete.
+4. Inspect failed job logs and artifacts.
+5. Report workflow URLs and actual conclusions.
+6. Never report `DONE` while required workflows are queued, running, failed, cancelled or skipped.
+7. Never treat successful deployment as proof of successful quality verification.
+
+If remote verification cannot be performed, report `REMOTE VERIFICATION BLOCKED`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

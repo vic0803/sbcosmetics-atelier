@@ -11,7 +11,6 @@ const A11Y_ROUTES = [
   { name: "contacts", path: "/contacts" },
   { name: "offer", path: "/offer" },
   { name: "privacy", path: "/privacy" },
-  { name: "ui-kit", path: "/dev/ui-kit" },
 ] as const;
 
 const A11Y_VIEWPORTS = [
@@ -105,16 +104,14 @@ for (const vp of A11Y_VIEWPORTS) {
   });
 }
 
-// F11: Interactive open-state accessibility & keyboard test for PhoneCountryInput
+// F11: Interactive open-state accessibility & keyboard test for PhoneCountryInput on production /checkout
 test("a11y & keyboard interactive: PhoneCountryInput open dropdown, search, Escape focus return", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.addInitScript(() => {
-    window.localStorage.setItem("sb_cookie_consent_v1", "essential");
-  });
-  await page.goto("/dev/ui-kit", { waitUntil: "networkidle" });
-  await expect(page).toHaveURL(/\/dev\/ui-kit$/);
+  await prepareSeededCheckout(page, "uk");
+  await page.goto("/checkout", { waitUntil: "networkidle" });
+  await assertCheckoutFormLoaded(page);
 
   const trigger = page.getByRole("button", { name: /Код країни \+380/i }).first();
   await trigger.scrollIntoViewIfNeeded();

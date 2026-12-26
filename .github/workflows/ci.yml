@@ -10,6 +10,12 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  DATABASE_URL: "postgresql://postgres:postgres@127.0.0.1:5432/sbcosmetics"
+  BETTER_AUTH_SECRET: "ci-placeholder-secret-not-used-at-runtime-32ch"
+  BETTER_AUTH_URL: "http://localhost:3001"
+  NEXT_PUBLIC_SITE_URL: "https://sbcosmetics.com.ua"
+
 jobs:
   verify-and-build:
     runs-on: ubuntu-latest
@@ -32,20 +38,29 @@ jobs:
       - name: Verify (typecheck, lint, design system, unit tests)
         run: npm run verify
 
-      - name: Verify committed visual baselines integrity
+      - name: Verify all 55 committed visual baselines
         run: npm run check:baselines
 
       - name: Full-stack production build
-        env:
-          DATABASE_URL: "postgresql://postgres:postgres@127.0.0.1:5432/sbcosmetics"
-          BETTER_AUTH_SECRET: "ci-placeholder-secret-not-used-at-runtime-32ch"
-          BETTER_AUTH_URL: "http://localhost:3001"
-          NEXT_PUBLIC_SITE_URL: "https://sbcosmetics.com.ua"
         run: npm run build
 
   playwright-qa:
     runs-on: ubuntu-latest
     needs: verify-and-build
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: sbcosmetics
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -59,27 +74,22 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Generate Prisma client
-        run: npx prisma generate
+      - name: Generate Prisma client, apply migrations & seed
+        run: |
+          npx prisma generate
+          npx prisma migrate deploy
+          npm run db:seed
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
       - name: Build production app
-        env:
-          DATABASE_URL: "postgresql://postgres:postgres@127.0.0.1:5432/sbcosmetics"
-          BETTER_AUTH_SECRET: "ci-placeholder-secret-not-used-at-runtime-32ch"
-          BETTER_AUTH_URL: "http://localhost:3001"
-          NEXT_PUBLIC_SITE_URL: "https://sbcosmetics.com.ua"
         run: npm run build
 
-      - name: Run Playwright UI, Typography & A11y suites
+      - name: Run production storefront Playwright suites (UI, Typography, A11y, 404 UI Kit guard)
         env:
-          DATABASE_URL: "postgresql://postgres:postgres@127.0.0.1:5432/sbcosmetics"
-          BETTER_AUTH_SECRET: "ci-placeholder-secret-not-used-at-runtime-32ch"
-          BETTER_AUTH_URL: "http://localhost:3001"
-          NEXT_PUBLIC_SITE_URL: "https://sbcosmetics.com.ua"
           PLAYWRIGHT_BASE_URL: "http://localhost:3001"
+          PLAYWRIGHT_PRODUCTION: "1"
         run: |
           npm run start &
           SERVER_PID=$!
@@ -91,6 +101,19 @@ jobs:
           npm run verify:ui
           npm run verify:a11y
 
+      - name: Run development UI Kit Playwright suite
+        env:
+          PLAYWRIGHT_BASE_URL: "http://localhost:3001"
+        run: |
+          npm run dev &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+          for i in $(seq 1 40); do
+            if curl -sf http://localhost:3001/dev/ui-kit > /dev/null; then break; fi
+            sleep 1
+          done
+          npm run verify:ui-kit
+
       - name: Upload Playwright report on failure
         if: failure()
         uses: actions/upload-artifact@v4
@@ -100,3 +123,70 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 14
+
+  visual-regression:
+    runs-on: macos-latest
+    needs: verify-and-build
+    env:
+      DATABASE_URL: "postgresql://postgres:postgres@127.0.0.1:55432/sbcosmetics"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Start isolated PostgreSQL 16 cluster (loopback:55432)
+        run: |
+          brew list postgresql@16 >/dev/null 2>&1 || brew install postgresql@16
+          export PATH="$(brew --prefix postgresql@16)/bin:$PATH"
+          initdb -D "$RUNNER_TEMP/pg" -U postgres --auth=trust --encoding=UTF8 --locale=C
+          pg_ctl -D "$RUNNER_TEMP/pg" -l "$RUNNER_TEMP/pg.log" -o "-p 55432 -h 127.0.0.1" -w start
+          createdb -h 127.0.0.1 -p 55432 -U postgres sbcosmetics
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client, apply migrations & seed
+        run: |
+          npx prisma generate
+          npx prisma migrate deploy
+          npm run db:seed
+
+      - name: Install Playwright Chromium
+        run: npx playwright install chromium
+
+      - name: Run full 55-baseline visual regression (strict, no auto-update)
+        env:
+          PLAYWRIGHT_BASE_URL: "http://localhost:3001"
+        run: |
+          npm run dev &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+          for i in $(seq 1 45); do
+            if curl -sf http://localhost:3001/ > /dev/null; then break; fi
+            sleep 1
+          done
+          npm run test:visual
+
+      - name: Upload visual diff artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-regression-diff
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
+  pages:
+    needs: [verify-and-build, playwright-qa, visual-regression]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy-pages.yml

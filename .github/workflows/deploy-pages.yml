@@ -1,9 +1,7 @@
 name: Deploy to GitHub Pages
 
 on:
-  push:
-    branches: ["main"]
-  workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -32,11 +30,6 @@ jobs:
 
       - name: Generate Prisma client types
         run: npx prisma generate
-
-      # Quality gate: blocks the deploy on type errors, lint errors, new design-system
-      # violations (docs/DESIGN_SYSTEM.md) or failing tests
-      - name: Verify (typecheck, lint, design system, tests)
-        run: npm run verify
 
       - name: Strip server-only routes for static GitHub Pages showcase
         run: |

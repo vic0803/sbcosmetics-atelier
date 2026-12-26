@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { checkedPage } from "./fixtures/checked-page";
 import { assertCheckoutFormLoaded, prepareSeededCheckout } from "./fixtures/checkout";
 
 const EXTENDED_VIEWPORTS = [
@@ -35,8 +36,7 @@ for (const vp of EXTENDED_VIEWPORTS) {
         page.on("pageerror", (err) => pageErrors.push(err.message));
 
         await page.addInitScript(() => window.localStorage.clear());
-        await page.goto(route.path, { waitUntil: "networkidle" });
-        await page.evaluate(() => document.fonts.ready);
+        await checkedPage(page, route.path);
 
         const audit = await page.evaluate(() => {
           const vw = window.innerWidth;
@@ -74,11 +74,36 @@ for (const vp of EXTENDED_VIEWPORTS) {
             }
           }
 
-          return { docOverflow, clippedPrices, tinyText };
+          const offenders =
+            docOverflow > 1
+              ? Array.from(document.querySelectorAll<HTMLElement>("main *"))
+                  .filter(
+                    (el) =>
+                      el.getBoundingClientRect().right > vw + 1 ||
+                      el.scrollWidth > el.clientWidth + 1
+                  )
+                  .slice(-30)
+                  .map((el) => ({
+                    tag: el.tagName,
+                    classes: el.className,
+                    text: el.innerText?.slice(0, 64),
+                    right: Math.round(el.getBoundingClientRect().right),
+                    clientWidth: el.clientWidth,
+                    scrollWidth: el.scrollWidth,
+                    font: getComputedStyle(el).fontFamily,
+                    size: getComputedStyle(el).fontSize,
+                    wrap: getComputedStyle(el).overflowWrap,
+                  }))
+              : [];
+
+          return { docOverflow, clippedPrices, tinyText, offenders, fonts: document.fonts.status };
         });
 
         expect(pageErrors, `Runtime errors on ${route.path}`).toEqual([]);
-        expect(audit.docOverflow, `Horizontal overflow on ${route.path} @${vp.name}`).toBeLessThanOrEqual(1);
+        expect(
+          audit.docOverflow,
+          `Horizontal overflow on ${route.path} @${vp.name} (${audit.fonts}) ${JSON.stringify(audit.offenders)}`
+        ).toBeLessThanOrEqual(1);
         expect(audit.clippedPrices, `Clipped prices on ${route.path} @${vp.name}`).toEqual([]);
         expect(audit.tinyText, `Sub-11px text on ${route.path} @${vp.name}`).toEqual([]);
       });
@@ -266,5 +291,49 @@ for (const locale of ["uk", "en"] as const) {
           .toBeLessThanOrEqual(1);
       }
     }
+  });
+}
+
+// F22: exercise narrow journal article cards with both translations, including the 390px layout shift.
+for (const lang of ["uk", "en"] as const) {
+  test(`journal article text and purchase controls fit · ${lang}`, async ({ page }) => {
+    await page.addInitScript((locale) => {
+      localStorage.setItem("sb_atelier_lang", locale);
+      localStorage.setItem("sb_cookie_consent_v1", "essential");
+    }, lang);
+    await page.setViewportSize({ width: 320, height: 700 });
+    await checkedPage(page, "/journal/barrier-science-cold-season", lang);
+    await expect(page.locator("main article button").first()).toBeVisible();
+    for (const width of [320, 360, 375, 389, 390, 430]) {
+      await page.setViewportSize({ width, height: 700 });
+      const issues = await page.evaluate(() => {
+        const errors: string[] = [];
+        if (document.documentElement.scrollWidth > innerWidth + 1) errors.push("document");
+        for (const el of document.querySelectorAll<HTMLElement>(
+          "main article :is(a,h1,h2,p,button)"
+        )) {
+          const rect = el.getBoundingClientRect();
+          if (!rect.width) continue;
+          if (
+            rect.left < -1 ||
+            rect.right > innerWidth + 1 ||
+            el.scrollWidth > el.clientWidth + 1 ||
+            (el.tagName === "BUTTON" && rect.height < 44)
+          ) {
+            errors.push(`${el.tagName} ${el.innerText.slice(0, 64)} ${JSON.stringify(rect)}`);
+          }
+        }
+        return errors;
+      });
+      expect(issues, `${lang} @${width}`).toEqual([]);
+    }
+  });
+}
+
+// F23: verify /dev/ui-kit is never publicly exposed in production server runs.
+if (process.env.PLAYWRIGHT_PRODUCTION === "1") {
+  test("production guard: /dev/ui-kit returns HTTP 404", async ({ page }) => {
+    const resp = await page.goto("/dev/ui-kit", { waitUntil: "networkidle" });
+    expect(resp?.status(), "/dev/ui-kit must be 404 in production").toBe(404);
   });
 }

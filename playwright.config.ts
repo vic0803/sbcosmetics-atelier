@@ -27,6 +27,8 @@ export default defineConfig({
   },
   use: {
     baseURL: process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3001",
+    screenshot: "only-on-failure",
+    trace: "retain-on-failure",
     browserName: "chromium",
     reducedMotion: "reduce",
     locale: "uk-UA",

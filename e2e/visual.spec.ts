@@ -1,18 +1,23 @@
 import { expect, test, type Page } from "@playwright/test";
 import { assertCheckoutFormLoaded, prepareSeededCheckout } from "./fixtures/checkout";
 
-/** Key storefront routes covered by visual regression. */
-const PAGES = [
-  { name: "home", path: "/" },
-  { name: "catalog", path: "/catalog" },
-  { name: "product", path: "/product/serum-gel" },
-  { name: "checkout", path: "/checkout" },
-  { name: "account", path: "/account" },
-  { name: "contacts", path: "/contacts" },
-  { name: "atelier", path: "/atelier" },
-  { name: "journal", path: "/journal" },
-  { name: "ui-kit", path: "/dev/ui-kit" },
+/** Key storefront routes covered by visual regression (dev-only /dev/ui-kit skipped in production mode). */
+const ALL_PAGES = [
+  { name: "home", path: "/", devOnly: false },
+  { name: "catalog", path: "/catalog", devOnly: false },
+  { name: "product", path: "/product/serum-gel", devOnly: false },
+  { name: "checkout", path: "/checkout", devOnly: false },
+  { name: "account", path: "/account", devOnly: false },
+  { name: "contacts", path: "/contacts", devOnly: false },
+  { name: "atelier", path: "/atelier", devOnly: false },
+  { name: "journal", path: "/journal", devOnly: false },
+  { name: "ui-kit", path: "/dev/ui-kit", devOnly: true },
 ] as const;
+
+const PAGES =
+  process.env.PLAYWRIGHT_PRODUCTION === "1"
+    ? ALL_PAGES.filter((p) => !p.devOnly)
+    : ALL_PAGES;
 
 /** Breakpoints: mobile, tablet, lg, desktop, wide. */
 const VIEWPORTS = [

@@ -208,7 +208,7 @@ npm run check:design-system -- --list   # show every current violation with file
 npm run check:design-system -- --update # after removing violations: lock the lower counts in
 npm run verify                          # typecheck + lint + design-system check + all unit tests
 npm run verify:ui                       # Playwright responsive + UI audit across viewports & interactive flows
-npm run test:visual                     # Playwright visual regression (9 pages + header × 5 breakpoints)
+npm run test:visual                     # Playwright visual regression (55 baselines: 9 pages + header × 5 breakpoints + 5 extended EN/320/1280/1366/2560)
 npm run test:visual:update              # update local visual baselines ONLY after manual diff review
 ```
 

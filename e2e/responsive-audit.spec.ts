@@ -13,7 +13,6 @@ const PAGES = [
   { name: "quiz", path: "/quiz" },
   { name: "offer", path: "/offer" },
   { name: "privacy", path: "/privacy" },
-  { name: "ui-kit", path: "/dev/ui-kit" },
 ] as const;
 
 const VIEWPORTS = [
