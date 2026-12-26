@@ -30,8 +30,10 @@ const VIEWPORTS = [
 
 async function settle(page: Page) {
   // ScrollProgressBar is spring-driven and may still be settling after scroll-to-top.
+  // Also hide Next.js dev-mode floating indicator (`nextjs-portal`) so cold compiles never pollute visual diffs.
   await page.addStyleTag({
-    content: ".fixed.top-0.origin-left.bg-accent { visibility: hidden !important; }",
+    content:
+      ".fixed.top-0.origin-left.bg-accent { visibility: hidden !important; } nextjs-portal { display: none !important; }",
   });
   await page.evaluate(() => document.fonts.ready);
   // Trigger lazy images / whileInView sections, then return to top.
