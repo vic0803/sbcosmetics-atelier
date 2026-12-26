@@ -36,13 +36,15 @@ async function settle(page: Page) {
       ".fixed.top-0.origin-left.bg-accent { visibility: hidden !important; } nextjs-portal { display: none !important; }",
   });
   await page.evaluate(() => document.fonts.ready);
-  // Trigger lazy images / whileInView sections, then return to top.
+  // Trigger lazy images / whileInView sections in half-viewport steps so no observer is skipped, then return to top.
   await page.evaluate(async () => {
-    const step = window.innerHeight;
-    for (let y = 0; y < document.body.scrollHeight; y += step) {
+    const step = Math.max(300, Math.floor(window.innerHeight * 0.5));
+    for (let y = 0; y <= document.body.scrollHeight; y += step) {
       window.scrollTo(0, y);
-      await new Promise((r) => setTimeout(r, 60));
+      await new Promise((r) => setTimeout(r, 80));
     }
+    const imgs = Array.from(document.querySelectorAll("img"));
+    await Promise.allSettled(imgs.map((img) => img.decode?.().catch(() => {})));
     window.scrollTo(0, 0);
   });
   await page.waitForLoadState("networkidle");
